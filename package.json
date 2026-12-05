@@ -6,7 +6,7 @@
   "scripts": {
     "start": "wrangler dev --port 8788",
     "deploy": "wrangler deploy",
-    "test": "node --max-old-space-size=6144 --test --test-concurrency=1 test/*.test.mjs",
+    "test": "node scripts/test.mjs",
     "books": "node scripts/fetch-private.mjs && node scripts/shared.mjs && node --max-old-space-size=6144 scripts/books.mjs && node scripts/index.mjs && node scripts/browse-first.mjs && node scripts/browse-inline.mjs && node scripts/sitemap.mjs && node scripts/catalog-redirects.mjs && node scripts/rate-books.mjs",
     "og": "node scripts/og.mjs",
     "ingest": "node --max-old-space-size=6144 ingest/run.mjs",

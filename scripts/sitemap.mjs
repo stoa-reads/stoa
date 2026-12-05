@@ -61,6 +61,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const list = fileURLToPath(new URL('../data/published-urls.txt', import.meta.url));
   const before = readFileSync(list, 'utf8');
   const after = recordPublished(before);
-  if (after !== before) writeFileSync(list, after);
+  // Open mode (the public sample) leaves the live site's record alone.
+  if (after !== before && !(await import('./open-mode.mjs')).isOpen()) writeFileSync(list, after);
   console.log(`Wrote site/sitemap.xml with ${pages().length} pages; data/published-urls.txt +${after.split('\n').length - before.split('\n').length}.`);
 }

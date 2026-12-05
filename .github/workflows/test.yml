@@ -44,18 +44,23 @@ jobs:
           node-version: 22
       # Private inputs from argmax-books (ADR-0006), then the page build: generated pages are git-ignored in
       # this repo, so the tests read what npm run books makes here.
+      # A pull request from a fork gets no secrets, so it builds and tests in open mode (CONTRIBUTING.md): the public
+      # sample in open/, skipping the tests in test/open-skip.txt. Every other run fails without the key.
       - name: Private inputs and page build
         env:
           ARGMAX_READ_TOKEN: ${{ secrets.ARGMAX_READ_TOKEN }}
+          STOA_OPEN: ${{ (github.event.pull_request.head.repo.fork == true) && '1' || '' }}
         run: npm run books
       # The tests and the page build use only Node's own modules, so nothing is installed.
       # Files dealt by measured weight (scripts/test-shard.mjs, test/shard-weights.json), not by place in the list.
       - name: Tests, shard ${{ matrix.shard }} of 4
         env:
           SHARD: ${{ matrix.shard }}
-        run: node --max-old-space-size=6144 --test --test-concurrency=1 $(node scripts/test-shard.mjs "$SHARD" 4)
+        run: node scripts/test.mjs $(node scripts/test-shard.mjs "$SHARD" 4)
 
   build-diff:
+    # Needs the private inputs, so not on a fork's pull request.
+    if: ${{ !(github.event.pull_request.head.repo.fork == true) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -71,6 +76,7 @@ jobs:
 
   gallery-off:
     name: gallery-off ${{ matrix.shard == 0 && 'sample' || format('{0}/4', matrix.shard) }}
+    if: ${{ !(github.event.pull_request.head.repo.fork == true) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -107,9 +113,11 @@ jobs:
       - name: Every pass must succeed
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
+          FORK: ${{ github.event.pull_request.head.repo.fork == true }}
         run: |
-          echo "shards, build-diff, gallery-off: $RESULTS"
-          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
+          echo "shards, build-diff, gallery-off: $RESULTS (fork: $FORK)"
+          # A fork's pull request skips the two passes that need the private inputs; nothing else may skip.
+          for r in $RESULTS; do [ "$r" = success ] || { [ "$FORK" = true ] && [ "$r" = skipped ]; } || exit 1; done
 
   nightly-alert:
     if: failure() && github.event_name == 'schedule'

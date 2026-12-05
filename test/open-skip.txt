@@ -1,0 +1,195 @@
+# Tests that need Stoa's private inputs (the real catalog, ranking, evidence and the private build scripts).
+# `npm test` skips them in open mode only (a build from open/, no ARGMAX_READ_TOKEN). Our own CI runs them all.
+# A line that is a test file skips the whole file; any other line is a test's exact name.
+/discover fans the UTC day's Today's book, the same list and day as /today (Juno)
+/kept is a noindex page that keep.js fills, and it is not in the sitemap
+/society is built in the Reading Room look, the same for everyone, and links the join round trip
+/society serves this week's edition from site/_society, turning over each Monday with no deploy (Atlas)
+/today goes to the UTC day's book, the same one / leads with, and is never kept past midnight (Juno)
+A modern Stoic path: 5 stages in order, 18 books, Start here on Meditations, Truman with its why (WS-22, DESIGN-C §4.2a)
+Best of proof lines: strict lead-fit, shorter forms, never clamped
+Best of under 372: the rank goes inline before the title, and the icons keep their line under the title
+Discover has the "A book you liked" field, which searches /browse with no script; a like page starts from another book there
+Discover links only like pages that have a list, and only people with a page
+Discover: one field at the top, Ask below Ways in, the liked field behind its link
+Discover: the row under the search field, above Ways in, and Ways in unchanged (no tile, Juno 14:28)
+Genres v2 on the books to rate: every book has its genre and sub from genre-map.tsv, and topics hold 5+ books that narrow (App builder, app PR 282)
+Home stays under the 100 KiB page budget, and the covers home.mjs draws in aria-hidden boxes carry an empty alt (Forge, Nov 23)
+Home: the book of the month is the hero’s card, Today’s book one line under it, no book twice (R3-96, Juno)
+K4: /kept/shared is a noindex static page with a generic preview and an honest no-script line
+Night 1: the Society preview uses the shared book row, prize rows put the status under the byline
+Not ranked yet: the missing line verbatim, or the shared default for books with no entry
+PL10: By prize is a row of tiles, short names with the full name in the label; the FT sponsors stay apart
+PL14: Home’s Genres is one sideways row of all 20 tiles with See all
+Prizes lists every prize with its count, each linked to its page
+R3-24: one page title size from --h-page, 32px under 1000 and 44px from 1000, on every page kind this site draws
+R3-45: a person's fan draws its real covers, and Today’s book fans three
+R3-45: no fan card can ship blank: each has a cover src or its title text
+R3-78 with F3: a card’s one status control is worded, no tooltips; rows keep their words
+R3-93: a small box is a typeset mini-cover, never a lone letter and never blank; the build and the client agree
+R3-9: the Society draws the full proof line, as Discover does; under 600 px the R3-1 chain where it cannot fit
+Reading Room search rows: one trust line (cited, else the length, never Editorial pick), never "Not yet ranked"
+Recommended by lists tech-group people first, then newest source (Juno, #693)
+Recommended by: 5 rows, the rest in a closed Show all
+Stoa’s best follows argmax’s exported order: 12 covers, the first three eager; the hero’s card cover is the LCP (SPEC-HOME §3, R3-96)
+Theo’s subjects each get a page (Nature and Design retired into their genres, G3), and none is built with the flag off
+UX-15: a pick with no page on Stoa says so, and a source title shows without square brackets
+Voltaire: "Original title" row in French on the book page, English title everywhere else
+WS-24: Lives is Biography and memoir, at its own address, with no page or link left at /subject/lives
+WS-64: Psychology at its own address, and no page or link left at the old ones (Design and Nature retired, G3)
+Ways in is ten tiles, each with its count, Today’s book last at "New each day"
+Why it’s ranked names only the verified recommenders the page lists, and never a register placeholder (Vera A, #687)
+Why it’s ranked: groups only when non-empty, standing and soft picks in grey, Mentioned by only from 2 people
+a book page carries its cover credit at the foot, after the last row (Juno, design pass item 4)
+a book page says "Author, year", and Why it’s ranked lists each counted recommender once, linked, with the source (Juno #278, F.3)
+a book shows the same proof line on home as on its own page (WS-53 hooks)
+a built genre page has sub-row.js after the opener and no script inside it
+a built page has no cover box without its title block
+a config mistake fails loudly instead of misfiling books
+a genre or sub-genre name matches whole, never one word of it (Juno, on #410)
+a held show’s guests stay off People and Recommended by (Lenny’s Podcast, Theo)
+a like page’s picks and Discover’s links wait hidden in place for a signed-in reader, at most 1.2 s
+a list that matches only part of the query keeps the word search’s order (Vera, #429)
+a page, a tile and a link need 3 or more verified picks
+a pick page keeps its facts: reason and sourced proof, no ranking slot, and no club block (WS-23)
+a place alone never outranks a title: a book named for the place leads, place-only matches follow (Vera, #448)
+a prize reason takes the prize’s short name on a tile
+a recommender with no slug still counts on the book page, as plain text
+a shelf book is found by its 6th edition ISBN (FSG Thinking, Fast and Slow; Juno DZ-R S4)
+a shelved pick is listed on its genre's page (The Box, Economics and finance in Genres v2)
+a spine breaks a long word only where the tiles do (title-breaks.tsv), and a long surname only at a break on file
+a split shelf sends each old book page to that book on its new shelf, and the shelf to one shelf
+a stale month never moves the page: the head names the month and the hero holds Today’s card, hidden, lazy (Vera B, #633 P2)
+a subject keeps every row another source found in it, and lists its own rows ranked first (A4, WS-23)
+a subject page lists 20 a page, best first, with a pager and the Refine sheet
+a subject page never skips from h1 to the tile h3s: a hidden h2 names the list (Vera on #206)
+a subject’s lead book is a card with its own proof line, never "picked" (Juno #278, WS-29)
+a synonym finds the same sub-genre (search-synonyms.tsv)
+a topic word finds the books filed under that sub-genre (negotiation, S1)
+a typed word that finds nothing and is read as an alias takes the alias list’s flags
+a word Stoa does not have is not read as a different word (Rhea, #429)
+adds only shelf books that share a topic with the list, at most enough to make five, never a found one
+an ISBN query reads one ISBN file and lands on its work
+an ask is read without its frame, and the page is told what it was read as
+an author page lists picks first, then newest; co-authors are each linked
+an edition named by exact ISBN on its publisher page gets a direct link
+analysis.json must come from the same inputs as ranking.json
+author and recommender pages are built only with the flag on
+closest books: at most three, on what a book is about, and no lone word-form match when better ones exist (Juno, #145)
+closest books: must not mislead; below the relevance floor there is no closest list
+collection and prize pages are built only with the flag on
+did you mean names each corrected word against its typo, then the words nothing matched (Vera, #138)
+each collection opens with its reason and a count of only what it shows; no book without a cover
+engine 37 on the page path: "andy grove" leads with Grove, and a why line lifts The Ghost Map for "london"
+every Amazon link on the built site carries the tag, and every book button reads "Buy on Amazon"
+every Amazon link on the built site carries the tag, is marked sponsored, and has the disclosure on its page
+every address ever published is a page or a 301 to a page (or the clubs' 302 to the app)
+every book page with a like list shows its like page’s picks, in order, with their reasons, and no See all
+every built book page: ranked books show their why line verbatim and Why it’s ranked; the rest show Not ranked yet (search-only) or On Stoa’s shelf (shelf, F4) and no proof line (F.1)
+every built list page is its rows.json drawn by the shared renderer, with no rank number or score
+every built page follows it, with og:title and twitter:title in step
+every built page has the one header and the one footer, and no other
+every catalog work and every overlay pick lands in a known genre and sub-genre, and genre-map.tsv is current
+every day's home leads with a top-tier book, and every top-30 top-tier book with a cover gets a day
+every first-five grid book the shelf has stays in the pool, cap or not
+every home try finds at least 10 books in the built search index
+every link on Discover goes to a page the build writes
+every month’s book is a published catalog book: a missing one would render nothing
+every pick in pick-covers.tsv links straight to its edition on the built site
+every prize page lists only its own years, each year whole, and all pages together list every year once
+every recommender page is linked, and a book’s Why it’s here links the recommender it names (Vera, #193)
+every row carries its genre and sub-genre, from the core alone
+every site link on a Gallery book page goes to a page that exists
+every thin catalog page is noindex and out of the sitemap; only sourced pages may be indexed
+every tile byline on the built site is the tile form of its title and has no ellipsis
+every tile on the built site shows its tile title
+every visible catalog work has a verified print edition or a known search fallback
+every visible main h2 on genre, book and prize pages is a section head the one size rule covers
+every visible work gets a well-formed Amazon link (whole catalog)
+every weighted file still exists
+fixes win over rules, and the classic cases land where a reader expects
+fundraising and raising money find venture capital books
+genre pages in List ship no hidden grid: the Grid view is built from the rows, one tile per row, same order
+hand collections are rows with why lines and no refine bar; rule collections have one
+home has one empty strip slot, signed-in only, before Ways in
+home runs in the SPEC-HOME order: hero, Stoa’s best, Ways in, Genres, Today’s book, the rails, the invitation
+home sends that day's own hints as a Link header, body unchanged
+home-rows.json: Ways in, Subjects and Genres covers match covers.json, and links are same-site
+index and person page markup
+look.json gives every shelf book its cover, subjects and label, and its shards every search-only book, once (Forge, Nov 21)
+no book page byline carries a month; the month stays on the First published row (Juno R3-77)
+no book page in the catalog lists an ISBN-13 twice or the same row twice
+no book shows twice on Discover
+no layout shift when the fonts arrive (Vera, CLS on /subject/business): measured Newsreader and Public Sans fallbacks, the lede measured in em, and the faces above the fold preloaded
+no page carries the cover credit more than once
+no page, meta tag or script states the total book count
+no published address depends on which dynamic rule Cloudflare applies first
+no typeset cover title draws under 12px, and every built title fits its step in 5 lines (Juno, WS-63 N2-pre-2)
+one interpret path and one set of groups for /browse and the sheet (SPEC-DISCOVER-SYSTEM §5, §7)
+pages that set no Public Sans 600 do not preload it (Forge and Vera on #497): about, ranking and the legal pages
+parenting, fatherhood and kids find books for parents
+people.tsv rows are complete and every source is https
+peopleOf: only verified recommendations of books with a page, never a person’s own book
+phone Subject LCP is text (Juno, after Vera on #201): a lazy opener strip, and a genre’s picks are rows, so no hidden tile is preloaded
+prize pages group by year, newest first, with the status as text and an official list each year
+prize-hosts.json lists exactly the official-list hosts of the built prize pages
+rank line: "#16 overall, #8 in History" on the top tier, "#8 in History" when ranked, nothing unranked
+recommender pages cite every book; reads never count; nor do own books
+redirects never point at themselves or at another redirect (no loops, no chains)
+rollback Home: never a book without a verified cover, and Picks hold at most 12, each pick once
+rollback Home: the six sections come in the spec order, each with its copy, and no clubs (WS-23)
+sales finds sales books, and negotiation stays its own subject
+scripts/arms.mjs gives each eval request its A1 (topic) and A2 (lexical) top 20, as real ids
+shelf promotions move a ranked search-only book onto shelves, never a hidden one
+signed out costs nothing: the strip’s code, styles and books load only from site.js, signed in
+site/_redirects carries an up-to-date catalog block, and worker/book-rules.js this build's /book rules (run npm run books)
+site/_redirects stays inside Cloudflare limits (2,000 static, 100 dynamic, 1,000 chars a line)
+site/discover/covers.json carries Discover’s card and tile covers for the app, checked (App builder on #369)
+sitemap.xml lists every public page (run node scripts/sitemap.mjs)
+sleep science leads with a sleep book
+standing, tags and aliases come from the core alone
+suggest() returns the best books and matching authors from the committed index, nothing under 2 characters
+surnames: the last word, a "Jr." skipped, "van" kept, and the sourced file wins
+test/ask-box.test.mjs
+test/catalog-live.test.mjs
+test/cover-rule.test.mjs
+test/descriptions.test.mjs
+test/people-roles.test.mjs
+test/why-lines.test.mjs
+the Society page's rows are plain brows with the icon pair, so the S7 row covers them
+the Today’s book tile fans the day’s book in front and the next two behind, from /today’s own list
+the Worker’s /subject rules and Link are this build’s site/_redirects and site/_headers (Forge on #438)
+the archive: every month so far, newest first, in the sitemap and not in the header
+the book page shows "Translated by" under the byline, and the byline drops the translator
+the book-page cover is asked for first: fetchpriority, a preload and a preconnect to its host (WS-63 N1b-5)
+the build writes rows.json beside collection, prize and best pages
+the build writes the books with a list and the people, and both match the pages
+the built /related-topics.json names only real sub-genre pages, from Rhea’s table
+the built Home shows all 20 genre tiles in a row; Discover shows all 20 as a grid
+the built freshness file matches the catalog
+the engine orders the same books the word search finds, and keeps its flags
+the export covers at least 8 weeks after its own as_of, so /society cannot quietly run out (Atlas, Forge on #293)
+the first Picks cover is the one high-priority image; the fan covers wait (LCP, Vera flip baseline)
+the header carries the bar, except on the ways in (sign in, sign-up, an invite)
+the header has one menu, Discover (DIRECTION §1), and the footer is the tagline and five links
+the helpers refuse bad ids and paths, and escape titles
+the hero never says one recommendation twice; the ranked slot reads as a sentence (Juno, #175)
+the high-priority cover is preloaded from <head>, ahead of the fonts (Juno, #201)
+the invite-only landing at / marks Home, as Home does (Vera, #748 P3)
+the menus and footer link to About, and nowhere to clubs (WS-23)
+the pick shows the same cover as its book page on Home, Discover and the archive, never a typeset box when it has one (Vera B, #607)
+the pick’s book page carries the badge, linked to the archive
+the rollback Home shows the collection cards, and the menu and "All picks" link to the collections; Discover links Start here and the prizes
+the rows keep their aria-labels
+the rule: 24px under 1000, 30px from 1000, for every head kind; the featured title is card-title size
+the shared genre list matches Theo's genres.json: order, labels, short names, tiles, the lead eight
+the sheet’s sources read from the page’s HTML are what sheetSources reads from its DOM
+the shipped descriptions have no cut-off quote
+the shipped site/spine-colours.json is sound and names only catalog books
+the three works in the sample now link to the right edition
+today's sitemap and catalog addresses are all in data/published-urls.txt (npm run books adds them)
+translators.tsv: every row has a name and a source
+typeset-ok: a ranked book with no checkable jacket is shelved with the typeset tile in its home tone (Juno)
+widening the taxonomy is a config edit: a new genre and rule reclassify matching works on the next run
+with the flag on, every pick and catalog page uses the Gallery chrome and never core.css
+words no book has together still find the books with the rarer ones, marked partial (A4, Algorithm v2)

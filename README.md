@@ -6,7 +6,7 @@ Licensed under [Apache-2.0](LICENSE).
 
 ## Private inputs
 
-Stoa's catalog, rankings, evidence and lists, and the code that makes them, are not in this repo. `npm run books` fetches them from a private repository at the commit pinned in `private.lock.json`, using a read-only `ARGMAX_READ_TOKEN`. Without that token the book pages can't be built yet; a small open sample catalog and a stand-in engine are planned so anyone can run the whole site. Ranking changes happen privately, so we don't take pull requests that change ranking.
+Stoa's catalog, rankings, evidence and lists, and the code that makes them, are not in this repo. `npm run books` fetches them from a private repository at the commit pinned in `private.lock.json`, using a read-only `ARGMAX_READ_TOKEN`. Without that token the build uses **open mode**: a public 60-book sample and stand-ins in `open/`, so anyone can build, run and test the whole site (see [CONTRIBUTING.md](CONTRIBUTING.md)). Ranking changes happen privately, so we don't take pull requests that change ranking.
 
 How to help: [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
 

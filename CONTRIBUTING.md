@@ -12,14 +12,16 @@ Thanks for helping. Stoa is the code behind [stoareads.com](https://stoareads.co
 
 ```sh
 npm install
+npm run books      # builds every page into site/
 npm start          # the Worker and static site at http://localhost:8788
+npm test
 ```
 
-Building the book pages (`npm run books`) and the full test suite currently need the private inputs. A small open sample catalog and a stand-in engine are on the way, so anyone can run everything with no keys. Until then, run the tests for the files you touch:
+With no key, `npm run books` builds in **open mode**: it uses `open/`, a public sample of 60 books (titles, authors, years and Open Library covers) with stand-ins for Stoa's private build scripts. The ranking, grades, picks, descriptions and prompts are private, so in open mode the books sit in alphabetical order with no grades, why lines or "Recommended on". Everything else (layout, search, genres, shelves, the Worker) is the real code.
 
-```sh
-node --test test/<the area you changed>.test.mjs
-```
+`npm test` then skips the tests that need the real catalog; they are listed in `test/open-skip.txt`. Pull requests from forks run CI the same way, and maintainers run the full suite with the private inputs before merging. If your change makes a skipped test fail, a maintainer will tell you on the pull request.
+
+To run one file: `node scripts/test.mjs test/<file>.test.mjs`.
 
 ## Pull requests
 
@@ -27,7 +29,7 @@ node --test test/<the area you changed>.test.mjs
 - Every new behaviour gets a test (`node --test`, no network in tests).
 - UI changes include screenshots at 375 px wide and at desktop width.
 - Keep copy concise and plain. Reuse the existing components in `shared/` and `site/css/` rather than adding a new look.
-- CI runs on outside contributors' PRs only after a maintainer approves each run. Every CI job builds the pages from the private inputs, so on a fork PR the checks fail until open mode lands; a maintainer runs them on a branch of this repo before merging.
+- CI runs on outside contributors' PRs only after a maintainer approves each run. On a fork it runs in open mode (above); the two passes that need the private inputs are skipped there, and a maintainer runs them before merging.
 
 ## Reporting security issues
 

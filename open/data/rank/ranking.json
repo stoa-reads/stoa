@@ -1,0 +1,1277 @@
+{
+ "version": 1,
+ "engine": "open-sample",
+ "quality": "open-sample",
+ "as_of": "2026-12-01",
+ "coverage": {
+  "works": 60,
+  "ranked": 60
+ },
+ "works": {
+  "1491": {
+   "order": 2,
+   "rank": 2,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "history",
+    "order": 2,
+    "rank": 2,
+    "tied": false,
+    "sub": {
+     "id": "world",
+     "order": 2,
+     "rank": 2,
+     "tied": false
+    }
+   }
+  },
+  "13-bankers-johnson": {
+   "order": 1,
+   "rank": 1,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "economics",
+    "order": 1,
+    "rank": 1,
+    "tied": false,
+    "sub": {
+     "id": "investing-and-markets",
+     "order": 1,
+     "rank": 1,
+     "tied": false
+    }
+   }
+  },
+  "1715-szechi": {
+   "order": 3,
+   "rank": 3,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "history",
+    "order": 3,
+    "rank": 3,
+    "tied": false,
+    "sub": {
+     "id": "britain-and-europe",
+     "order": 3,
+     "rank": 3,
+     "tied": false
+    }
+   }
+  },
+  "1929-sorkin": {
+   "order": 4,
+   "rank": 4,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "economics",
+    "order": 4,
+    "rank": 4,
+    "tied": false,
+    "sub": {
+     "id": "economics",
+     "order": 4,
+     "rank": 4,
+     "tied": false
+    }
+   }
+  },
+  "23-things-they-don-t-tell-you-about-chang": {
+   "order": 5,
+   "rank": 5,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "economics",
+    "order": 5,
+    "rank": 5,
+    "tied": false,
+    "sub": {
+     "id": "capitalism-and-globalization",
+     "order": 5,
+     "rank": 5,
+     "tied": false
+    }
+   }
+  },
+  "3-para-bishop": {
+   "order": 6,
+   "rank": 6,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "politics",
+    "order": 6,
+    "rank": 6,
+    "tied": false,
+    "sub": {
+     "id": "political-ideas",
+     "order": 6,
+     "rank": 6,
+     "tied": false
+    }
+   }
+  },
+  "30-madigan": {
+   "order": 7,
+   "rank": 7,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "true-crime",
+    "order": 7,
+    "rank": 7,
+    "tied": false,
+    "sub": {
+     "id": "reportage",
+     "order": 7,
+     "rank": 7,
+     "tied": false
+    }
+   }
+  },
+  "4000-years-of-christmas-count": {
+   "order": 8,
+   "rank": 8,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "philosophy",
+    "order": 8,
+    "rank": 8,
+    "tied": false,
+    "sub": {
+     "id": "ideas",
+     "order": 8,
+     "rank": 8,
+     "tied": false
+    }
+   }
+  },
+  "50-visions-of-mathematics-parc": {
+   "order": 9,
+   "rank": 9,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "science",
+    "order": 9,
+    "rank": 9,
+    "tied": false,
+    "sub": {
+     "id": "science-general",
+     "order": 9,
+     "rank": 9,
+     "tied": false
+    }
+   }
+  },
+  "9-11-commission-report-attacks": {
+   "order": 10,
+   "rank": 10,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "politics",
+    "order": 10,
+    "rank": 10,
+    "tied": false,
+    "sub": {
+     "id": "terrorism-and-extremism",
+     "order": 10,
+     "rank": 10,
+     "tied": false
+    }
+   }
+  },
+  "curious-mind-grazer": {
+   "order": 11,
+   "rank": 11,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "personal-growth",
+    "order": 11,
+    "rank": 11,
+    "tied": false,
+    "sub": {
+     "id": "habits-and-productivity",
+     "order": 11,
+     "rank": 11,
+     "tied": false
+    }
+   }
+  },
+  "a-guide-to-the-good-life": {
+   "order": 12,
+   "rank": 12,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "philosophy",
+    "order": 12,
+    "rank": 12,
+    "tied": false,
+    "sub": {
+     "id": "stoicism",
+     "order": 12,
+     "rank": 12,
+     "tied": false
+    }
+   }
+  },
+  "a-sand-county-almanac": {
+   "order": 13,
+   "rank": 13,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "science",
+    "order": 13,
+    "rank": 13,
+    "tied": false,
+    "sub": {
+     "id": "wildlife",
+     "order": 13,
+     "rank": 13,
+     "tied": false
+    }
+   }
+  },
+  "a-short-history-of-nearly-everything": {
+   "order": 14,
+   "rank": 14,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "science",
+    "order": 14,
+    "rank": 14,
+    "tied": false,
+    "sub": {
+     "id": "physics",
+     "order": 14,
+     "rank": 14,
+     "tied": false
+    }
+   }
+  },
+  "accelerate-forsgren": {
+   "order": 15,
+   "rank": 15,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "ai-and-computing",
+    "order": 15,
+    "rank": 15,
+    "tied": false,
+    "sub": {
+     "id": "computing",
+     "order": 15,
+     "rank": 15,
+     "tied": false
+    }
+   }
+  },
+  "act-one-hart": {
+   "order": 16,
+   "rank": 16,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "biography-and-memoir",
+    "order": 16,
+    "rank": 16,
+    "tied": false,
+    "sub": {
+     "id": "writers-lives",
+     "order": 16,
+     "rank": 16,
+     "tied": false
+    }
+   }
+  },
+  "ad-infinitum-ostler": {
+   "order": 17,
+   "rank": 17,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "arts-and-literature",
+    "order": 17,
+    "rank": 17,
+    "tied": false,
+    "sub": {
+     "id": "language-and-words",
+     "order": 17,
+     "rank": 17,
+     "tied": false
+    }
+   }
+  },
+  "adventurers-and-exiles-harper": {
+   "order": 18,
+   "rank": 18,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "adventure",
+    "order": 18,
+    "rank": 18,
+    "tied": false,
+    "sub": {
+     "id": "exploration-and-survival",
+     "order": 18,
+     "rank": 18,
+     "tied": false
+    }
+   }
+  },
+  "afghanistan-dupree": {
+   "order": 19,
+   "rank": 19,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "psychology",
+    "order": 19,
+    "rank": 19,
+    "tied": false,
+    "sub": {
+     "id": "cognitive-psychology",
+     "order": 19,
+     "rank": 19,
+     "tied": false
+    }
+   }
+  },
+  "after-the-last-sky-said": {
+   "order": 20,
+   "rank": 20,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "society",
+    "order": 20,
+    "rank": 20,
+    "tied": false,
+    "sub": {
+     "id": "social-issues",
+     "order": 20,
+     "rank": 20,
+     "tied": false
+    }
+   }
+  },
+  "after-thought-bailey": {
+   "order": 21,
+   "rank": 21,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "ai-and-computing",
+    "order": 21,
+    "rank": 21,
+    "tied": false,
+    "sub": {
+     "id": "artificial-intelligence",
+     "order": 21,
+     "rank": 21,
+     "tied": false
+    }
+   }
+  },
+  "against-our-will-brownmiller": {
+   "order": 22,
+   "rank": 22,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "true-crime",
+    "order": 22,
+    "rank": 22,
+    "tied": false,
+    "sub": {
+     "id": "true-crime",
+     "order": 22,
+     "rank": 22,
+     "tied": false
+    }
+   }
+  },
+  "alan-turing-hodges": {
+   "order": 23,
+   "rank": 23,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "biography-and-memoir",
+    "order": 23,
+    "rank": 23,
+    "tied": false,
+    "sub": {
+     "id": "thinkers",
+     "order": 23,
+     "rank": 23,
+     "tied": false
+    }
+   }
+  },
+  "all-played-out-davies": {
+   "order": 24,
+   "rank": 24,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "adventure",
+    "order": 24,
+    "rank": 24,
+    "tied": false,
+    "sub": {
+     "id": "sport-and-performance",
+     "order": 24,
+     "rank": 24,
+     "tied": false
+    }
+   }
+  },
+  "alternative-agriculture-thirsk": {
+   "order": 25,
+   "rank": 25,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "product-and-design",
+    "order": 25,
+    "rank": 25,
+    "tied": false,
+    "sub": {
+     "id": "product-and-innovation",
+     "order": 25,
+     "rank": 25,
+     "tied": false
+    }
+   }
+  },
+  "america-s-kingdom-vitalis": {
+   "order": 26,
+   "rank": 26,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "strategy",
+    "order": 26,
+    "rank": 26,
+    "tied": false,
+    "sub": {
+     "id": "company-stories-and-strategy",
+     "order": 26,
+     "rank": 26,
+     "tied": false
+    }
+   }
+  },
+  "among-flowers-kincaid": {
+   "order": 27,
+   "rank": 27,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "adventure",
+    "order": 27,
+    "rank": 27,
+    "tied": false,
+    "sub": {
+     "id": "travel-writing",
+     "order": 27,
+     "rank": 27,
+     "tied": false
+    }
+   }
+  },
+  "amusing-ourselves-to-death-postman": {
+   "order": 28,
+   "rank": 28,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "ai-and-computing",
+    "order": 28,
+    "rank": 28,
+    "tied": false,
+    "sub": {
+     "id": "digital-culture",
+     "order": 28,
+     "rank": 28,
+     "tied": false
+    }
+   }
+  },
+  "actor-prepares-stanislavsky": {
+   "order": 29,
+   "rank": 29,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "arts-and-literature",
+    "order": 29,
+    "rank": 29,
+    "tied": false,
+    "sub": {
+     "id": "art",
+     "order": 29,
+     "rank": 29,
+     "tied": false
+    }
+   }
+  },
+  "african-in-greenland-kpomassie": {
+   "order": 30,
+   "rank": 30,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "biography-and-memoir",
+    "order": 30,
+    "rank": 30,
+    "tied": false,
+    "sub": {
+     "id": "biography",
+     "order": 30,
+     "rank": 30,
+     "tied": false
+    }
+   }
+  },
+  "anatomy-of-the-nuremberg-trials-taylor": {
+   "order": 31,
+   "rank": 31,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "true-crime",
+    "order": 31,
+    "rank": 31,
+    "tied": false,
+    "sub": {
+     "id": "reportage",
+     "order": 31,
+     "rank": 31,
+     "tied": false
+    }
+   }
+  },
+  "arnold-schwarzenegger": {
+   "order": 32,
+   "rank": 32,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "sport-science",
+    "order": 32,
+    "rank": 32,
+    "tied": false,
+    "sub": {
+     "id": "athletes",
+     "order": 32,
+     "rank": 32,
+     "tied": false
+    }
+   }
+  },
+  "articulating-design-decisions-greever": {
+   "order": 33,
+   "rank": 33,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "product-and-design",
+    "order": 33,
+    "rank": 33,
+    "tied": false,
+    "sub": {
+     "id": "design",
+     "order": 33,
+     "rank": 33,
+     "tied": false
+    }
+   }
+  },
+  "bad-blood-carreyrou": {
+   "order": 34,
+   "rank": 34,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "startups",
+    "order": 34,
+    "rank": 34,
+    "tied": false,
+    "sub": {
+     "id": "founders-and-startups",
+     "order": 34,
+     "rank": 34,
+     "tied": false
+    }
+   }
+  },
+  "barbarians-at-the-gate-burrough": {
+   "order": 35,
+   "rank": 35,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "strategy",
+    "order": 35,
+    "rank": 35,
+    "tied": false,
+    "sub": {
+     "id": "corporate-and-tech-histories",
+     "order": 35,
+     "rank": 35,
+     "tied": false
+    }
+   }
+  },
+  "behave-sapolsky": {
+   "order": 36,
+   "rank": 36,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "psychology",
+    "order": 36,
+    "rank": 36,
+    "tied": false,
+    "sub": {
+     "id": "neuroscience",
+     "order": 36,
+     "rank": 36,
+     "tied": false
+    }
+   }
+  },
+  "brand-society-kornberger": {
+   "order": 37,
+   "rank": 37,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "leadership",
+    "order": 37,
+    "rank": 37,
+    "tied": false,
+    "sub": {
+     "id": "leading-and-managing",
+     "order": 37,
+     "rank": 37,
+     "tied": false
+    }
+   }
+  },
+  "breath-nestor": {
+   "order": 38,
+   "rank": 38,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "sport-science",
+    "order": 38,
+    "rank": 38,
+    "tied": false,
+    "sub": {
+     "id": "sleep-and-recovery",
+     "order": 38,
+     "rank": 38,
+     "tied": false
+    }
+   }
+  },
+  "catastrophe-posner": {
+   "order": 39,
+   "rank": 39,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "product-and-design",
+    "order": 39,
+    "rank": 39,
+    "tied": false,
+    "sub": {
+     "id": "product-and-innovation",
+     "order": 39,
+     "rank": 39,
+     "tied": false
+    }
+   }
+  },
+  "crucial-conversations-patterson": {
+   "order": 40,
+   "rank": 40,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "personal-growth",
+    "order": 40,
+    "rank": 40,
+    "tied": false,
+    "sub": {
+     "id": "communication",
+     "order": 40,
+     "rank": 40,
+     "tied": false
+    }
+   }
+  },
+  "dominion-holland": {
+   "order": 41,
+   "rank": 41,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "religion",
+    "order": 41,
+    "rank": 41,
+    "tied": false,
+    "sub": {
+     "id": "religious-history",
+     "order": 41,
+     "rank": 41,
+     "tied": false
+    }
+   }
+  },
+  "getting-to-yes-fisher": {
+   "order": 42,
+   "rank": 42,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "leadership",
+    "order": 42,
+    "rank": 42,
+    "tied": false,
+    "sub": {
+     "id": "negotiation",
+     "order": 42,
+     "rank": 42,
+     "tied": false
+    }
+   }
+  },
+  "high-output-management-grove": {
+   "order": 43,
+   "rank": 43,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "leadership",
+    "order": 43,
+    "rank": 43,
+    "tied": false,
+    "sub": {
+     "id": "leading-and-managing",
+     "order": 43,
+     "rank": 43,
+     "tied": false
+    }
+   }
+  },
+  "12-million-stuffed-shark-thompson": {
+   "order": 44,
+   "rank": 44,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "arts-and-literature",
+    "order": 44,
+    "rank": 44,
+    "tied": false,
+    "sub": {
+     "id": "painting-and-visual-art",
+     "order": 44,
+     "rank": 44,
+     "tied": false
+    }
+   }
+  },
+  "7-habits-of-highly-effective-people-covey": {
+   "order": 45,
+   "rank": 45,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "personal-growth",
+    "order": 45,
+    "rank": 45,
+    "tied": false,
+    "sub": {
+     "id": "habits-and-productivity",
+     "order": 45,
+     "rank": 45,
+     "tied": false
+    }
+   }
+  },
+  "abolition-of-man-lewis": {
+   "order": 46,
+   "rank": 46,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "religion",
+    "order": 46,
+    "rank": 46,
+    "tied": false,
+    "sub": {
+     "id": "theology-and-practice",
+     "order": 46,
+     "rank": 46,
+     "tied": false
+    }
+   }
+  },
+  "accidental-guerrilla-kilcullen": {
+   "order": 47,
+   "rank": 47,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "history",
+    "order": 47,
+    "rank": 47,
+    "tied": false,
+    "sub": {
+     "id": "middle-east-and-islam",
+     "order": 47,
+     "rank": 47,
+     "tied": false
+    }
+   }
+  },
+  "accidental-superpower-zeihan": {
+   "order": 48,
+   "rank": 48,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "politics",
+    "order": 48,
+    "rank": 48,
+    "tied": false,
+    "sub": {
+     "id": "geopolitics",
+     "order": 48,
+     "rank": 48,
+     "tied": false
+    }
+   }
+  },
+  "address-book-mask": {
+   "order": 49,
+   "rank": 49,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "society",
+    "order": 49,
+    "rank": 49,
+    "tied": false,
+    "sub": {
+     "id": "cities",
+     "order": 49,
+     "rank": 49,
+     "tied": false
+    }
+   }
+  },
+  "african-aids-epidemic-iliffe": {
+   "order": 50,
+   "rank": 50,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "health",
+    "order": 50,
+    "rank": 50,
+    "tied": false,
+    "sub": {
+     "id": "medicine",
+     "order": 50,
+     "rank": 50,
+     "tied": false
+    }
+   }
+  },
+  "afterlife-is-where-we-come-from-gottlieb": {
+   "order": 51,
+   "rank": 51,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "society",
+    "order": 51,
+    "rank": 51,
+    "tied": false,
+    "sub": {
+     "id": "family-and-parenting",
+     "order": 51,
+     "rank": 51,
+     "tied": false
+    }
+   }
+  },
+  "anatomy-of-violence-raine": {
+   "order": 52,
+   "rank": 52,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "health",
+    "order": 52,
+    "rank": 52,
+    "tied": false,
+    "sub": {
+     "id": "mental-health",
+     "order": 52,
+     "rank": 52,
+     "tied": false
+    }
+   }
+  },
+  "architecture-of-the-mind-carruthers": {
+   "order": 53,
+   "rank": 53,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "philosophy",
+    "order": 53,
+    "rank": 53,
+    "tied": false,
+    "sub": {
+     "id": "mind-and-language",
+     "order": 53,
+     "rank": 53,
+     "tied": false
+    }
+   }
+  },
+  "art-of-strategy-dixit": {
+   "order": 54,
+   "rank": 54,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "psychology",
+    "order": 54,
+    "rank": 54,
+    "tied": false,
+    "sub": {
+     "id": "behavioral-science",
+     "order": 54,
+     "rank": 54,
+     "tied": false
+    }
+   }
+  },
+  "beautiful-cure-davis": {
+   "order": 55,
+   "rank": 55,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "health",
+    "order": 55,
+    "rank": 55,
+    "tied": false,
+    "sub": {
+     "id": "fitness",
+     "order": 55,
+     "rank": 55,
+     "tied": false
+    }
+   }
+  },
+  "challenger-sale-dixon": {
+   "order": 56,
+   "rank": 56,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "strategy",
+    "order": 56,
+    "rank": 56,
+    "tied": false,
+    "sub": {
+     "id": "sales",
+     "order": 56,
+     "rank": 56,
+     "tied": false
+    }
+   }
+  },
+  "comfort-crisis-easter": {
+   "order": 57,
+   "rank": 57,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "sport-science",
+    "order": 57,
+    "rank": 57,
+    "tied": false,
+    "sub": {
+     "id": "body-and-training",
+     "order": 57,
+     "rank": 57,
+     "tied": false
+    }
+   }
+  },
+  "evolution-of-god-wright": {
+   "order": 58,
+   "rank": 58,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "religion",
+    "order": 58,
+    "rank": 58,
+    "tied": false,
+    "sub": {
+     "id": "theology-and-practice",
+     "order": 58,
+     "rank": 58,
+     "tied": false
+    }
+   }
+  },
+  "power-law-mallaby": {
+   "order": 59,
+   "rank": 59,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "startups",
+    "order": 59,
+    "rank": 59,
+    "tied": false,
+    "sub": {
+     "id": "venture-capital",
+     "order": 59,
+     "rank": 59,
+     "tied": false
+    }
+   }
+  },
+  "republic-of-tea-ziegler": {
+   "order": 60,
+   "rank": 60,
+   "tied": false,
+   "top": false,
+   "subjects": {},
+   "basis": [],
+   "recommenders": 0,
+   "genre": {
+    "id": "startups",
+    "order": 60,
+    "rank": 60,
+    "tied": false,
+    "sub": {
+     "id": "founders-and-startups",
+     "order": 60,
+     "rank": 60,
+     "tied": false
+    }
+   }
+  }
+ },
+ "top_tier": [],
+ "genre_top": {},
+ "genre_more": {},
+ "source": "open-sample",
+ "inputs": {}
+}
