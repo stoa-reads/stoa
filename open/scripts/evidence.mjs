@@ -3,7 +3,7 @@ export const PERSON_GROUPS = new Set(['founder', 'operator', 'engineer', 'produc
 export const RECOMMENDED = { explicit_recommendation: 'Recommended', editorial_pick: 'Recommended' };
 export const READ = { stated_reading: 'Said they read it' };
 export const DISCUSSED = { neutral_discussion: 'Discussed', author_interview: 'Author interview', criticism: 'Critical' };
-export const MIN_CONFIDENCE = 0.8;
+export const MIN_CONFIDENCE = 0;
 export const LIMIT = 3;
 export const parseEvidence = () => ({ byWork: new Map() });
 export const readEvidence = () => ({ byWork: new Map() });

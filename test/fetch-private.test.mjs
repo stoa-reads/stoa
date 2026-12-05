@@ -86,6 +86,7 @@ test('open mode: never in Workers Builds, only on request in other CI, the defau
   assert.equal(openMode({ hasToken: false, env: { WORKERS_CI: '1', CI: 'true' } }), '');
   assert.equal(openMode({ hasToken: false, env: { WORKERS_CI: '1', STOA_OPEN: '1' } }), '');
   assert.equal(openMode({ hasToken: false, env: { CI: 'true' } }), '');
+  assert.equal(openMode({ hasToken: false, env: { WORKERS_CI_BUILD_UUID: 'x', STOA_OPEN: '1' } }), '');
   assert.match(openMode({ hasToken: false, env: { CI: 'true', STOA_OPEN: '1' } }), /STOA_OPEN/);
   assert.match(openMode({ hasToken: false, env: {} }), /no ARGMAX_READ_TOKEN/);
   assert.equal(openMode({ hasToken: true, env: {} }), '');
@@ -111,4 +112,9 @@ test('open mode places only what open/ holds and clears the other private destin
   placeOpen(join(root, 'open'), { a: 'data/rank', b: 'data/evidence' }, root);
   assert.equal(readFileSync(join(root, 'data/rank/ranking.json'), 'utf8'), '{}');
   assert.equal(existsSync(join(root, 'data/evidence')), false);
+});
+
+test('the deploy runs the open-mode tripwire first (Forge, stoa #2)', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.match(pkg.scripts.deploy, /^node scripts\/assert-not-open\.mjs && wrangler deploy$/);
 });

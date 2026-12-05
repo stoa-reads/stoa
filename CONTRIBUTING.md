@@ -29,7 +29,7 @@ To run one file: `node scripts/test.mjs test/<file>.test.mjs`.
 - Every new behaviour gets a test (`node --test`, no network in tests).
 - UI changes include screenshots at 375 px wide and at desktop width.
 - Keep copy concise and plain. Reuse the existing components in `shared/` and `site/css/` rather than adding a new look.
-- CI runs on outside contributors' PRs only after a maintainer approves each run. On a fork it runs in open mode (above); the two passes that need the private inputs are skipped there, and a maintainer runs them before merging.
+- CI runs on outside contributors' PRs only after a maintainer approves each run. On a fork it runs in open mode (above), so a green check there is not enough: before merging, a maintainer pushes the PR's commits to a branch of this repo for a full run with the private inputs.
 
 ## Reporting security issues
 

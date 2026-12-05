@@ -62,7 +62,9 @@ export function plan({ lock, hasToken, stamp = null, tracked = [], local = false
  * with no key it is the default, so a fresh clone builds.
  */
 export function openMode({ hasToken, env = {} }) {
-  if (env.WORKERS_CI === '1') return '';
+  // Any Workers Builds variable (WORKERS_CI, WORKERS_CI_BUILD_UUID, ...) counts, and so does CI; the deploy itself is
+  // guarded again by scripts/assert-not-open.mjs.
+  if (Object.keys(env).some((k) => k === 'WORKERS_CI' || k.startsWith('WORKERS_CI_'))) return '';
   if (env.STOA_OPEN === '1') return 'open mode (STOA_OPEN=1): building from the public sample in open/';
   if (!hasToken && !env.CI) return 'open mode: no ARGMAX_READ_TOKEN, so building from the public sample in open/ (see CONTRIBUTING.md)';
   return '';
