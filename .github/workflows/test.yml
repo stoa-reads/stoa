@@ -86,7 +86,9 @@ jobs:
           node-version: 22
       - env:
           ARGMAX_READ_TOKEN: ${{ secrets.ARGMAX_READ_TOKEN }}
-        run: STOA_GALLERY=0 npm run books
+        # A normal build first: a few files (site/prompts.json, site/me/shelf/) come only from the Gallery build, and
+        # the rollback build expects them on disk, as they were when the website repo tracked its generated pages.
+        run: npm run books && STOA_GALLERY=0 npm run books
       - name: Gallery-off tests (a quarter on a PR, all of them nightly)
         env:
           SHARD: ${{ matrix.shard }}
