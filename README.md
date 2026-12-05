@@ -8,7 +8,7 @@ Licensed under [Apache-2.0](LICENSE).
 
 Stoa's catalog, rankings, evidence and lists, and the code that makes them, are not in this repo. `npm run books` fetches them from a private repository at the commit pinned in `private.lock.json`, using a read-only `ARGMAX_READ_TOKEN`. Without that token the book pages can't be built yet; a small open sample catalog and a stand-in engine are planned so anyone can run the whole site. Ranking changes happen privately, so we don't take pull requests that change ranking.
 
-Security issues: email hello@stoareads.app rather than opening an issue.
+How to help: [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
 
 Plain HTML and CSS in `site/`. Cloudflare serves it as static assets (`wrangler.toml`), and `npm run books` generates the book, list and genre pages into `site/` at deploy time; generated pages are git-ignored.
 
