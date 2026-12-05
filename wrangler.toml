@@ -1,0 +1,59 @@
+# The StoaReads website (stoareads.com): static files served by Cloudflare's asset hosting, plus a small
+# Worker (worker/site.js) that runs first only for /api/* and /session. It passes a
+# short allow-list of account requests to the app over a service binding, so stoareads.com has its own
+# sign-in to the same account. The app itself lives at stoareads.app (github.com/stoa-reads/stoareads-app; this repo, stoa-reads/stoa, is the website).
+name = "stoareads-website"
+main = "worker/site.js"
+compatibility_date = "2026-10-01"
+
+# The site lives on stoareads.com, not on workers.dev. Pull requests still get a preview URL, and
+# saying so here keeps each deploy from switching preview URLs back off in the dashboard.
+workers_dev = false
+preview_urls = true
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+run_worker_first = ["/", "/_home/*", "/society", "/society/", "/_society/*", "/api/*", "/session", "/session/*", "/subject/*", "/_one", "/logout", "/si/held", "/_app/*", "/clubs", "/clubs/*", "/login", "/login/", "/login/link", "/start", "/sign-in", "/signup", "/recover", "/reset-password", "/confirm-email", "/auth", "/help", "/save", "/save/*", "/read/*", "/finished/*", "/join", "/join/*", "/unsubscribe", "/unsubscribe/*", "/settings", "/settings/*", "/welcome", "/welcome/*", "/me", "/me/edit", "/me/import", "/me/books", "/me/books/*", "/me/shelf", "/me/shelf/*", "/@*", "/explore", "/for-you", "/explore/*", "/_join", "/_join/*", "/invite/*", "/_invite", "/_invite/*", "/_welcome", "/_welcome/*", "/club", "/club/*", "/book/*", "/browse", "/today", "/today/", "/discover"]
+not_found_handling = "404-page"
+html_handling = "drop-trailing-slash"
+
+# One site (sprint-4/ONE-SITE-PLAN.md, worker/one-site.js): off | canary | on. Every change of value is a reviewed PR,
+# and its revert is this one line. Off is today's site, byte for byte; the extra run_worker_first paths above (the
+# app's pages, club pages, /_app/* and the /_one canary switch) answer exactly as the static site did while it is off.
+[vars]
+ONE_SITE = "on"
+# /browse?q=…'s first screen drawn by the Worker (worker/browse-first.js): off | on. Off, /browse is the static page
+# exactly as before, through the Worker. On since #631's follow-up (Atlas and Forge's W plan); its revert is this one line.
+BROWSE_SSR = "on"
+# Invite-only Stoa: off | on. On, a signed-out / is the landing page and /start
+# says sign-up needs an invite; the app's own INVITE_ONLY switches with it. Off, today's site. Its revert is this line.
+INVITE_ONLY = "on"
+
+# stoareads.com and www.stoareads.com are served by this Worker. Cloudflare creates the DNS records
+# and certificates on deploy, because the domain is on the same Cloudflare account.
+[[routes]]
+pattern = "stoareads.com"
+custom_domain = true
+
+[[routes]]
+pattern = "www.stoareads.com"
+custom_domain = true
+
+# The app's SiteGateway entrypoint (stoareads-app src/main.js). Only this Worker can call it.
+# W's spend guard (Forge, #634): a /browse?q= cache miss costs the Worker a draw's CPU, so each visitor (by IP) may have
+# 30 a minute drawn; past that, or without this binding, they get the static page. Built into Workers, no new service.
+[[ratelimits]]
+name = "BROWSE_SSR_LIMIT"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
+
+[[services]]
+binding = "APP"
+service = "stoa"
+entrypoint = "SiteGateway"
+
+# PR preview builds: Cloudflare Workers Builds runs `npx wrangler preview` for pull requests, and that
+# command refuses to run without a `previews` block. The block stays empty. A preview can't finish a
+# sign-in either way: the app sends every hand-off to stoareads.com, never to a preview address.
+[previews]

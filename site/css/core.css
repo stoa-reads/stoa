@@ -1,0 +1,1794 @@
+/*
+  StoaReads, the website. Direction A, "reading room" (Juno, WS-7): a cool off-white page, near-black ink and
+  one ink-blue accent (WS-7a) that only marks actions and links. Newsreader for display, Public Sans for everything
+  you read, press or scan. Hairlines, not cards; no shadows except on covers; nothing under 14px.
+  Old token names (--blue, --button) are kept as aliases so every template follows the new palette.
+*/
+/* One type system (sprint-6 SPEC-TYPE-SYSTEM): Newsreader 500 for display, Public Sans 400 and 600 for UI. */
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  src: url('/fonts/public-sans-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  src: url('/fonts/public-sans-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==== Tokens ===================================================================================== */
+
+:root {
+  color-scheme: light dark;
+  --page: #f7f7f6;
+  --surface: #ffffff;
+  --sunken: #efefed;
+  --ink: #18191b;
+  --ink-soft: #45474c;
+  --ink-faint: #64666b;
+  --line: #e2e2e0;
+  --line-strong: #cbcbc8;
+  --blue: #1f3d8c;
+  --blue-deep: #172e6b;
+  --blue-tint: #e8ecf7;
+  --on-blue: #ffffff;
+  --button: #2f44b5;
+  --button-hover: #25379a;
+  --ochre: var(--ink-faint);
+  --malachite: var(--ink-faint);
+  --red: #a3201a;
+  --accent: var(--blue);
+  --accent-ink: var(--on-blue);
+  --night: #18191b;
+
+  --display: 'Newsreader', Charter, 'Iowan Old Style', Georgia, serif;
+  --ui: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --t-hero: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  --t-display: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --t-title: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  --t-item: 1.1875rem;
+  --t-lede: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --t-body: 1.0625rem;
+  --t-ui: 0.9375rem;
+  --t-small: 0.875rem;
+  --t-meta: 0.875rem;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --s10: 128px;
+
+  --r-control: 8px;
+  --r-card: 12px;
+  --r-shot: 10px;
+  --w-page: 74rem;
+  --w-read: 38rem;
+
+  --shadow-card: none;
+  --shadow-float: 0 1px 2px rgb(24 25 27 / 0.08), 0 12px 32px -16px rgb(24 25 27 / 0.3);
+  --ring: 0 0 0 2px var(--page), 0 0 0 4px var(--blue);
+  --quick: 140ms;
+  --move: 280ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121314;
+    --surface: #1a1c1e;
+    --sunken: #161719;
+    --ink: #ecedee;
+    --ink-soft: #b9bbc0;
+    --ink-faint: #94979d;
+    --line: #2a2c30;
+    --line-strong: #3d4046;
+    --blue: #a8bbf0;
+    --blue-deep: #c4d1f5;
+    --blue-tint: #1d2438;
+    --button: #a8bbf0;
+    --on-blue: #121314;
+    --button-hover: #c4d1f5;
+    --ochre: var(--ink-faint);
+    --malachite: var(--ink-faint);
+    --red: #ff8f84;
+    --night: #0c0d0e;
+    --shadow-card: none;
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.35), 0 28px 60px -20px rgb(0 0 0 / 0.75);
+  }
+}
+
+/* ==== Base ======================================================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--s9);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html {
+  font-synthesis: none;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 var(--t-body) / 1.6 var(--ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0 0 var(--s4);
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--quick);
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--blue-deep);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+strong {
+  font-weight: 600;
+}
+
+/* Only Newsreader roman ships here (WS-7), so titles and emphasis stay upright rather than a synthetic slant. */
+em,
+i,
+cite,
+dfn,
+var,
+address {
+  font-style: normal;
+}
+
+.wrap {
+  width: min(var(--w-page), 100% - var(--s6));
+  margin-inline: auto;
+}
+
+@media (min-width: 720px) {
+  .wrap {
+    width: min(var(--w-page), 100% - var(--s8));
+  }
+}
+
+.skip {
+  position: absolute;
+  left: -10000px;
+}
+
+.skip:focus {
+  left: var(--s4);
+  top: var(--s4);
+  z-index: 60;
+  padding: var(--s2) var(--s4);
+  background: var(--surface);
+  border-radius: var(--r-control);
+  box-shadow: var(--shadow-float);
+}
+
+.lede {
+  font-size: var(--t-lede);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+
+/* ==== Buttons ==================================================================================== */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s5);
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  background: var(--button);
+  color: var(--on-blue);
+  font: 600 var(--t-ui) / 1 var(--ui);
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--quick),
+    border-color var(--quick),
+    transform var(--quick),
+    box-shadow var(--quick);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--button-hover);
+    color: var(--on-blue);
+  }
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button.secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .button.secondary:hover {
+    border-color: var(--ink-faint);
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
+
+.button.light {
+  background: var(--surface);
+  color: var(--blue);
+}
+
+@media (hover: hover) {
+  .button.light:hover {
+    background: var(--blue-tint);
+    color: var(--blue-deep);
+  }
+}
+
+.button.on-night {
+  background: transparent;
+  color: #ffffff;
+  border-color: rgb(255 255 255 / 0.35);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .button.on-night:hover {
+    border-color: #ffffff;
+    background: rgb(255 255 255 / 0.06);
+  }
+}
+
+.button.large {
+  min-height: 52px;
+  padding: 0 var(--s6);
+  font-size: 1rem;
+}
+
+.button .arrow {
+  transition: transform var(--quick) var(--ease);
+}
+
+@media (hover: hover) {
+  .button:hover .arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* ==== Brand lockup =============================================================================== */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .brand:hover {
+    color: var(--ink);
+  }
+}
+
+.brand .mark {
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  flex: none;
+}
+
+.brand .word {
+  height: 21px;
+  width: auto;
+  fill: currentColor;
+  flex: none;
+}
+
+.brand .suffix {
+  padding-left: 10px;
+  margin-left: 2px;
+  border-left: 1px solid var(--line-strong);
+  font: 600 var(--t-small) / 1 var(--ui);
+  color: var(--ink-faint);
+}
+
+/* ==== Header ===================================================================================== */
+
+/* WS-7 (Juno, SPEC §3). Desktop: wordmark, Books, New, Clubs, the search field, Your list, Sign in.
+   Phones: wordmark, Sign in and Menu, with the search field full width underneath. Book pages fold the
+   phone field into an icon so the book gets the first screen. Not sticky: a collapsing header needs
+   script and shifts layout (Iris critique §3). */
+.site-header {
+  position: relative;
+  z-index: 40;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header > .wrap {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'brand . actions'
+    'search search search';
+  align-items: center;
+  column-gap: var(--s3);
+  row-gap: var(--s2);
+  padding-block: var(--s2) var(--s3);
+}
+
+.site-header.compact > .wrap,
+.site-header.no-search > .wrap {
+  grid-template-areas: 'brand . actions';
+  padding-block: var(--s2);
+}
+
+.site-header .brand {
+  grid-area: brand;
+  min-height: 44px;
+}
+
+.site-nav {
+  grid-area: nav;
+  display: none;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  color: var(--ink-soft);
+  font: 600 var(--t-ui) / 1 var(--ui);
+  text-decoration: none;
+  transition: color var(--quick);
+}
+
+@media (hover: hover) {
+  .site-nav a:hover {
+    color: var(--ink);
+  }
+}
+
+.site-nav a[aria-current='page'] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--blue);
+  text-underline-offset: 0.45em;
+}
+
+.header-search {
+  grid-area: search;
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+/* 16px in the field so phones don't zoom when it's focused. */
+.header-search input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 44px 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 1rem / 1 var(--ui);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.header-search input::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+
+.header-search input:focus-visible {
+  border-color: var(--blue);
+  outline-offset: 0;
+}
+
+.header-search button,
+.search-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.header-search button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+@media (hover: hover) {
+  .header-search button:hover,
+  .search-link:hover {
+    color: var(--ink);
+  }
+}
+
+.header-search svg,
+.search-link svg {
+  width: 20px;
+  height: 20px;
+}
+
+.search-link {
+  display: none;
+  color: var(--ink);
+}
+
+.site-header.compact .header-search {
+  display: none;
+}
+
+.site-header.compact .search-link {
+  display: grid;
+}
+
+.header-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.header-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  color: var(--ink);
+  font: 600 var(--t-ui) / 1 var(--ui);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .header-link:hover {
+    color: var(--blue);
+  }
+}
+
+.list-link {
+  display: none;
+}
+
+.menu {
+  position: static;
+}
+
+.menu > summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-control);
+  list-style: none;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu > summary svg {
+  width: 22px;
+  height: 22px;
+}
+
+.menu .close {
+  display: none;
+}
+
+.menu[open] .open {
+  display: none;
+}
+
+.menu[open] .close {
+  display: block;
+}
+
+.menu-sheet {
+  position: absolute;
+  inset: 100% 0 auto 0;
+  padding: var(--s2) var(--s4) var(--s4);
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+}
+
+.menu-sheet a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font: 600 1.0625rem / 1.3 var(--ui);
+  text-decoration: none;
+}
+
+.menu-sheet a:last-child {
+  border-bottom: 0;
+}
+
+.menu-sheet a[aria-current='page'] {
+  color: var(--blue);
+}
+
+@media (min-width: 760px) {
+  .site-header > .wrap,
+  .site-header.compact > .wrap,
+  .site-header.no-search > .wrap {
+    grid-template-columns: auto auto minmax(10rem, 30rem) auto;
+    grid-template-areas: 'brand nav search actions';
+    justify-content: space-between;
+    column-gap: var(--s4);
+    min-height: 64px;
+    padding-block: var(--s2);
+  }
+  .site-nav,
+  .list-link {
+    display: inline-flex;
+  }
+  .site-header.compact .header-search {
+    display: flex;
+  }
+  .site-header.compact .search-link,
+  .menu {
+    display: none;
+  }
+}
+
+@media (min-width: 760px) and (max-width: 900px) {
+  .site-nav a,
+  .header-link {
+    padding: 0 var(--s2);
+  }
+}
+
+@media (max-width: 359px) {
+  .site-header > .wrap {
+    column-gap: var(--s1);
+  }
+  .header-link {
+    padding: 0 var(--s2);
+  }
+}
+
+/* For screen readers only: the label of a field whose placeholder already says what it's for. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==== Hero ======================================================================================= */
+
+.hero > .wrap {
+  position: relative;
+}
+
+.hero > .wrap {
+  display: grid;
+  gap: var(--s7);
+  padding-block: var(--s8) 0;
+}
+
+@media (max-width: 720px) {
+  .hero > .wrap {
+    padding-top: var(--s6);
+  }
+}
+
+/* ==== Lines from the Stoics, at the top of the page ============================================== */
+
+.hero .lede {
+  margin: var(--s5) 0 var(--s6);
+  max-width: 34rem;
+}
+
+.hero .actions .button {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 560px) {
+  .hero .actions .button {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero > .wrap {
+    gap: var(--s8);
+    padding-top: var(--s9);
+  }
+  .hero .lede {
+    margin-inline: auto;
+    max-width: 40rem;
+  }
+  .hero .actions,
+  .promises {
+    justify-content: center;
+  }
+}
+
+/* ==== Sections =================================================================================== */
+
+.section-head .lede {
+  margin: 0;
+}
+
+.kicker {
+  margin: 0;
+  font: 600 var(--t-small) / 1 var(--ui);
+  color: var(--blue);
+}
+
+.band {
+  background: var(--surface);
+}
+
+
+/* ==== Cards ==================================================================================== */
+
+.label {
+  margin: 0 0 var(--s4);
+  font: 600 var(--t-small) / 1.3 var(--ui);
+  color: var(--ink-soft);
+}
+
+/* ==== Why Stoa: the name, and the porch it maps to ================================================ */
+
+.why-name p:not(.kicker) {
+  margin-top: var(--s4);
+  font-size: var(--t-lede);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+
+/* ==== Closing band =============================================================================== */
+
+.closing .wrap {
+  position: relative;
+  display: grid;
+  gap: var(--s5);
+  justify-items: start;
+}
+
+@media (min-width: 900px) {
+  .closing .wrap {
+    justify-items: center;
+    text-align: center;
+  }
+  .closing .actions {
+    justify-content: center;
+  }
+}
+
+/* ==== Footer ===================================================================================== */
+
+.site-footer {
+  padding-block: var(--s8) var(--s6);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--t-small);
+}
+
+.footer-grid {
+  display: grid;
+  gap: var(--s6) var(--s4);
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.footer-about {
+  grid-column: 1 / -1;
+  max-width: 22rem;
+}
+
+.footer-about p {
+  margin: var(--s4) 0 0;
+  color: var(--ink-soft);
+}
+
+.footer-about .contact {
+  margin-top: var(--s3);
+}
+
+@media (min-width: 900px) {
+  .footer-grid {
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+  }
+  .footer-about {
+    grid-column: auto;
+  }
+}
+
+.site-footer h2 {
+  margin-bottom: var(--s3);
+  font: 600 var(--t-small) / 1.3 var(--ui);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.site-footer ul {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer ul a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .site-footer ul a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+}
+
+.footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s7);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+  color: var(--ink-faint);
+  font-size: var(--t-meta);
+}
+
+.footer-base p {
+  margin: 0;
+}
+
+/* ==== Page heads, prose and the smaller pages ==================================================== */
+
+.page-head {
+  padding-block: var(--s9) var(--s7);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(var(--page), var(--surface));
+}
+
+.page-head h1 {
+  font-size: var(--t-display);
+  max-width: 20ch;
+}
+
+.page-head .lede {
+  margin: var(--s4) 0 0;
+  max-width: 40rem;
+}
+
+.page-head .actions {
+  margin-top: var(--s5);
+}
+
+.prose .lede {
+  font-family: var(--ui);
+}
+
+/* ==== Forms (sign up) ============================================================================ */
+
+.form-page .lede {
+  margin: var(--s3) 0 var(--s5);
+}
+
+.form-page form .button[type='submit'] {
+  width: 100%;
+  min-height: 48px;
+}
+
+.button.provider {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .button.provider:hover {
+    border-color: var(--ink-faint);
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  font-size: var(--t-meta);
+  color: var(--ink-faint);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+
+/* ==== Find a good book: /books and one page per topic (generated by scripts/books.mjs) =========== */
+
+.hero-books a,
+.books-head .kicker a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.books-head .kicker {
+  margin-bottom: var(--s1);
+}
+
+.books-head .kicker a {
+  text-decoration: none;
+}
+
+.books-head .kicker a::before {
+  content: '←';
+  margin-right: var(--s2);
+}
+
+/* UX row 4: on phones the cover sits beside the title block only, and the why line and everything
+   after it take the full width, so a line isn't squeezed into a 270 px column. */
+@media (max-width: 559px) {
+  .pick > .cloth {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+/* A plain bound cloth for each book, as in the app: same title, same cloth. Fixed pigments, so the
+   pale lettering reads the same in light and dark. */
+.cloth,
+.topic-spines i {
+  --cloth: #23408f;
+}
+
+.cloth[data-tone='1'],
+.topic-spines i[data-tone='1'] {
+  --cloth: #1a2547;
+}
+
+.cloth[data-tone='2'],
+.topic-spines i[data-tone='2'] {
+  --cloth: #4a2c4f;
+}
+
+.cloth[data-tone='3'],
+.topic-spines i[data-tone='3'] {
+  --cloth: #255a41;
+}
+
+.cloth {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 3px 5px 5px 3px;
+  color: #f4f1e8;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 5%, rgb(255 255 255 / 0.07) 5% 6%, transparent 6%),
+    linear-gradient(to bottom, transparent 0 78%, rgb(0 0 0 / 0.08) 78% 79%, transparent 79%),
+    var(--cloth);
+  box-shadow: 0 1px 2px rgb(17 26 46 / 0.2), 0 6px 14px -8px rgb(17 26 46 / 0.4);
+}
+
+.cloth-title {
+  margin: 14cqi 10cqi 0 12cqi;
+  font: 500 clamp(0.5rem, 13cqi, 1.25rem) / 1.12 var(--display);
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.cloth-title[data-long] {
+  font-size: clamp(0.45rem, 7.5cqi, 1rem);
+}
+
+.cloth-author {
+  margin: 6cqi 10cqi 0 12cqi;
+  font: 600 clamp(0.375rem, 8cqi, 0.75rem) / 1.25 var(--ui);
+  opacity: 0.8;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cloth,
+  .topic-spines i {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+}
+
+/* V-009: ask for a book in your own words, answered from the same list (site.js). */
+.ask {
+  margin: 0 0 var(--s6);
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+
+.ask label {
+  display: block;
+  margin-bottom: var(--s2);
+  font: 600 var(--t-ui) / 1.3 var(--ui);
+}
+
+.ask-row {
+  display: flex;
+  gap: var(--s2);
+  max-width: 40rem;
+}
+
+.ask-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 1rem / 1.2 var(--ui);
+}
+
+.ask-row input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: var(--ring);
+}
+
+.ask-fine {
+  margin: var(--s2) 0 0;
+  color: var(--ink-faint);
+  font: 400 var(--t-meta) / 1.45 var(--ui);
+}
+
+.ask-results:not(:empty) {
+  margin-top: var(--s5);
+}
+
+.ask-note {
+  margin: 0 0 var(--s3);
+  font: 400 var(--t-ui) / 1.45 var(--ui);
+}
+
+.ask-picks {
+  margin: 0;
+}
+
+.hero-ask .ask-row button {
+  flex: none;
+}
+
+/* The hero is centered on wide screens; the answers read better left-aligned. */
+.hero-ask .ask-results {
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: left;
+}
+
+.hero-ask .ask-fine a,
+.ask-more a {
+  font-weight: 600;
+}
+
+.ask-more {
+  margin: 0;
+  font: 400 var(--t-ui) / 1.45 var(--ui);
+}
+
+/* ==== Site loop (S-001 to S-006) =================================================================== */
+
+.path-go .button {
+  flex: 1 1 auto;
+}
+
+.path-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 600 var(--t-ui) / 1 var(--ui);
+  color: var(--blue);
+}
+
+.path .hero-ask .ask-fine {
+  margin: 0;
+}
+
+.path .hero-ask .ask-results {
+  max-width: none;
+}
+
+@media (min-width: 560px) {
+  .path-go .button {
+    flex: 0 0 auto;
+  }
+}
+
+/* On a phone the opening quote stays on top but takes less room. */
+@media (max-width: 720px) {
+  .hero .lede {
+    margin: var(--s4) 0 0;
+  }
+}
+
+.home-book .cloth {
+  width: 100%;
+  max-width: 132px;
+  margin-bottom: var(--s3);
+  transition: transform var(--quick) var(--ease), box-shadow var(--quick);
+}
+
+@media (hover: hover) {
+  .home-book:hover .cloth {
+    transform: translateY(-3px);
+  }
+}
+
+/* Grid children may shrink below their content, so a long input never widens the hero. */
+.hero > .wrap > *,
+.hero-copy > * {
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .hero > .wrap {
+    padding-top: var(--s4);
+  }
+}
+
+/* S-004: what the answer is for, how well each book fits, and what to do when nothing does. */
+.ask-for {
+  margin: 0 0 var(--s3);
+  font: 600 var(--t-ui) / 1.4 var(--ui);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.ask-results .ask-note {
+  color: var(--ink-soft);
+}
+
+.pick-fit {
+  margin: 0 0 var(--s1);
+  font: 600 var(--t-meta) / 1.35 var(--ui);
+  color: var(--malachite);
+}
+
+.pick-partial .pick-fit {
+  color: var(--ink-faint);
+}
+
+.ask-results h3.pick-title {
+  font: 500 var(--t-item) / 1.3 var(--display);
+}
+
+.ask-busy {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  min-height: 44px;
+  font: 600 var(--t-ui) / 1.4 var(--ui);
+  color: var(--ink-soft);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid color-mix(in oklab, var(--blue) 25%, transparent);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.ask-fallback {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+
+.ask-fallback .ask-note {
+  margin: 0;
+}
+
+.ask-next {
+  margin: var(--s2) 0 0;
+  font: 600 var(--t-small) / 1.4 var(--ui);
+  color: var(--ink);
+}
+
+.ask-topics {
+  margin: 0;
+}
+
+.ask-retry {
+  min-height: 44px;
+}
+
+.ask-limits {
+  margin-top: var(--s4);
+}
+
+.ask button[aria-disabled='true'] {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.ask-topics ul {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+/* S-005: the book that carries over, on the sign-up page. */
+.start-book {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin: var(--s4) 0 0;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  font: 400 var(--t-small) / 1.4 var(--ui);
+  color: var(--ink-soft);
+}
+
+/* The shared cover (Juno's N1-5): a 2:3 box in the subject's tone (scripts/cover-tone.mjs), the real cover on top
+   when there is one. At this size the title and surname stay hidden: they sit beside it. */
+.start-book .cv-box {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 44px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.start-book .cv-box > .cv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.start-book .cv-box > .cv.cv-wait { opacity: 0; }
+.start-book .cv-none { display: none; }
+.start-book .cvt-history { background: #3a3f5a; }
+.start-book .cvt-lives { background: #4a3c52; }
+.start-book .cvt-society { background: #2f4a4a; }
+.start-book .cvt-politics { background: #44303d; }
+.start-book .cvt-economics { background: #2c4a3b; }
+.start-book .cvt-nature { background: #34492f; }
+.start-book .cvt-science { background: #234059; }
+.start-book .cvt-technology { background: #333a44; }
+.start-book .cvt-health { background: #2d4c55; }
+.start-book .cvt-mind { background: #3e3d5e; }
+.start-book .cvt-philosophy, .start-book .cvt-none { background: #2b2b38; }
+.start-book .cvt-arts { background: #4a3838; }
+.start-book .cvt-business { background: #3a4651; }
+@media (prefers-color-scheme: dark) { .start-book .cv-box { outline: 1px solid var(--line); outline-offset: -1px; } }
+
+.start-book-words {
+  display: grid;
+  gap: 2px;
+}
+
+.start-book strong {
+  font: 500 1.0625rem / 1.25 var(--display);
+  color: var(--ink);
+}
+
+.form-page .lede + .signin-line {
+  margin-top: calc(var(--s4) * -1);
+}
+
+.book-buttons .button {
+  justify-content: center;
+  min-height: 48px;
+}
+
+.more-book .cloth {
+  width: 88px;
+  margin-bottom: var(--s2);
+}
+
+@media (min-width: 1000px) {
+  .more-book .cloth {
+    width: 120px;
+  }
+}
+
+.talk-list {
+  margin: var(--s4) 0 0;
+  padding: 0 0 0 1.5rem;
+}
+
+.talk-list li {
+  padding: var(--s4) 0 var(--s4) var(--s2);
+  border-top: 1px solid var(--line);
+  font: 400 var(--t-body) / 1.65 var(--ui);
+}
+
+.talk-list li:first-child {
+  border-top: 0;
+}
+
+.talk-list li::marker {
+  font-weight: 600;
+  color: var(--malachite);
+}
+
+.talk-note {
+  margin: var(--s2) 0 0;
+  font-size: var(--t-meta);
+  color: var(--ink-soft);
+}
+
+
+/* ==== SP-02: taking a book's questions to the club ============================================== */
+
+.talk-prep .button {
+  min-height: 44px;
+}
+
+/* A book page prints as one discussion sheet: the book, why read it, and its questions. */
+@media print {
+  :root {
+    --page: #fff;
+    --surface: #fff;
+    --ink: #000;
+    --ink-soft: #333;
+    --line: #bbb;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .skip,
+  .site-header,
+  .site-footer,
+  .book-page .book-back,
+  .book-page .book-side,
+  .book-page .more-books,
+  .book-page .talk-note,
+  .book-page .talk-before,
+  .book-page .talk-prep,
+  .book-page .book-start a span {
+    display: none !important;
+  }
+  .book-page .talk-list li {
+    padding-block: 10pt 54pt;
+    font-size: 13pt;
+  }
+  .book-page .talk-list::after {
+    content: 'Questions written by Stoa from what the book covers. You don’t need to finish the book to talk about these.';
+    display: block;
+    font: 10pt var(--ui);
+    color: #333;
+  }
+}
+
+/* N-013 (Mason): search books, Juno's spec SPEC-2026-11-03-discovery-hub-search. The box on /books
+   and the 404 page (results show under it as you type) and the /search page. Rows, no cards. */
+.find {
+  margin: 0 0 var(--s6);
+}
+
+.find label {
+  display: block;
+  margin-bottom: var(--s2);
+  font: 600 var(--t-ui) / 1.3 var(--ui);
+}
+
+.find-row {
+  display: flex;
+  gap: var(--s2);
+}
+
+.find-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 1rem / 1.2 var(--ui);
+}
+
+.find-row input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: var(--ring);
+}
+
+.find-row button {
+  flex: none;
+  min-height: 48px;
+}
+
+.find-status {
+  margin: var(--s3) 0 0;
+  color: var(--ink-soft);
+  font: 400 var(--t-ui) / 1.45 var(--ui);
+}
+
+.find-status:empty {
+  display: none;
+}
+
+.find-list {
+  margin: var(--s3) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.find-read {
+  margin: var(--s1) 0 0;
+  font: 400 var(--t-ui) / 1.45 var(--ui);
+}
+
+.find-read .link-button {
+  font: inherit;
+}
+
+.find-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* On a phone the count and "Show more" stack, like the paging block on subject pages (Juno, #111). */
+@media (max-width: 400px) {
+  .find-more {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.find-more a,
+.find-none a,
+.lost-browse a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  font: 600 var(--t-ui) / 1.3 var(--ui);
+}
+
+.find-none {
+  margin-top: var(--s4);
+}
+
+/* Subject links sit in a sentence ("Try a subject: History, Science"), so they stay inline. */
+/* The closest books look like any other result, not like the links around them (UX pass). */
+.find-none .find-closest a.find-title {
+  display: block;
+  min-height: 0;
+  color: var(--ink);
+  font: 500 var(--t-item) / 1.25 var(--display);
+}
+.find-none .find-closest {
+  margin: var(--s2) 0 var(--s4);
+}
+.find-none .find-none-note {
+  margin-bottom: var(--s4);
+  color: var(--ink-soft);
+  font-size: var(--t-small);
+}
+.find-none .find-near a {
+  display: inline;
+  line-height: 2;
+}
+
+.find-none p {
+  margin: 0;
+}
+
+.find-none strong {
+  display: block;
+  margin-bottom: var(--s2);
+  font: 500 var(--t-item) / 1.3 var(--display);
+}
+
+.page-head .find {
+  max-width: 44rem;
+  margin: var(--s5) 0 var(--s2);
+  text-align: left;
+}
+
+/* Search results are a long list: on phones a made-up cloth cover only takes width from the title
+   (spec §A.1), so it shows from 700px up. A real cover, when there is one, is an img and stays. */
+@media (max-width: 699px) {
+  .find-list .find-item:has(> .cloth.find-cover) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .find-list .find-item > .cloth.find-cover {
+    display: none;
+  }
+}
+
+/* Phones: Save goes under the meta line. */
+@media (max-width: 600px) {
+  /* With no cover column, Save stays at the right of the title line, as on desktop (Juno, #76). */
+  .find-list .find-item:has(> .cloth.find-cover),
+  .find-item:not(:has(.find-cover)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .find-list .find-item:has(> .cloth.find-cover) .find-save,
+  .find-item:not(:has(.find-cover)) .find-save {
+    grid-column: auto;
+    margin-top: -10px;
+  }
+}
+
+/* ==== PLAN row 9: Keep on this device (site/keep.js; Juno's catalog-scale spec §B.5) ============= */
+
+.book-keep-row .button {
+  justify-content: center;
+  min-height: 48px;
+  flex: 1 1 auto;
+}
+
+.book-desc {
+  margin: var(--s5) 0 0;
+  padding-left: var(--s4);
+  border-left: 3px solid var(--line);
+}
+
+.book-desc p {
+  margin: 0;
+  font: 400 var(--t-lede) / 1.55 var(--ui);
+}
+
+.kept-item {
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kept-title {
+  font: 500 var(--t-item) / 1.25 var(--display);
+  text-decoration: none;
+  display: inline-block;
+  padding-block: 7px;
+  color: var(--ink);
+}
+
+.kept-by {
+  margin: var(--s1) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--t-small);
+}
+
+.kept-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s5);
+  margin: var(--s1) 0 0;
+}
+
+.kept-save {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  font: 600 var(--t-ui) / 1 var(--ui);
+}
+
+/* Recommended by / Discussed in (discovery IA §2): the Recognition list's rhythm, plus the type as text. */
+.book-ev {
+  margin-top: var(--s6);
+}
+
+.book-ev h2 {
+  margin: 0;
+  font: 600 var(--t-ui) / 1.3 var(--ui);
+}
+
+.book-ev ul {
+  margin: var(--s3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-ev li {
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.book-ev li:last-child {
+  border-bottom: 0;
+}
+
+.book-ev .ev-who {
+  font-weight: 600;
+}
+
+.book-ev .ev-src {
+  font-weight: 400;
+}
+
+/* Who and source links fill their row's height without moving a line; taller would overlap the next row (Night 3 Nt3-3) */
+.book-ev a.ev-who,
+.book-ev a.ev-src {
+  display: inline-block;
+  max-width: 100%;
+  padding-block: var(--s2);
+  margin-block: calc(-1 * var(--s2));
+}
+
+.book-ev .ev-type,
+.book-ev .ev-dot,
+.book-ev .ev-also {
+  color: var(--ink-soft);
+  font-size: var(--t-small);
+}
+
+.book-ev .ev-type {
+  margin: 2px 0 0;
+}
+
+/* "Also on" sits close under its line, so it doesn't read as another entry (Juno, #113). */
+.book-ev .ev-also {
+  margin: 2px 0 0;
+}
+
+/* Inline padding widens the tap target to 44px without spacing the rows apart. */
+.book-ev .ev-also a {
+  padding: 12px 0;
+}
+
+.ev-more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* /kept titles underline on hover and focus, like search rows (Juno, #74 nit 2). */
+.kept-title:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .kept-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* ==== PLAN row 6: "All <subject> books" (Juno's catalog-scale spec §C) ============================ */
+
+.new-in {
+  margin: var(--s6) 0;
+}
+
+.kept-when {
+  margin: var(--s1) 0 0;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+/* The ranking slot on a search row (Mason, #156): on every page with a search list, inline ones too. */
+.find-standing,
+.find-coverage {
+  margin: var(--s1) 0 0;
+  color: var(--ink-faint);
+  font: 400 var(--t-small) / 1.4 var(--ui);
+}
+
+/* ==== Book cards (WS-7, SPEC §4): a cover, then the card or row around it ======================= */
+
+/* The real cover sits over a typographic one (title and author on a muted ground), so a missing or
+   slow cover never leaves a hole. Fixed 2:3 box, so nothing shifts when the image arrives. */
+.cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--cover, #33363b);
+  box-shadow: 0 1px 2px rgb(28 26 23 / 0.18), 0 6px 14px -8px rgb(28 26 23 / 0.35);
+}
+
+.cover[data-tone='1'] { --cover: #3b2f45; }
+.cover[data-tone='2'] { --cover: #2b3a4a; }
+.cover[data-tone='3'] { --cover: #2c3e38; }
+.cover[data-tone='4'] { --cover: #40404a; }
+.cover[data-tone='5'] { --cover: #24304a; }
+
+.cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10%;
+  color: #f3eee4;
+}
+
+.cover-title {
+  font: 500 0.9375rem / 1.2 var(--display);
+  overflow-wrap: normal;
+  hyphens: manual;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cover-by {
+  font: 600 0.75rem / 1.3 var(--ui);
+  opacity: 0.8;
+}
+
+/* Small covers in rows keep just the start of the title, so a row without a cover still reads as
+   a book (Juno). The lettering is decoration: the row's own title is the text. */
+.row .cover-type {
+  padding: 6px 5px;
+}
+
+.row .cover-title {
+  font-size: 0.5625rem;
+  -webkit-line-clamp: 3;
+}
+
+.row .cover-by {
+  display: none;
+}
+
+/* Signed in on stoareads.com (session-state.js sets data-signed-in before the page draws). */
+[data-signed-in] [data-signed-out-only],
+:root:not([data-signed-in]) [data-signed-in-only] {
+  display: none !important;
+}
+
+button.header-link {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}

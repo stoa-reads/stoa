@@ -1,0 +1,48 @@
+/* Compare books (scripts/compare.mjs, site/compare.js). Two columns at every width, so the rows line up: a phone gets two
+   narrow columns, never a stack. Facts are plain rows with a hairline between them: no table borders, no winner. */
+.cmp-band .w{padding-block:var(--s5,32px) var(--s3,16px)}
+.cmp-h{margin:0;font:500 var(--fs-h1,2rem)/1.15 var(--display,Newsreader,serif);color:var(--ink)}
+.cmp-dek{margin:8px 0 0;max-width:40rem;color:var(--faint);font:400 var(--fs-body,1rem)/1.5 var(--sans,system-ui,sans-serif)}
+.cmp{padding-block:var(--s3,16px) var(--s6,56px)}
+.cmp-ns{color:var(--faint)}
+.cmp[aria-busy="true"]{opacity:.6}
+
+.cmp-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(12px,4vw,48px);max-width:56rem}
+.cmp-col{min-width:0}
+.cmp-hd{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:var(--s3,16px)}
+.cmp-cv{display:block;width:clamp(88px,26vw,148px)}
+.cmp-cv .cov{display:block;width:100%;box-shadow:var(--cover-shadow)}
+.cmp-cv img{display:block;width:100%;height:auto}
+.cmp-t{margin:6px 0 0;font:500 clamp(1.05rem,3.6vw,1.375rem)/1.2 var(--display,Newsreader,serif);overflow-wrap:anywhere}
+.cmp-t a{color:var(--ink);text-decoration:none}
+.cmp-by{margin:0;color:var(--faint);font:400 var(--fs-small,.875rem)/1.4 var(--sans,system-ui,sans-serif);overflow-wrap:anywhere}
+.cmp-chg,.cmp-swap{min-height:var(--tap,44px);padding:0;border:0;background:none;color:var(--accent);font:600 var(--fs-small,.875rem)/1 var(--sans,system-ui,sans-serif);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* A fact row: its label across both columns, then one value under each book. */
+.cmp-k{grid-column:1/-1;margin:0;padding-top:14px;border-top:1px solid var(--line);color:var(--faint);font:600 var(--fs-meta,.8125rem)/1.3 var(--sans,system-ui,sans-serif)}
+.cmp-v{min-width:0;padding:6px 0 14px;font:400 var(--fs-small,.9375rem)/1.45 var(--sans,system-ui,sans-serif);color:var(--ink);overflow-wrap:anywhere}
+.cmp-v p{margin:0}
+.cmp-v .an-rank{margin:0}
+.cmp-n{font-weight:600}
+.cmp-who{color:var(--faint)}
+.cmp-who a{color:var(--ink)}
+.cmp-none{color:var(--faint)}
+.cmp-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* The empty side's place for a cover, beside a chosen book. */
+.cmp-ph{aspect-ratio:2/3;box-sizing:border-box;border:1px dashed var(--line-strong);border-radius:2px}
+.cmp-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-top:8px;border-top:1px solid var(--line)}
+.cmp-src{margin:0;color:var(--faint);font:400 var(--fs-meta,.8125rem)/1.4 var(--sans,system-ui,sans-serif)}
+
+/* A side with no book: the picker. */
+.cmp-pk{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.cmp-pl{font:600 var(--fs-small,.9375rem)/1.35 var(--sans,system-ui,sans-serif);color:var(--ink);overflow-wrap:anywhere}
+.cmp-q{width:100%;min-height:var(--tap,44px);box-sizing:border-box;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-control,8px);background:var(--field);color:var(--ink);font:400 1rem/1 var(--sans,system-ui,sans-serif)}
+.cmp-note{margin:0;color:var(--faint);font:400 var(--fs-meta,.8125rem)/1.4 var(--sans,system-ui,sans-serif)}
+.cmp-note:empty{display:none}
+.cmp-res{list-style:none;margin:0;padding:0}
+.cmp-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--tap,44px);padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}
+.cmp-pt{font:500 var(--fs-small,.9375rem)/1.3 var(--sans,system-ui,sans-serif);overflow-wrap:anywhere}
+.cmp-pb{color:var(--faint);font:400 var(--fs-meta,.8125rem)/1.3 var(--sans,system-ui,sans-serif)}
+
+/* Hover only where there is hover (PL17). */
+@media (hover:hover){.cmp-t a:hover{text-decoration:underline}.cmp-pick:hover .cmp-pt{text-decoration:underline}}

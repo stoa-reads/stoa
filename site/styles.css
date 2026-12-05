@@ -1,0 +1,6 @@
+/* Rollout shim (Sage, #154): a page cached from before the CSS split still asks for /styles.css.
+   Delete this file a day or two after the split deploys. New pages never load it. */
+@import url('/css/core.css');
+@import url('/css/home.css');
+@import url('/css/books.css');
+@import url('/css/pages.css');

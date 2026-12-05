@@ -1,0 +1,27 @@
+{
+  "_note": "Seconds per test file, measured alone (4 files at a time, 22 Nov 2026, 7,843 works). Files not listed weigh 5. scripts/test-shard.mjs hands files to CI shards by these weights, heaviest first, so no shard carries most of the slow page-walking files. Re-measure when a shard runs far over the others. books.test.mjs is set from CI (#654 shard 4/4: three of its tests took 127 s); measured alone it ran out of memory beside three other files.",
+  "weights": {
+    "reading-room.test.mjs": 231,
+    "books.test.mjs": 170,
+    "evidence.test.mjs": 110,
+    "today-top-tier.test.mjs": 102,
+    "gallery-browse.test.mjs": 92,
+    "r3-headings.test.mjs": 74,
+    "gallery-book.test.mjs": 66,
+    "gallery-pages.test.mjs": 62,
+    "search.test.mjs": 61,
+    "gallery-people.test.mjs": 60,
+    "edition-skip.test.mjs": 57,
+    "page-size.test.mjs": 57,
+    "freshness.test.mjs": 57,
+    "home-rows.test.mjs": 55,
+    "home.test.mjs": 55,
+    "society.test.mjs": 53,
+    "gallery-collection.test.mjs": 52,
+    "cover-credit.test.mjs": 43,
+    "gallery-home.test.mjs": 42,
+    "ingest.test.mjs": 31,
+    "shards.test.mjs": 26,
+    "index.test.mjs": 14
+  }
+}

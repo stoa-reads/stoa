@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Signing you in, StoaReads</title>
+    <!-- Finishes a sign-in from stoareads.app (WS-25). Only this site’s own files load here, and
+         nothing from another site. session.js removes the code from the address bar before anything else runs. -->
+    <script src="/session.js"></script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/gallery.css" />
+  </head>
+  <body>
+    <main id="main" class="session-page">
+      <a class="brand" href="/">StoaReads</a>
+      <h1 data-session-title>Signing you in…</h1>
+      <p data-session-note hidden>That sign-in didn’t finish. <a href="/api/session/start?to=/" data-session-retry>Try again</a> or <a href="/">go to the home page</a>.</p>
+    </main>
+  </body>
+</html>

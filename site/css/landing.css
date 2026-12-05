@@ -1,0 +1,39 @@
+/* The signed-out landing page (scripts/landing.mjs). Tokens from reading-room.css: --bg, --ink, --mut, --rule, --soft,
+   --acc, --acc-ink, --link, --gut, --maxw, --r-control, --r-card. One column on a phone, the hero's measure capped. */
+.wl{max-width:var(--maxw);margin:0 auto;padding:0 var(--gut) 72px;font-family:'Public Sans','Public Sans Fallback',system-ui,sans-serif;color:var(--ink)}
+.wl-h1,.wl-h2,.wl-steps h3,.wl-grid h3{font-family:Newsreader,'Newsreader Fallback',Georgia,serif;font-weight:500;color:var(--ink)}
+.wl-hero{padding:48px 0 40px;max-width:44rem}
+@media (min-width:900px){.wl-hero{padding:88px 0 56px}}
+.wl-h1{margin:0;font-size:38px;line-height:1.1;letter-spacing:-.01em}
+@media (min-width:900px){.wl-h1{font-size:58px}}
+.wl-lede{margin:20px 0 0;font-size:18px;line-height:28px;color:var(--ink)}
+@media (min-width:900px){.wl-lede{font-size:20px;line-height:31px}}
+.wl-go{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
+.wl-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:var(--r-control);background:var(--fill);color:var(--on-fill);border:1px solid var(--fill);font:600 15px/1 'Public Sans','Public Sans Fallback',system-ui,sans-serif;text-decoration:none}
+.wl-btn-2{background:transparent;color:var(--ink);border-color:var(--rule)}
+@media (hover:hover){.wl-btn:hover{filter:brightness(1.08)}.wl-btn-2:hover{background:var(--soft);filter:none}}
+.wl-btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wl-note{margin:14px 0 0;font-size:15px;line-height:22px;color:var(--mut)}
+
+.wl-teaser{display:grid;gap:32px;margin:0 0 56px}
+@media (min-width:760px){.wl-teaser{grid-template-columns:1fr 1fr;gap:40px}}
+/* Home's cards (reading-room.css .dh-bmc) keep their own layout; only the stacking gap is the page's. */
+.wl-teaser .dh-bmc{margin-top:0}
+
+.wl-h2{margin:0 0 24px;font-size:28px;line-height:1.2}
+@media (min-width:900px){.wl-h2{font-size:34px}}
+.wl-how,.wl-gets{padding:48px 0;border-top:1px solid var(--rule)}
+.wl-steps{list-style:none;margin:0;padding:0;display:grid;gap:28px;counter-reset:wl}
+@media (min-width:900px){.wl-steps{grid-template-columns:repeat(3,1fr);gap:40px}}
+.wl-steps li{counter-increment:wl}
+.wl-steps li::before{content:counter(wl,upper-roman);display:block;margin:0 0 8px;font:400 18px/1 Newsreader,Georgia,serif;color:var(--mut)}
+.wl-steps h3,.wl-grid h3{margin:0 0 8px;font-size:21px;line-height:1.25}
+.wl-steps p,.wl-grid p{margin:0;font-size:16px;line-height:25px;color:var(--ink)}
+.wl-more{margin:28px 0 0;font-size:15px}
+.wl-more a,.wl-end a:not(.wl-btn){color:var(--link)}
+.wl-grid{list-style:none;margin:0;padding:0;display:grid;gap:24px}
+@media (min-width:640px){.wl-grid{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.wl-grid{grid-template-columns:repeat(3,1fr);gap:32px 40px}}
+.wl-grid li{padding:0 0 0 16px;border-left:2px solid var(--rule)}
+.wl-end{padding:48px 0 0;border-top:1px solid var(--rule)}.wl-end p{max-width:44rem}
+.wl-end p{margin:0;font-size:17px;line-height:27px}

@@ -1,0 +1,86 @@
+/* The book's status sheet (F3, UX audit Nov 28; Juno's mock 3): status.js loads this the first time a sheet opens, on
+   either kind of page, so its colours come from whichever tokens the page has: the Reading Room's (--bg, --rule, --mut,
+   --saved) or the gallery's (--page, --line, --faint, --band-saved). A bottom sheet on a phone; from 600 px a popover
+   under the control. Rows are 48 px; every target is at least 44 px. */
+.st-sheet{
+  --st-ink:var(--ink,#1b1b1b);
+  --st-mut:var(--mut,var(--faint,#5f5f5f));
+  --st-line:var(--rule,var(--line,#dcdcd6));
+  --st-bg:var(--bg,var(--page,#fff));
+  --st-sunk:var(--sunk,var(--soft,#f3f3ef));
+  --st-on:var(--saved,var(--band-saved,#2e6b3e));
+  --st-red:#b3261e;
+  --st-font:'Public Sans',system-ui,sans-serif;
+  --st-display:Newsreader,'Newsreader Fallback',Georgia,serif;
+  --laurel:#3e6b3a;--laurel-off:.3;
+  box-sizing:border-box;position:fixed;inset:auto 0 0;width:100%;max-width:100%;max-height:85vh;margin:0;
+  padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;
+  color:var(--st-ink);background:var(--st-bg);border:0;border-radius:12px 12px 0 0;font:400 16px/22px var(--st-font)
+}
+@media (prefers-color-scheme:dark){.st-sheet{--st-red:#ff8a80;--laurel:#8fbf86;--laurel-off:.4}}
+.st-sheet::backdrop{background:rgba(0,0,0,.4)}
+.st-sheet.st-pop{inset:auto;top:var(--st-top);left:var(--st-left);width:21rem;max-height:calc(100vh - 16px);padding:16px;
+  border:1px solid var(--st-line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.st-sheet.st-pop::backdrop{background:transparent}
+.st-grab{display:block;width:40px;height:4px;margin:0 auto 12px;background:var(--st-line);border-radius:2px;touch-action:none}
+.st-pop .st-grab{display:none}
+.st-h{margin:0;padding-right:44px;font:600 20px/26px var(--st-display);text-wrap:balance}
+.st-h:focus{outline:none}
+.st-since{margin:2px 0 0;padding-right:44px;color:var(--st-mut);font-size:14px;line-height:20px}
+.st-x{position:absolute;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--st-mut);font:400 24px/1 var(--st-font);cursor:pointer}
+.st-opts{margin:12px 0 0;border-top:1px solid var(--st-line)}
+.st-o{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--st-line);cursor:pointer}
+.st-r{flex:none;width:20px;height:20px;margin:0;accent-color:var(--st-on);cursor:pointer}
+.st-r:focus-visible{outline:2px solid var(--st-ink);outline-offset:3px}
+.st-ow{font-weight:500}
+.st-o:has(.st-r:checked) .st-ow{font-weight:600}
+.st-rate:empty{display:none}
+.st-rate{padding:4px 0 8px 32px;border-bottom:1px solid var(--st-line)}
+.st-rate-w{margin:0;font-size:14px;line-height:20px}
+.st-rate-n{margin:2px 0 0;color:var(--st-mut);font-size:13px;line-height:18px}
+.st-more{margin:8px 0 0;padding:0;list-style:none}
+.st-act{display:flex;align-items:center;width:100%;min-height:48px;padding:0;border:0;background:none;color:var(--st-ink);font:500 16px/22px var(--st-font);text-align:left;cursor:pointer}
+.st-act:disabled{color:var(--st-mut);cursor:default}
+.st-gap{margin-top:4px;border-top:1px solid var(--st-line)}
+.st-gap:first-child{margin-top:-8px;border-top:0}/* no Suggest rows: one hairline, the states' own */
+.st-rm{color:var(--st-red)}
+.st-msg{margin:0;color:var(--st-mut);font-size:14px;line-height:20px}
+.st-msg:empty{display:none}
+.st-msg{padding:8px 0 0}
+.st-link{min-height:44px;margin:-12px 0;padding:0 4px;border:0;background:none;color:var(--st-ink);font:600 14px/20px var(--st-font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (hover:hover){.st-act:not(:disabled):hover,.st-o:hover{background:var(--st-sunk)}}
+.st-act:focus-visible{outline:2px solid var(--st-ink);outline-offset:-2px}
+/* The laurels (read-it.js's stars), as on the book page. */
+.st-sheet .ri-stars{display:flex;width:220px;max-width:100%;margin:0 0 0 -8px;color:var(--st-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.st-sheet .ri-stars:focus{outline:none}
+.st-sheet .ri-star{position:relative;display:inline-flex;flex:1 1 0;min-width:28px;height:44px;color:var(--laurel);border-radius:6px}
+.st-sheet .ri-star:focus{outline:none}.st-sheet .ri-star:focus-visible{outline:2px solid var(--st-ink);outline-offset:-2px}
+.st-sheet .ri-star svg{position:absolute;top:10px;left:50%;width:24px;height:24px;margin-left:-12px;pointer-events:none;overflow:visible}
+.st-sheet .ri-star:not(.on) svg{opacity:var(--laurel-off)}
+.st-sheet .ri-laurel .lr-stem{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round}.st-sheet .ri-laurel .lr-leaf{fill:currentColor;stroke:none}
+@media (prefers-reduced-motion:no-preference){.st-sheet:not(.st-pop)[open]{animation:st-up .18s ease-out}}
+@keyframes st-up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* Remove's Undo bar (Juno, #730): fixed to the foot of the window, so nothing moves; tokens from the page itself. */
+.st-toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:12px;
+  box-sizing:border-box;width:fit-content;max-width:calc(100vw - 32px);min-height:48px;margin:0 auto;padding:0 8px 0 16px;border-radius:8px;
+  background:var(--ink,#1b1b1b);color:var(--bg,var(--page,#fff));font:500 15px/20px 'Public Sans',system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.st-toast[hidden]{display:none}
+.st-toast .st-link{min-height:44px;margin:0;color:inherit}
+@media (prefers-color-scheme:dark){.st-sheet.st-pop{border-color:rgba(255,255,255,.2);box-shadow:0 8px 28px rgba(0,0,0,.6)}}/* a stronger edge on a dark page (Juno, #730) */
+/* Read next (site/read-next.js): one book to pick up after marking one Read. */
+/* The status group's last rule is Read next's divider, so the box draws none (Vera on #738). */
+.st-nx{margin:0;padding:12px 0 0}
+.st-nx-h{margin:0 0 8px;color:var(--st-mut);font:600 13px/18px var(--st-font)}
+.st-nx-b{display:flex;gap:12px;align-items:flex-start}
+.st-nx-cv{display:block;flex:0 0 48px;width:48px}
+.st-nx-cv img{display:block;width:48px;height:auto;border-radius:2px}
+.st-nx-tx{flex:1;min-width:0}
+.st-nx-t{display:block;margin:0;color:var(--st-ink);font:500 16px/22px var(--st-font);text-decoration:none;overflow-wrap:anywhere}
+.st-nx-by{margin:2px 0 0;color:var(--st-mut);font-size:13px;line-height:18px}
+.st-nx-why{margin:6px 0 0;color:var(--st-ink);font-size:14px;line-height:20px}
+.st-nx-add{display:inline-flex;width:auto;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--st-ink);font:600 14px/1 var(--st-font);cursor:pointer}
+.st-nx-add:disabled{color:var(--st-mut);cursor:default}
+.st-nx-add:focus-visible{outline:2px solid var(--st-ink);outline-offset:2px}
+
+/* Hover only where there is hover (PL17). */
+@media (hover:hover){.st-nx-t:hover{text-decoration:underline}}

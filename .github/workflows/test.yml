@@ -1,0 +1,131 @@
+# Tests only. One read-only secret (ARGMAX_READ_TOKEN, for the private inputs, only on the steps that fetch them), no deploy, no network calls of our own: Cloudflare Workers Builds deploys
+# the site, and the catalog is fetched by hand (npm run ingest), never here.
+#
+# Fast on every PR, full every night (merge rule v4; Forge):
+#   - shards:      every test file, split four ways by measured weight (scripts/test-shard.mjs), in parallel. Full coverage on every PR.
+#   - build-diff:  the committed site/ must be what `npm run books` makes from the committed data.
+#   - gallery-off: the way back (WS-19). The Gallery-off build always runs in full; its tests run one quarter
+#                  on a PR (the quarter turns with the PR number, so every file is covered over four PRs) and all
+#                  four quarters nightly and on a manual run.
+#                  Quarters are dealt by weight like the shards: dealing by place put the slow build files in one
+#                  quarter, which ran past 20 min (nightly 1/4 on Nov 24, #719).
+#   - test:        one result for the whole run, under the check name merges have always read ("test").
+# A nightly failure opens (or comments on) one issue labelled nightly-tests, so the next merger sees it.
+name: Tests
+
+on:
+  pull_request:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shards:
+    name: tests ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Private inputs from argmax-books (ADR-0006)
+        env:
+          ARGMAX_READ_TOKEN: ${{ secrets.ARGMAX_READ_TOKEN }}
+        run: node scripts/fetch-private.mjs
+      # The tests and the page build use only Node's own modules, so nothing is installed.
+      # Files dealt by measured weight (scripts/test-shard.mjs, test/shard-weights.json), not by place in the list.
+      - name: Tests, shard ${{ matrix.shard }} of 4
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: node --max-old-space-size=6144 --test --test-concurrency=1 $(node scripts/test-shard.mjs "$SHARD" 4)
+
+  build-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          ARGMAX_READ_TOKEN: ${{ secrets.ARGMAX_READ_TOKEN }}
+        run: npm run books && git diff --exit-code -- site data/published-urls.txt worker/subject-rules.js
+
+  gallery-off:
+    name: gallery-off ${{ matrix.shard == 0 && 'sample' || format('{0}/4', matrix.shard) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[0]' || '[1,2,3,4]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          ARGMAX_READ_TOKEN: ${{ secrets.ARGMAX_READ_TOKEN }}
+        run: STOA_GALLERY=0 npm run books
+      - name: Gallery-off tests (a quarter on a PR, all of them nightly)
+        env:
+          SHARD: ${{ matrix.shard }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$SHARD" = 0 ]; then SHARD=$(( PR % 4 + 1 )); fi
+          echo "Gallery-off tests, quarter $SHARD of 4"
+          STOA_GALLERY=0 node --max-old-space-size=6144 --test --test-concurrency=1 $(node scripts/test-shard.mjs "$SHARD" 4)
+
+  test:
+    if: always()
+    needs: [shards, build-diff, gallery-off]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every pass must succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "shards, build-diff, gallery-off: $RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
+
+  nightly-alert:
+    if: failure() && github.event_name == 'schedule'
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the nightly-tests issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create nightly-tests --color B60205 --description 'The nightly full test run failed' 2>/dev/null || true
+          n=$(gh issue list --label nightly-tests --state open --json number --jq '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body "The nightly full test run failed again on $GITHUB_SHA: $RUN"
+          else
+            gh issue create --label nightly-tests --title 'Nightly full tests failed' \
+              --body "The nightly full test run (every test, gallery-off included) failed on $GITHUB_SHA: $RUN. Fix before the next site merge, then close this issue."
+          fi

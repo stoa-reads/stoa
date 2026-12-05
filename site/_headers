@@ -1,0 +1,57 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://covers.openlibrary.org https://archive.org https://*.us.archive.org https://books.google.com; font-src 'self'; connect-src 'self' https://stoareads.app https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Link: <https://covers.openlibrary.org>; rel=preconnect, <https://archive.org>; rel=preconnect
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The light sign-in page's stylesheet and module, at content-hash addresses (scripts/sign-in.mjs): cached for good.
+/si/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Early Hints (Nov 9): each template's own font preloads, the same on every page of it, so Cloudflare can send them
+# as a 103. Per-page cover preloads stay in the HTML (and the Worker's home and Society). test/hints.test.mjs keeps
+# these equal to what each template's <head> preloads.
+
+/book/*
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-600-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/subject/*
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-600-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/collection/*
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-600-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/author/*
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-600-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/prize/*
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-600-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/by/*
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-600-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/privacy
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/terms
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/best/*
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-600-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/browse
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-bqGrhSTQkQiryd6gvTJTtWEOM7lHMRq6MIRGqRTw8S4=' 'sha256-9WO8UXdE7mUKAx8JkMPprblEunOX/x7ZZgVR0a2aQl4=' 'sha256-U3OtBgVhexbFupBL+F+Cx1wl1skMiIE1FuZSk92ehHk=' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://covers.openlibrary.org https://archive.org https://*.us.archive.org https://books.google.com; font-src 'self'; connect-src 'self' https://stoareads.app https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+/discover
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/sign-in
+  Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin

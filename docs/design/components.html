@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gallery components</title>
+<link rel="stylesheet" href="/css/tokens.css" />
+<link rel="stylesheet" href="/css/gallery.css" />
+<script type="module" src="/gallery.js"></script>
+<style>.state{margin:var(--s5) 0 var(--s2);font:600 var(--fs-meta)/1.3 var(--sans);color:var(--faint)}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the books</a>
+<header class="hd">
+  <div class="hd-in">
+    <a class="brand" href="#">StoaReads</a>
+    <ul class="hd-nav">
+      <li><button class="hd-menu" type="button" aria-expanded="false" aria-controls="m-subjects" aria-current="true">Subjects <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <ul class="hd-panel two" id="m-subjects" hidden><li><a href="#">History<small>How we got here, told by people who check their sources.</small></a></li><li><a href="#">Lives<small>Lives worth knowing, warts and all.</small></a></li><li><a href="#">Society<small>How people live together: cities, crime, schools and sport.</small></a></li><li><a href="#">Politics and power<small>How people govern, and what power does to them.</small></a></li><li><a href="#">Economics<small>How wealth is made, shared and lost.</small></a></li><li><a href="#">Science<small>How the world works, and how we found out.</small></a></li><li><a href="#">Technology<small>The machines, codes and systems that changed how we live.</small></a></li><li><a href="#">Health and medicine<small>Bodies, disease, and what medicine can and can't do.</small></a></li><li><a href="#">Mind and behavior<small>How minds work, why we disagree, and how to judge better.</small></a></li><li><a href="#">Philosophy and religion<small>Big questions about how to live, what we can know, and what people have believed.</small></a></li><li><a href="#">Nature and place<small>Paying attention to the living world.</small></a></li><li><a href="#">Arts and craft<small>Art, music, writing and making, and the people who did them well.</small></a></li></ul></li>
+      <li><button class="hd-menu" type="button" aria-expanded="false" aria-controls="m-coll">Collections <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <ul class="hd-panel" id="m-coll" hidden><li><a href="#">Picks</a></li><li><a href="#">Long reads</a></li><li><a href="#">Start here</a></li><li><a href="#">The Stoics</a></li><li><a href="#">Prizes</a></li></ul></li>
+      <li><button class="hd-menu" type="button" aria-expanded="false" aria-controls="m-clubs">Clubs <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <ul class="hd-panel" id="m-clubs" hidden><li><a href="#">Questions for your club's book</a></li><li><a href="#">Start a club</a></li><li><a href="#">Join with an invite link</a></li><li><a href="#">What a club is</a></li></ul></li>
+      <li><button class="hd-menu" type="button" aria-expanded="false" aria-controls="m-about">About <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <ul class="hd-panel" id="m-about" hidden><li><a href="#">About Stoa</a></li><li><a href="#">How we rank</a></li></ul></li>
+    </ul>
+    <form class="hd-search" role="search" action="/browse">
+      <label class="hd-field"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="vh">Search books</span><input name="q" type="search" placeholder="Search 1,577 books" autocomplete="off" /></label>
+      <button class="hd-icon" type="button" data-search-open aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    </form>
+    <a class="hd-app" href="#">Open the app</a>
+    <button class="hd-icon" type="button" data-sheet="sheet-menu" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<dialog class="hd-sheet" id="sheet-menu" aria-label="Menu">
+  <div class="sheet-h"><span class="brand">StoaReads</span><button class="hd-icon" type="button" data-close aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheet-b">
+    <details open><summary>Subjects <svg class="chev" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></summary><ul><li><a href="#">History</a></li><li><a href="#">Lives</a></li><li><a href="#">Society</a></li><li><a href="#">Politics and power</a></li><li><a href="#">Economics</a></li><li><a href="#">Science</a></li><li><a href="#">Technology</a></li><li><a href="#">Health and medicine</a></li><li><a href="#">Mind and behavior</a></li><li><a href="#">Philosophy and religion</a></li><li><a href="#">Nature and place</a></li><li><a href="#">Arts and craft</a></li></ul></details>
+    <details><summary>Collections <svg class="chev" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></summary><ul><li><a href="#">Picks</a></li><li><a href="#">Long reads</a></li><li><a href="#">Start here</a></li><li><a href="#">The Stoics</a></li><li><a href="#">Prizes</a></li></ul></details>
+    <details><summary>Clubs <svg class="chev" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></summary><ul><li><a href="#">Questions for your club's book</a></li><li><a href="#">Start a club</a></li><li><a href="#">Join with an invite link</a></li><li><a href="#">What a club is</a></li></ul></details>
+    <details><summary>About <svg class="chev" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></summary><ul><li><a href="#">About Stoa</a></li><li><a href="#">How we rank</a></li></ul></details>
+  </div>
+</dialog>
+
+<main id="main">
+<section class="band"><div class="w" style="padding-top:var(--s5);padding-bottom:var(--s5)">
+  <p class="state" style="color:var(--band-soft)">Hero search field</p>
+  <h1 style="font-size:var(--fs-hero);line-height:1">Every book on StoaReads</h1>
+  <form class="big-s" role="search" action="/browse"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><label class="vh" for="hq">Search books</label><input id="hq" name="q" type="search" placeholder="Search 1,577 books" /></form>
+</div></section>
+
+<div class="w">
+  <section class="sec" data-rail>
+    <div class="sec-h"><h2>Picks</h2><div class="sec-tools"><div class="rail-arrows"><button type="button" aria-label="Back">‹</button><button type="button" aria-label="More">›</button></div><a class="lnk" href="#">See all</a></div></div>
+    <p class="state">Rail, many items, with reasons</p>
+    <ul class="rail" role="list"><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/power-broker.jpg" alt="" width="184" height="276" loading="lazy" /><h3>The Power Broker</h3><p class="by">Robert A. Caro</p><p class="why">How one unelected man reshaped New York. The great book on power.</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/thinking.jpg" alt="" width="184" height="276" loading="lazy" /><h3>Thinking, Fast and Slow</h3><p class="by">Daniel Kahneman</p><p class="why">The two systems of the mind, and the errors they make.</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/hawk.jpg" alt="" width="184" height="276" loading="lazy" /><h3>H Is for Hawk</h3><p class="by">Helen Macdonald</p><p class="why">Grief, and training a goshawk. Fierce and tender.</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/henrietta-lacks.jpg" alt="" width="184" height="276" loading="lazy" /><h3>The Immortal Life of Henrietta Lacks</h3><p class="by">Rebecca Skloot</p><p class="why">The woman whose cells changed medicine, and the questions of race, class and consent that followed.</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/endurance.jpg" alt="" width="184" height="276" loading="lazy" /><h3>Endurance</h3><p class="by">Alfred Lansing</p><p class="why">Shackleton's crew, stranded on the ice for over a year. Every one came home.</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/educated.jpg" alt="" width="184" height="276" loading="lazy" /><h3>Educated</h3><p class="by">Tara Westover</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/say-nothing.jpg" alt="" width="184" height="276" loading="lazy" /><h3>Say Nothing</h3><p class="by">Patrick Radden Keefe</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/wager.jpg" alt="" width="184" height="276" loading="lazy" /><h3>The Wager</h3><p class="by">David Grann</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/into-thin-air.jpg" alt="" width="184" height="276" loading="lazy" /><h3>Into Thin Air</h3><p class="by">Jon Krakauer</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/warmth.jpg" alt="" width="184" height="276" loading="lazy" /><h3>The Warmth of Other Suns</h3><p class="by">Isabel Wilkerson</p></a></li></ul>
+  </section>
+
+  <section class="sec">
+    <p class="state">Rail, 1 to 5 items: no scrolling, no arrows</p>
+    <ul class="rail few" role="list"><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/power-broker.jpg" alt="" width="184" height="276" loading="lazy" /><h3>The Power Broker</h3><p class="by">Robert A. Caro</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/thinking.jpg" alt="" width="184" height="276" loading="lazy" /><h3>Thinking, Fast and Slow</h3><p class="by">Daniel Kahneman</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/hawk.jpg" alt="" width="184" height="276" loading="lazy" /><h3>H Is for Hawk</h3><p class="by">Helen Macdonald</p></a></li></ul>
+  </section>
+
+  <section class="sec">
+    <p class="state">Grid, plus a cover still loading and a search-only book with no verified cover</p>
+    <ul class="grid" role="list"><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/power-broker.jpg" alt="" width="184" height="276" loading="lazy" /><h3>The Power Broker</h3><p class="by">Robert A. Caro</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/thinking.jpg" alt="" width="184" height="276" loading="lazy" /><h3>Thinking, Fast and Slow</h3><p class="by">Daniel Kahneman</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/hawk.jpg" alt="" width="184" height="276" loading="lazy" /><h3>H Is for Hawk</h3><p class="by">Helen Macdonald</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/henrietta-lacks.jpg" alt="" width="184" height="276" loading="lazy" /><h3>The Immortal Life of Henrietta Lacks</h3><p class="by">Rebecca Skloot</p></a></li>
+      <li class="tile"><a class="tile-a" href="#"><div class="cov" role="img" aria-label="Cover loading"></div><h3>Educated</h3><p class="by">Tara Westover</p></a></li>
+      <li class="tile"><a class="tile-a" href="#"><div class="cov cov-none" aria-hidden="true">The Warmth of Other Suns</div><h3>The Warmth of Other Suns</h3><p class="by">Isabel Wilkerson</p></a></li>
+    </ul>
+  </section>
+
+  <section class="sec">
+    <p class="state">Book rows: pick, saved, and a long title cut at 3 lines</p>
+    <ul class="rows"><li class="row"><img class="cov" src="/design/covers/power-broker.jpg" alt="" width="56" height="84" loading="lazy" /><div><a class="row-t" href="#">The Power Broker <span class="pick-mark">Pick</span></a><p class="by">Robert A. Caro, 1974</p></div><p class="rank"><span class="rank-k">Ranking:</span>Not yet ranked. We haven't gathered enough evidence on this book yet.</p><button class="save" type="button" aria-pressed="false" aria-label="Save The Power Broker"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></li><li class="row"><img class="cov" src="/design/covers/thinking.jpg" alt="" width="56" height="84" loading="lazy" /><div><a class="row-t" href="#">Thinking, Fast and Slow</a><p class="by">Daniel Kahneman, 2011</p></div><p class="rank"><span class="rank-k">Ranking:</span>Not yet ranked. We haven't gathered enough evidence on this book yet.</p><button class="save" type="button" aria-pressed="true" aria-label="Saved Thinking, Fast and Slow"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></li><li class="row"><img class="cov" src="/design/covers/henrietta-lacks.jpg" alt="" width="56" height="84" loading="lazy" /><div><a class="row-t" href="#" title="The Immortal Life of Henrietta Lacks">The Immortal Life of Henrietta Lacks</a><p class="by">Rebecca Skloot, 2010</p></div><p class="rank"><span class="rank-k">Ranking:</span>Not yet ranked. We haven't gathered enough evidence on this book yet.</p><button class="save" type="button" aria-pressed="false" aria-label="Save The Immortal Life of Henrietta Lacks"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></li></ul>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>Collections</h2></div>
+    <p class="state">Collection cards: 3 covers, 2 covers, 1 cover</p>
+    <ul class="colls">
+      <li><a class="coll" href="#"><span class="coll-s"><img class="cov" src="/design/covers/power-broker.jpg" alt="" width="70" height="105" loading="lazy" /><img class="cov" src="/design/covers/endurance.jpg" alt="" width="70" height="105" loading="lazy" /><img class="cov" src="/design/covers/hawk.jpg" alt="" width="70" height="105" loading="lazy" /></span><span class="coll-t">Long reads</span><span class="coll-r">Big books that repay the time.</span></a></li>
+      <li><a class="coll" href="#"><span class="coll-s"><img class="cov" src="/design/covers/thinking.jpg" alt="" width="70" height="105" loading="lazy" /><img class="cov" src="/design/covers/henrietta-lacks.jpg" alt="" width="70" height="105" loading="lazy" /></span><span class="coll-t">Prizes</span><span class="coll-r">Books that won or were shortlisted for a major prize.</span></a></li>
+      <li><a class="coll" href="#"><span class="coll-s"><img class="cov" src="/design/covers/endurance.jpg" alt="" width="70" height="105" loading="lazy" /></span><span class="coll-t">Start here</span><span class="coll-r">One way into each subject.</span></a></li>
+    </ul>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>Subjects</h2></div>
+    <ul class="subj"><li><a href="#">History</a></li><li><a href="#">Lives</a></li><li><a href="#">Society</a></li><li><a href="#">Politics and power</a></li><li><a href="#">Economics</a></li><li><a href="#">Science</a></li><li><a href="#">Technology</a></li><li><a href="#">Health and medicine</a></li><li><a href="#">Mind and behavior</a></li><li><a href="#">Philosophy and religion</a></li><li><a href="#">Nature and place</a></li><li><a href="#">Arts and craft</a></li></ul>
+  </section>
+</div>
+
+<section class="band sec"><div class="w opener">
+  <div><p class="crumbs"><a href="#">Subjects</a><span>History</span></p><h1>History</h1><p class="lede">How we got here, told by people who check their sources.</p><p class="count-l">283 books</p></div>
+  <div class="strip"><img class="cov" src="/design/covers/endurance.jpg" alt="" width="160" height="240" loading="lazy" /><img class="cov" src="/design/covers/power-broker.jpg" alt="" width="160" height="240" loading="lazy" /><img class="cov" src="/design/covers/hawk.jpg" alt="" width="160" height="240" loading="lazy" /><img class="cov" src="/design/covers/henrietta-lacks.jpg" alt="" width="160" height="240" loading="lazy" /></div>
+</div></section>
+<div class="w">
+  <p class="state">Spotlight, with a pick</p>
+  <div class="spot"><img class="cov" src="/design/covers/endurance.jpg" alt="" width="240" height="360" loading="lazy" /><div><p class="kick">A pick in History</p><h2>Endurance</h2><p class="by">Alfred Lansing, 1959</p><p class="why">Shackleton's crew, stranded on the ice for over a year. Every one came home.</p><a class="lnk" href="#">Why we picked it</a></div></div>
+
+  <p class="state">Listing tools: facets, count, sort, view toggle, active filters, pager</p>
+  <div class="lst">
+    <aside class="facets" aria-label="Refine"><h2>Refine</h2>
+      <fieldset><legend>Show</legend><label><input type="radio" name="show" checked /> All</label><label><input type="radio" name="show" /> Picks only</label><label><input type="radio" name="show" /> Ranked only</label></fieldset>
+      <fieldset><legend>Published</legend><label><input type="radio" name="pub" checked /> Any time</label><label><input type="radio" name="pub" /> Since 2000</label><label><input type="radio" name="pub" /> 1900 to 1999</label><label><input type="radio" name="pub" /> Before 1900</label></fieldset>
+      <fieldset><legend>Length</legend><label><input type="checkbox" /> Long reads only</label></fieldset>
+    </aside>
+    <div>
+      <div class="lst-bar"><p class="count">283 books</p><button class="btn ghost rf-open" type="button" data-sheet="sheet-refine">Refine</button><label class="sel"><span>Sort</span> <select><option>Best first</option><option>Newest</option></select></label><div class="view" role="group" aria-label="View"><button type="button" aria-pressed="true">Grid</button><button type="button" aria-pressed="false">List</button></div></div>
+      <ul class="chips"><li><button class="chip" type="button">Since 2000 <span aria-hidden="true">×</span><span class="vh">Remove</span></button></li><li><a class="lnk" href="#">Clear all</a></li></ul>
+      <ul class="grid"><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/power-broker.jpg" alt="" width="184" height="276" loading="lazy" /><h3>The Power Broker</h3><p class="by">Robert A. Caro</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/thinking.jpg" alt="" width="184" height="276" loading="lazy" /><h3>Thinking, Fast and Slow</h3><p class="by">Daniel Kahneman</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/hawk.jpg" alt="" width="184" height="276" loading="lazy" /><h3>H Is for Hawk</h3><p class="by">Helen Macdonald</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/henrietta-lacks.jpg" alt="" width="184" height="276" loading="lazy" /><h3>The Immortal Life of Henrietta Lacks</h3><p class="by">Rebecca Skloot</p></a></li><li class="tile"><a class="tile-a" href="#"><img class="cov" src="/design/covers/endurance.jpg" alt="" width="184" height="276" loading="lazy" /><h3>Endurance</h3><p class="by">Alfred Lansing</p></a></li></ul>
+      <nav class="pager" aria-label="Pages"><a href="#">1</a><a href="#" aria-current="page">2</a><a href="#">3</a><a href="#">4</a><span>of 15</span><a class="nx" href="#">Next</a></nav>
+    </div>
+  </div>
+  <dialog class="rf-sheet" id="sheet-refine" aria-label="Refine"><h2>Refine</h2><label class="sel rf-sort"><span>Sort</span> <select><option>Best first</option><option>Newest</option></select></label><fieldset><legend>Show</legend><label><input type="radio" name="s2" checked /> All</label><label><input type="radio" name="s2" /> Picks only</label></fieldset><button class="btn" type="button" data-close>Show 283 books</button></dialog>
+
+  <p class="state">No results</p>
+  <div class="empty"><h2>No books match these filters.</h2><div class="acts"><button class="btn ghost" type="button">Clear filters</button><a class="lnk" href="#">History</a><a class="lnk" href="#">Lives</a><a class="lnk" href="#">Science</a></div></div>
+</div>
+
+<section class="band sec"><div class="w bk">
+  <p class="crumbs"><a href="#">Subjects</a><a href="#">Lives</a></p>
+  <div class="bk-c"><img class="cov" src="/design/covers/power-broker.jpg" alt="" width="260" height="390" loading="lazy" /></div>
+  <div class="bk-h"><h1>The Power Broker</h1><p class="by">Robert A. Caro, 1974, 1,336 pages</p><p class="proof"><a href="#">Pulitzer Prize, 1975</a></p></div>
+  <div class="bk-r"><p class="why">How one unelected man reshaped New York. The great book on power.</p><p class="rank"><span class="rank-k">Ranking:</span>Not yet ranked. We haven't gathered enough evidence on this book yet.</p><div class="acts"><button class="btn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Save in Stoa</button><a class="btn ghost" href="#">Search Amazon</a></div></div>
+</div></section>
+<div class="w sec bk-body">
+  <dl class="facts"><dt>Length</dt><dd>Long read, about 1,336 pages</dd><dt>Subjects</dt><dd><a href="#">Lives</a></dd><dt>Prize</dt><dd>Pulitzer Prize, 1975</dd><dt>Ranking</dt><dd><a href="#">How we rank</a></dd></dl>
+  <section class="qs"><h2>For your club</h2><ol><li>Did Robert Moses do more good or more harm? How do you weigh it?</li><li>How did one man without elected office gather so much power?</li><li>Where do you see the same kind of power at work in your own city or town?</li></ol><p class="note">Questions we wrote from what the book covers.</p><a class="lnk" href="#">Read it with a club</a></section>
+</div>
+<div class="w">
+  <p class="state">Buttons: primary, ghost, saved</p>
+  <div class="acts"><button class="btn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Save in Stoa</button><button class="btn ghost" type="button">Search Amazon</button><button class="btn ghost is-saved" type="button" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Saved</button></div>
+  <p class="state">Ranking slot: not yet ranked</p><p class="rank"><span class="rank-k">Ranking:</span>Not yet ranked. We haven't gathered enough evidence on this book yet.</p>
+</div>
+</main>
+
+<footer class="ft"><div class="ft-in">
+  <div class="ft-b"><a class="brand" href="#">StoaReads</a><p>Nonfiction worth your time, and a place to read it with others.</p></div>
+  <nav class="ft-sub" aria-label="Subjects"><h2>Subjects</h2><button class="ft-more" type="button">All subjects <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><ul><li><a href="#">History</a></li><li><a href="#">Lives</a></li><li><a href="#">Society</a></li><li><a href="#">Politics and power</a></li><li><a href="#">Economics</a></li><li><a href="#">Science</a></li><li><a href="#">Technology</a></li><li><a href="#">Health and medicine</a></li><li><a href="#">Mind and behavior</a></li><li><a href="#">Philosophy and religion</a></li><li><a href="#">Nature and place</a></li><li><a href="#">Arts and craft</a></li></ul></nav>
+  <nav aria-label="More"><h2>More</h2><ul><li><a href="#">Collections</a></li><li><a href="#">Prizes</a></li><li><a href="#">How we rank</a></li><li><a href="#">Clubs</a></li><li><a href="#">About</a></li><li><a href="#">Privacy</a></li></ul></nav>
+</div></footer>
+</body>
+</html>

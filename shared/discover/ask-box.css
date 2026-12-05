@@ -1,0 +1,34 @@
+/* "Tell us what you're after" with its first prompts (SPEC-FIRST-PROMPTS §2, Juno). Rows are a fixed height, so the
+   picker swapping the words after load never moves anything: 56 px under 480 (a line may wrap to two), 44 px from
+   480. The block is capped at 640 px like the Discover bar (SPEC-SEARCH-BAR §13), so the three stay stacked at every
+   width: in three columns of 640 the longer lines would not fit on one line. The links are plain underlined text: no
+   chips, no pills, no icons. */
+.ask{--ask-under:#9b9c94;--ask-field:#fff;--ask-line:#c6c6be;margin:20px 0 0;max-width:640px}
+@media (prefers-color-scheme:dark){.ask{--ask-under:#62656c;--ask-field:#1c1d22;--ask-line:#44474d}}
+.ask-l{display:block;margin:0 0 8px;font-weight:600;font-size:16px;line-height:24px;color:var(--ink)}
+.ask-row{display:flex;gap:8px}
+.ask-row input{flex:1;min-width:0;box-sizing:border-box;height:48px;margin:0;padding:0 16px;border:1px solid var(--ask-line);border-radius:var(--r-control,8px);background:var(--ask-field);color:var(--ink);font:inherit;font-size:16px}
+.ask-row input::placeholder{color:var(--mut);opacity:1}
+.ask-row input:focus{outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ask-go{flex:none;box-sizing:border-box;height:48px;margin:0;padding:0 22px;border:0;border-radius:var(--r-control,8px);background:var(--fill,var(--acc));color:var(--on-fill,var(--acc-ink));font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+.ask-try-h{margin:16px 0 0;font-size:15px;line-height:20px;color:var(--mut)}
+.ask-try{list-style:none;margin:4px 0 0;padding:0}
+.ask-try li{display:flex;box-sizing:border-box;height:44px;overflow:hidden}
+.ask-try li+li{border-top:1px solid var(--rule)}
+.ask-line{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;line-height:20px;text-align:left;text-decoration:underline;text-decoration-color:var(--ask-under);text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
+@media (hover:hover){.ask-line:hover{text-decoration-color:currentColor}}
+.ask-fine{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--mut)}
+.ask-results:empty{display:none}
+.ask-results{margin:16px 0 0}
+.ask-results .ask-for{margin:0;outline-offset:4px;font-size:15px;line-height:20px;color:var(--mut)}
+.ask-results .ask-note{margin:0;font-size:16px;line-height:24px;color:var(--ink)}
+.ask-results .ask-next{display:flex;flex-wrap:wrap;gap:0 24px;margin:4px 0 0}
+.ask-results .ask-next a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
+@media (max-width:479px){
+  .ask-row{flex-direction:column}
+  .ask-row input{flex:none;width:100%}
+  .ask-go{width:100%}
+  .ask-try li{height:56px}
+}
+/* A Ways in view or a search goes straight to its books: the box steps aside with the Discover block. */
+html.d-view .ask{display:none}

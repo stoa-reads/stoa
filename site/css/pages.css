@@ -1,0 +1,743 @@
+/* ==== Base ======================================================================================= */
+
+.small {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+
+
+
+
+
+
+
+/* ==== Cards ==================================================================================== */
+
+.card {
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 720px) {
+  .card {
+    padding: var(--s6);
+  }
+}
+
+
+
+
+
+/* ==== Page heads, prose and the smaller pages ==================================================== */
+
+.page-body {
+  padding-block: var(--s8) var(--s9);
+}
+
+.prose {
+  max-width: var(--w-read);
+  font: 500 1.0625rem / 1.7 var(--display);
+}
+
+.prose h2 {
+  margin: var(--s7) 0 var(--s3);
+  font-size: var(--t-title);
+}
+
+.prose h3 {
+  margin: var(--s6) 0 var(--s2);
+  font: 600 1.0625rem / 1.4 var(--ui);
+  letter-spacing: -0.01em;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+}
+
+.prose li {
+  margin-bottom: var(--s2);
+}
+
+.prose pre {
+  margin: var(--s5) 0;
+  padding: var(--s4) var(--s5);
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--sunken);
+  font: 0.875rem / 1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.prose code {
+  font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.with-aside {
+  display: grid;
+  /* minmax(0, 1fr) lets long code lines scroll inside their block instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s7);
+}
+
+@media (min-width: 1000px) {
+  .with-aside {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--s9);
+  }
+}
+
+.aside-card {
+  align-self: start;
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  font-size: var(--t-ui);
+}
+
+.aside-card h2 {
+  font: 600 var(--t-ui) / 1.3 var(--ui);
+  letter-spacing: 0;
+  margin-bottom: var(--s3);
+}
+
+.aside-card dl {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+}
+
+.aside-card dt {
+  font-size: var(--t-meta);
+  color: var(--ink-faint);
+}
+
+.aside-card dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Changelog */
+.release {
+  display: grid;
+  gap: var(--s3) var(--s7);
+  padding-block: var(--s6);
+  border-top: 1px solid var(--line);
+}
+
+.release:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+@media (min-width: 900px) {
+  .release {
+    grid-template-columns: 12rem 1fr;
+  }
+}
+
+.release time {
+  font: 600 var(--t-small) / 1.6 var(--ui);
+  color: var(--ink-soft);
+}
+
+.release h2 {
+  font-size: var(--t-title);
+  margin-bottom: var(--s4);
+}
+
+.release ul {
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--ink-soft);
+}
+
+.release li {
+  margin-bottom: var(--s2);
+}
+
+.release li strong {
+  color: var(--ink);
+}
+
+/* ==== Forms (sign up) ============================================================================ */
+
+.form-page {
+  display: grid;
+  gap: var(--s7);
+  padding-block: var(--s8) var(--s9);
+}
+
+@media (min-width: 900px) {
+  .form-page {
+    grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+    gap: var(--s9);
+    padding-top: var(--s5);
+  }
+}
+
+.form-page h1 {
+  font-size: var(--t-display);
+}
+
+.form-page form {
+  display: grid;
+  gap: var(--s4);
+}
+/* Nt6-J1 (Juno): the reading-room shell's book .card rule (.gx .card, row-gap 0) also matched this form.card, so each
+   field's help line ran into the next label. Keep the form's own 16 px between fields. */
+.gx .form-page form.card {
+  row-gap: var(--s4);
+}
+
+.field {
+  display: grid;
+  gap: var(--s2);
+}
+
+.field > span {
+  font: 600 var(--t-small) / 1.3 var(--ui);
+}
+
+.field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 1rem / 1.2 var(--ui);
+  transition:
+    border-color var(--quick),
+    box-shadow var(--quick);
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: var(--ring);
+}
+
+.field small {
+  color: var(--ink-faint);
+  font-size: var(--t-meta);
+  line-height: 1.45;
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.status {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.status:empty {
+  display: none;
+}
+
+.status.error {
+  color: var(--red);
+}
+
+.providers {
+  display: grid;
+  gap: var(--s3);
+}
+
+.providers[hidden] {
+  display: none;
+}
+
+.next-steps {
+  align-self: start;
+  padding: var(--s6);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.next-steps h2 {
+  font-size: var(--t-title);
+  margin-bottom: var(--s5);
+}
+
+.next-steps ol {
+  display: grid;
+  gap: var(--s4);
+  margin: 0 0 var(--s5);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.next-steps li {
+  position: relative;
+  padding-left: 40px;
+  counter-increment: step;
+  color: var(--ink-soft);
+}
+
+.next-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--blue-tint);
+  color: var(--blue);
+  font: 600 var(--t-meta) / 1 var(--ui);
+}
+
+.next-steps li strong {
+  color: var(--ink);
+}
+
+/* ==== About and Open source: terms, tiles and steps (UX-003) ===================================== */
+
+/* Stoa's words as rows, like the colonnade's bays on the home page. */
+.prose .term-rows {
+  display: grid;
+  margin: var(--s4) 0 0;
+  border-top: 3px solid var(--ink);
+}
+
+/* Short promises as tiles. */
+.prose .tiles {
+  display: grid;
+  gap: var(--s3);
+  margin: var(--s4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles li {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: var(--s4) var(--s5);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+
+.tiles strong {
+  font: 600 var(--t-body) / 1.35 var(--ui);
+  color: var(--ink);
+}
+
+.tiles span {
+  font: 400 var(--t-ui) / 1.5 var(--ui);
+  color: var(--ink-soft);
+}
+
+@media (min-width: 560px) {
+  .prose .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Setting up your own Stoa, as numbered steps. */
+.prose .steps {
+  display: grid;
+  gap: var(--s5);
+  margin: var(--s5) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+  margin: 0;
+  padding-left: var(--s7);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--s6);
+  height: var(--s6);
+  border-radius: 50%;
+  background: var(--blue-tint);
+  color: var(--blue);
+  font: 600 var(--t-ui) / 1 var(--ui);
+}
+
+.steps strong {
+  font: 600 var(--t-body) / var(--s6) var(--ui);
+  color: var(--ink);
+}
+
+.steps span {
+  font: 400 var(--t-ui) / 1.55 var(--ui);
+  color: var(--ink-soft);
+}
+
+.prose .steps pre {
+  margin: 0;
+  max-width: 100%;
+}
+
+.steps .copy-code {
+  justify-self: start;
+}
+
+
+/* ==== Site loop (S-001 to S-006) =================================================================== */
+
+/* Someone who already has an account sees their way in before the sign-up form (S-I01). */
+.form-page .signin-line {
+  margin: var(--s2) 0 var(--s5);
+}
+
+/* ==== L2-03: the guide, "How to run a book club" ================================================== */
+
+.guide-head {
+  padding-block: var(--s8) var(--s6);
+}
+
+.guide {
+  padding-block: 0 var(--s9);
+}
+
+/* The step strip: a sideways row under the header on phones, a sticky list on the left on desktops. */
+.guide-steps {
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+  margin: 0 calc(-1 * var(--s4));
+  padding: var(--s3) var(--s4);
+  background: color-mix(in oklab, var(--page) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-steps ol {
+  display: flex;
+  gap: var(--s2);
+  margin: 0 calc(-1 * var(--s4));
+  padding: 0 var(--s4);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+
+.guide-steps ol::-webkit-scrollbar {
+  display: none;
+}
+
+.guide-steps a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 var(--t-ui) / 1 var(--ui);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.guide-steps a span {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .guide-steps a:hover {
+    border-color: var(--ink-faint);
+  }
+}
+
+.guide-steps a[aria-current='step'] {
+  border-color: var(--blue);
+  background: var(--blue-tint);
+}
+
+/* html already keeps 96px clear for the header; this adds room for the strip on phones. */
+.guide-step {
+  scroll-margin-top: 40px;
+  padding-block: var(--s7) 0;
+}
+
+.guide-step + .guide-step {
+  margin-top: var(--s7);
+  border-top: 1px solid var(--line);
+}
+
+.guide-step h2 {
+  margin: 0;
+  font-size: var(--t-title);
+}
+
+.step-num {
+  margin-right: var(--s2);
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+.guide-answer {
+  margin: var(--s3) 0 0;
+  font: 500 var(--t-lede) / 1.5 var(--display);
+}
+
+.guide-figure {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--s4);
+  align-items: baseline;
+  margin: var(--s5) 0 0;
+  padding-left: var(--s4);
+  border-left: 2px solid var(--malachite);
+}
+
+.guide-figure strong {
+  grid-row: span 2;
+  font: 500 var(--t-title) / 1 var(--display);
+  color: var(--ink);
+}
+
+.guide-figure span {
+  font-size: var(--t-ui);
+  line-height: 1.5;
+}
+
+.guide-figure a,
+.guide-source {
+  font-size: var(--t-meta);
+  color: var(--ink-soft);
+}
+
+.guide-figure a {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+.guide-list {
+  margin: var(--s4) 0 0;
+  padding-left: 1.25rem;
+}
+
+.guide-list li {
+  padding: var(--s1) 0;
+  line-height: 1.6;
+}
+
+.guide-list li::marker {
+  color: var(--malachite);
+}
+
+.guide-source {
+  margin: var(--s3) 0 0;
+}
+
+.guide-source a {
+  color: inherit;
+}
+
+.guide-stoa {
+  margin: var(--s4) 0 0;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.guide-short,
+.guide-questions {
+  margin-top: var(--s5);
+}
+
+.guide-short h3,
+.guide-questions h3 {
+  margin: 0;
+  font: 600 var(--t-ui) / 1.3 var(--ui);
+}
+
+.guide-books {
+  display: flex;
+  gap: var(--s3);
+  margin: var(--s3) calc(-1 * var(--s4)) 0;
+  padding: 0 var(--s4) var(--s2);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+
+.guide-books li {
+  flex: 0 0 auto;
+}
+
+.guide-books a {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  max-width: 13rem;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.guide-books strong {
+  font: 500 var(--t-ui) / 1.3 var(--display);
+  color: var(--ink);
+}
+
+.guide-books span {
+  font-size: var(--t-meta);
+  color: var(--ink-soft);
+}
+
+@media (hover: hover) {
+  .guide-books a:hover strong {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+}
+
+.guide-questions {
+  scroll-margin-top: 40px;
+}
+
+.guide-copy {
+  margin: var(--s4) 0 0;
+}
+
+.guide-copy-status {
+  margin-left: var(--s3);
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.guide-end {
+  margin-top: var(--s8);
+  padding-top: var(--s7);
+  border-top: 1px solid var(--line);
+}
+
+.guide-end h2 {
+  margin: 0;
+  font-size: var(--t-title);
+}
+
+.guide-end p {
+  max-width: var(--w-read);
+  margin: var(--s3) 0 0;
+}
+
+.guide-end .guide-end-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s5);
+}
+
+@media (min-width: 720px) {
+  .guide-books {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+    mask-image: none;
+  }
+  .guide-books a {
+    max-width: none;
+    height: 100%;
+    align-content: start;
+  }
+}
+
+@media (min-width: 1000px) {
+  .guide {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 680px);
+    gap: var(--s8);
+    padding-top: var(--s7);
+  }
+  .guide-steps {
+    top: 96px;
+    align-self: start;
+    margin: 0;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 0;
+  }
+  .guide-steps ol {
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    mask-image: none;
+  }
+  .guide-steps a {
+    display: flex;
+    border-color: transparent;
+    background: none;
+  }
+  .guide-steps a[aria-current='step'] {
+    border-color: var(--line-strong);
+    background: var(--blue-tint);
+  }
+  .guide-step,
+  .guide-questions {
+    scroll-margin-top: 0;
+  }
+  .guide-step:first-child {
+    padding-top: 0;
+  }
+}
+
+/* ==== SP-02: taking a book's questions to the club ============================================== */
+
+.lost-browse {
+  margin: 0 0 var(--s4);
+}
+
+/* N-026: "Back to <shelf>, page 1" on a 404 for a shelf page number that no longer exists. */
+.lost-shelf {
+  margin: var(--s5) 0;
+}
+
+

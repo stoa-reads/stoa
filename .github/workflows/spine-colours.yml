@@ -1,0 +1,118 @@
+# Spine colours (SPEC-SHELF-v3 §6, slice 1): reads each catalog cover once and stores one colour per book.
+# Started by hand only; there is no schedule. It asks one cover a second with a generic client name, only from the
+# cover hosts the catalog already uses, honors each host's robots.txt, never retries a refusal, and stops after
+# three 403, 429 or 5xx answers in a row. No image is written to disk, uploaded or kept as an artifact, and no image
+# is logged: the only output is site/spine-colours.json.
+#
+# Two jobs, so the browser that decodes untrusted images never has a write token in reach:
+#   read  (contents: read)  fetches and decodes, and hands over the one JSON file.
+#   push  (contents: write) validates that file strictly and pushes it to a new branch data/spine-colours-<run id>.
+# A person opens the pull request from that branch, so the test check runs on it like any other. The job never
+# pushes to the default branch, never opens a pull request, never force-pushes, and uses no secrets beyond
+# GITHUB_TOKEN. It costs about 40 runner minutes: run it when the catalog has grown, not routinely.
+name: Spine colours
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Read at most N covers this run (blank = every cover without a colour yet)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spine-colours
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Fixtures only, no network: the pick and the contrast check must pass before any cover is asked for.
+      - run: node --test test/spine-colours.test.mjs
+
+      # The browser decodes the covers. It is installed outside the repo, so the repo gains no dependency.
+      - name: Install the browser outside the repo
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund --save-exact playwright@1.63.0 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+
+      - name: Read the covers
+        env:
+          LIMIT: ${{ inputs.limit }}
+          PLAYWRIGHT_FROM: ${{ runner.temp }}/pw
+        run: |
+          args=(--read)
+          if [[ -n "$LIMIT" ]]; then
+            [[ "$LIMIT" =~ ^[0-9]+$ ]] || { echo "bad limit"; exit 2; }
+            args+=(--limit "$LIMIT")
+          fi
+          node scripts/spine-colours.mjs "${args[@]}"
+
+      # The one JSON file, for the push job. Colours only; never an image.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spine-colours
+          path: site/spine-colours.json
+          if-no-files-found: error
+          retention-days: 1
+
+  push:
+    needs: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the new data/spine-colours-<run id> branch only
+    env:
+      BRANCH: data/spine-colours-${{ github.run_id }}
+      FILE: site/spine-colours.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: spine-colours
+          path: site
+
+      # Strict: every key a catalog book, every entry a #rrggbb colour, its source and its cover key, nothing
+      # else, and every colour able to carry text. Then the tests, which check the file against the catalog again.
+      - name: Validate the file
+        run: |
+          node scripts/spine-colours.mjs --check
+          node --test test/spine-colours.test.mjs
+
+      - name: Push the colours to a new branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only the one file may have changed.
+          changed=$(git status --porcelain | awk '{print $2}')
+          if [[ -z "$changed" ]]; then echo "no new colours"; exit 0; fi
+          [[ "$changed" == "$FILE" ]] || { echo "unexpected changes: $changed"; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git checkout --quiet -B "$BRANCH"
+          git add -- "$FILE"
+          git commit --quiet -m "Spine colours: read from covers (run ${GITHUB_RUN_ID})"
+          git push --quiet "$url" "HEAD:refs/heads/$BRANCH"
+          echo "pushed $BRANCH"

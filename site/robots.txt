@@ -1,0 +1,5 @@
+# stoareads.com is public: every page here is meant to be found.
+User-agent: *
+Allow: /
+
+Sitemap: https://stoareads.com/sitemap.xml

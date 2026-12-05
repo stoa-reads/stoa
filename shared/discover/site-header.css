@@ -1,0 +1,94 @@
+/* stoareads.com's header, base rules (SPEC-ONE-HEADER §1): the header site-header.mjs draws. menu.css has its
+   dropdowns, phone menu, Your clubs and search field. Spliced into reading-room.css and shell.css; the app copies it.
+   Reads --bg, --ink, --rule, --maxw and --gut (.com's values: reports/sprint-5/ONE-HEADER-INTERFACE.md). */
+.hd{border-bottom:1px solid var(--rule);background:var(--bg)}
+.hd-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--gut);height:64px;display:flex;align-items:center;gap:28px}
+.logo{display:inline-flex;align-items:center;text-decoration:none;padding:11px 0}
+.logo .wm{display:block;flex:none}
+.hd-nav a{display:inline-block;font-weight:600;font-size:15px;text-decoration:none;padding:21px 0 19px;border-bottom:2px solid transparent}
+.hd-nav a[aria-current]{border-color:var(--ink)}
+.hd-nav a+a{margin-left:28px}
+.hd-q{flex:1;min-width:0;max-width:440px;margin:0 0 0 auto}/* the box is the shared search field (menu.css .sf); min-width 0 lets it give way to the links */
+.hd-a{font-weight:600;font-size:15px;text-decoration:none;padding:12px 0;white-space:nowrap;background:none;border:0;color:inherit;cursor:pointer;font-family:inherit;line-height:inherit;min-height:44px;display:inline-flex;align-items:center}
+.hd-join{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid var(--ink);border-radius:var(--r-control,8px);padding:0 14px;white-space:nowrap}
+.hd-s{display:none}
+[data-signed-in] [data-signed-out-only],:root:not([data-signed-in]) [data-signed-in-only],:root:not([data-one]) [data-one-only]{display:none !important}
+@media (min-width:900px){
+  .hd-noq .hd-q{display:none}
+  .hd-noq .hd-nav{margin-right:auto}
+}
+@media (max-width:899px){
+  .hd-nav,.hd .hd-q,.hd-join{display:none}
+  .hd-s{display:flex;flex:none;width:44px;height:44px;align-items:center;justify-content:center}
+  .hd-in{gap:0}
+  .hd-a{padding:12px 6px}
+}
+/* Narrower than any phone we gate on (Vera B's 260 rig): the header needs about 293 px, so its Sign in (or My Shelf)
+   link goes; the menu has the same link, and search keeps its icon. Nothing runs off the edge; logo and gutter keep
+   their sizes (Juno, Nov 14). */
+@media (max-width:299.98px){
+  .hd-in>.hd-a{display:none}
+}
+/* Discover on the phone's top line, not only in the menu: beside the logo under 900, where the nav
+   goes. Under 390 the account link (Sign in, My Shelf) gives it the room and stays in the menu, as under 300 before. */
+.hd-dz{display:none}
+@media (max-width:899px){
+  .hd-dz{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:12px 0;font-weight:600;font-size:15px;line-height:20px;text-decoration:none;white-space:nowrap;color:inherit}
+  .hd-dz[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+}
+/* The phone top line, balanced: the logo on the left; Discover, the account link, search and the menu
+   one group on the right, text links first, then the two icons. The gaps between marks read about 18 to 24 px: 18 px
+   between the words, the search glyph's 12 px of box after the account link, and the two 44 px icon boxes overlapping
+   by 6 px so their glyphs sit about 24 px apart. The menu box hangs 14 px into the right gutter so its glyph ends
+   about 20 px from the edge, mirroring the logo (Juno on #739). Each tap target stays 44 px tall; the words keep their full width. */
+@media (max-width:899px){
+  .hd .hd-in>.hd-a{margin-left:18px;padding:12px 0}
+  .hd .hd-in>.hd-s{margin-left:2px}
+  .hd .hd-in>.hd-m{margin-left:-6px;margin-right:-14px}
+}
+@media (max-width:389.98px){
+  .hd-in>.hd-a{display:none}
+}
+/* Your account is back (SPEC-DELETE-ACCOUNT, grace period): one calm line under the header, once, after a sign-in
+   that cancelled a deletion. site.js draws it from /api/me's restored and then tells the app it was shown. */
+.hd-back{margin:0;padding:12px max(var(--gut),calc((100% - var(--maxw)) / 2 + var(--gut)));border-bottom:1px solid var(--rule);font-size:15px;line-height:22px;color:var(--ink)}
+/* The bottom bar: five places within a thumb's reach under 900 px, drawn as the club app's tab bar is
+   (stoareads-app styles.css .tab-bar): 4.25rem tall, 22 px line icons, 13 px labels, the current place's icon in a soft
+   rounded tile of the fill colour (no pill on .com). It is opaque, so nothing ghosts through; the page keeps room for it (body padding) and what
+   floats at the foot (the library's undo, the status toast) rides above it. It steps aside while a field has the
+   keyboard. The phone's top line drops Discover and the account link, which the bar now carries: logo, search and the
+   menu stay. Reads --bg, --ink, --mut, --rule and --fill. */
+.nb{display:none}
+@media (max-width:899px){
+  html:root{--nb-h:4.25rem;--lib-bottom:calc(var(--nb-h) + 12px)}
+  body{padding-bottom:calc(var(--nb-h) + env(safe-area-inset-bottom,0px))}
+  .nb{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;box-sizing:border-box;height:calc(var(--nb-h) + env(safe-area-inset-bottom,0px));padding:4px max(4px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));background:var(--bg);border-top:1px solid var(--rule)}
+  .nb-a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:44px;color:var(--mut,var(--ink));text-decoration:none;font-family:var(--font-ui,'Public Sans','Public Sans Fallback',system-ui,sans-serif);font-size:13px;font-weight:500;line-height:16px;-webkit-tap-highlight-color:transparent}
+  .nb-a span{white-space:nowrap}
+  .nb-a svg{flex:none;box-sizing:content-box;width:22px;height:22px;padding:4px 16px;border-radius:10px}
+  @media (hover:hover){.nb-a:hover{color:var(--ink)}}
+  .nb-a[aria-current]{color:var(--fill,var(--ink));font-weight:600}
+  .nb-a[aria-current] svg{background:color-mix(in srgb,var(--fill,var(--ink)) 13%,transparent)}
+  .nb-a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:12px}
+  .nb[hidden],.nb-typing .nb,.typing .nb{display:none}
+  .nb-typing body,body.typing{padding-bottom:0}
+  .ob-bar{bottom:calc(var(--nb-h) + env(safe-area-inset-bottom,0px))}
+  .st-toast{bottom:calc(var(--nb-h) + 12px + env(safe-area-inset-bottom,0px)) !important}
+  .hd .hd-in>.hd-dz,.hd .hd-in>.hd-a{display:none}
+  .hd .hd-in>.hd-s{margin-left:auto}
+}
+/* Smooth page changes (Juno R3-110): every page here and every app page loads this file, so a move
+   between any two of them cross-fades the page in 150 ms while the header and the bottom bar hold still. Browsers
+   without cross-document view transitions just load the page; reduced motion turns it off. Safari stays on plain loads
+   until a real iPhone shows its fade clean: its headless strip went new page, old page, new page (Juno on #757).
+   hanging-punctuation is Safari's alone. */
+@supports not (hanging-punctuation:first){
+  @view-transition{navigation:auto}
+}
+header.hd{view-transition-name:stoa-hd}
+nav.nb{view-transition-name:stoa-nb}
+::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:150ms}
+::view-transition-group(stoa-hd),::view-transition-group(stoa-nb){animation-duration:0s}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+}

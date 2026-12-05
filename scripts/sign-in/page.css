@@ -1,0 +1,790 @@
+/* The light sign-in page (SPEC-LIGHT-SIGN-IN): today's app sign-in form, drawn without the app. The rules are the
+   app's own (stoareads-app public/styles.css and Stoa's default brand.css), cut to what this page uses. The build
+   serves this file under a content-hash name (/si/<hash>.css), cached for good. */
+
+/* stoareads.com's fonts, as .com declares them (reading-room.css): Public Sans 400 and Newsreader 500 are preloaded
+   (Forge's two); the 600 weights the header and the form's labels and buttons use load with swap, as on .com, so the
+   form never waits for them. Lighter weights read the 400 and 500 files, so nothing is synthesized. */
+@font-face {
+  font-family: 'Public Sans';
+  src: url('/fonts/public-sans-latin-400-normal.woff2') format('woff2');
+  font-weight: 300 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Public Sans';
+  src: url('/fonts/public-sans-latin-600-normal.woff2') format('woff2');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-latin-500-normal.woff2') format('woff2');
+  font-weight: 300 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+/* Fallbacks with the web fonts' metrics, so nothing moves when they arrive (§5): widths measured against Liberation
+   Sans and Serif (Arial's and Times's metrics), ascent and descent from the fonts' own tables. */
+@font-face {
+  font-family: 'Public Sans fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 105.1%;
+  ascent-override: 90.4%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Newsreader fallback';
+  src: local('Times New Roman'), local('Times'), local('Liberation Serif');
+  size-adjust: 107.7%;
+  ascent-override: 68.3%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light dark;
+  --color-background: #fbfbf9;
+  --color-surface: #ffffff;
+  --color-ink: #111a2e;
+  --color-ink-soft: #4b5468;
+  --color-line: #dce0e7;
+  --color-primary: #2f44b5;
+  --color-primary-deep: #1a3180;
+  --color-on-primary: #ffffff;
+  --color-success: #2f6b50;
+  --color-danger: #a3201a;
+  --color-brand: #2f44b5; /* the one filled primary (Juno, design pass item 7) */
+  --color-on-brand: #ffffff;
+  --font-display: 'Newsreader', 'Newsreader fallback', Georgia, serif;
+  --font-ui: 'Public Sans', 'Public Sans fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --rule: color-mix(in oklab, var(--color-line) 70%, var(--color-background));
+  --raised: color-mix(in oklab, var(--color-surface) 60%, white);
+  --hover: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  --button-hover: color-mix(in oklab, var(--color-brand) 82%, black);
+  --glass: color-mix(in srgb, var(--color-background) 80%, transparent);
+  --edge: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --t-title: clamp(2rem, 1.7rem + 1.3vw, 2.75rem);
+  --t-item: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
+  --t-read: clamp(1rem, 0.98rem + 0.1vw, 1.0625rem);
+  --t-ui: 0.9375rem;
+  --t-meta: 0.8125rem;
+  --t-label: 0.875rem;
+  --lh-title: 1.14;
+  --lh-ui: 1.35;
+  --track-tight: -0.025em;
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+  --s9: 6rem;
+  --tap: 2.75rem;
+  --w-page: 70rem;
+  --r-control: 8px;
+  --r-card: 12px;
+  --lift:
+    0 1px 2px color-mix(in srgb, var(--color-ink) 5%, transparent),
+    0 6px 20px -10px color-mix(in srgb, var(--color-ink) 16%, transparent);
+  --press: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px color-mix(in srgb, var(--color-ink) 18%, transparent);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent);
+  --quick: 120ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #111215;
+    --color-surface: #151b27;
+    --color-ink: #eceef3;
+    --color-ink-soft: #a9b0be;
+    --color-line: #2a3342;
+    --color-primary: #a8bbf0;
+    --color-primary-deep: #c3d0fa;
+    --color-on-primary: #10151f;
+    --color-brand: #a8bbf0;
+    --color-on-brand: #0f1a3a;
+    --color-success: #86c2a2;
+    --color-danger: #ff8f84;
+    --raised: color-mix(in oklab, var(--color-surface) 92%, white);
+    --rule: color-mix(in oklab, var(--color-line) 85%, var(--color-background));
+    --hover: color-mix(in srgb, white 6%, transparent);
+    --lift: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --press: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.4);
+    --edge: rgb(255 255 255 / 0.08);
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+  color: var(--color-ink);
+  font: 400 1.0625rem / 1.55 var(--font-ui);
+}
+:where(main) a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+@media (hover: hover) {
+  :where(main) a:hover {
+    color: var(--color-primary-deep);
+    text-decoration-color: currentColor;
+  }
+}
+:where(main) h1 {
+  margin: 0;
+  font: 400 var(--t-title) / var(--lh-title) var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: var(--track-tight);
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+:where(main) p {
+  margin: 0 0 var(--s4);
+}
+:where(main) p:last-child {
+  margin-bottom: 0;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+:where(main) a,
+:where(main) button,
+:where(main) summary,
+:where(main) label {
+  -webkit-tap-highlight-color: transparent;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The header is stoareads.com's own (shared/discover/site-header.css and menu.css follow this file in the same
+   stylesheet), and so is the footer (site-footer.css, UX-14). They read .com's tokens, set on .hd and .ft alone so the
+   form keeps its own. */
+.hd,
+.ft {
+  --bg: #fbfbf9;
+  --ink: #15171c;
+  --mut: #5a606b;
+  --rule: #e2e2dc;
+  --maxw: 1280px;
+  --gut: 20px;
+  --font-ui: 'Public Sans', 'Public Sans fallback', system-ui, sans-serif;
+  --font-display: 'Newsreader', 'Newsreader fallback', serif;
+  color: var(--ink);
+  font: 400 16px / 1.55 var(--font-ui);
+}
+/* .com's base under the header (reading-room.css): links take the text colour; the form's element rules above are
+   scoped to main and the footer, so nothing of the form's look reaches the header. */
+:where(.hd, .ft) a {
+  color: inherit;
+}
+@media (min-width: 900px) {
+  .hd,
+  .ft {
+    --gut: 40px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .hd,
+  .ft {
+    --bg: #111215;
+    --ink: #ecebe6;
+    --mut: #a3a6ad;
+    --rule: #2a2c31;
+  }
+}
+main {
+  width: min(var(--w-page), 100% - var(--s6) * 2);
+  margin-inline: auto;
+}
+main {
+  flex: 1 1 0%;
+  padding-bottom: var(--s7);
+}
+
+/* Fields and buttons. */
+.field {
+  display: grid;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+:where(main) label {
+  font: 600 var(--t-label) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink);
+}
+.field small {
+  font: 400 var(--t-meta) / 1.45 var(--font-ui);
+  color: var(--color-ink-soft);
+}
+:where(main) input {
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: var(--s3);
+  font: 400 var(--t-ui) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 14%, var(--color-line));
+  border-radius: var(--r-control);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 4%, transparent);
+  transition:
+    border-color var(--quick) ease,
+    box-shadow var(--quick) ease;
+}
+:where(main) input::placeholder {
+  color: var(--color-ink-soft);
+  opacity: 0.8;
+}
+@media (hover: hover) {
+  :where(main) input:hover {
+    border-color: color-mix(in srgb, var(--color-ink) 35%, var(--color-line));
+  }
+}
+:where(main) input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--ring);
+}
+.hint {
+  margin: 0;
+  font: 400 var(--t-meta) / 1.45 var(--font-ui);
+  color: var(--color-ink-soft);
+}
+.form-status {
+  margin: var(--s3) 0 0;
+  font: 500 var(--t-ui) / var(--lh-ui) var(--font-ui);
+  color: var(--color-success);
+}
+.form-status:empty {
+  margin: 0;
+}
+.form-status.error {
+  color: var(--color-danger);
+}
+/* Under the password, before Sign in: the error sits by the field it is about. */
+.signin-password .field + .form-status:not(:empty) {
+  margin: calc(-1 * var(--s2)) 0 var(--s3);
+}
+:where(main) button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 2.75rem;
+  padding: var(--s3) var(--s5);
+  font: 600 var(--t-ui) / 1 var(--font-ui);
+  letter-spacing: -0.005em;
+  color: var(--color-on-brand);
+  background: var(--color-brand);
+  border: 1px solid color-mix(in srgb, var(--color-brand) 80%, black);
+  border-radius: var(--r-control);
+  box-shadow: var(--press);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--quick) ease,
+    border-color var(--quick) ease,
+    box-shadow var(--quick) ease,
+    color var(--quick) ease,
+    transform var(--quick) ease;
+}
+@media (hover: hover) {
+  :where(main) button:hover,
+  .button:hover {
+    color: var(--color-on-brand);
+    background: var(--button-hover);
+    border-color: var(--button-hover);
+  }
+}
+:where(main) button:active,
+.button:active {
+  transform: scale(0.98);
+}
+:where(main) button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+:where(main) button.secondary,
+.button.secondary {
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border-color: color-mix(in srgb, var(--color-ink) 14%, var(--color-line));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+@media (hover: hover) {
+  :where(main) button.secondary:hover,
+  .button.secondary:hover {
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-ink) 4%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-ink) 24%, var(--color-line));
+  }
+}
+.link-button,
+:where(main) button.link-button {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  font: 500 var(--t-ui) / var(--lh-ui) var(--font-ui);
+  color: var(--color-primary);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-decoration: underline color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .link-button:hover,
+  :where(main) button.link-button:hover {
+    color: var(--color-primary-deep);
+    background: none;
+  }
+}
+
+/* The sign-in panel. */
+.auth {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: var(--s8) 0 0;
+}
+.auth-panel {
+  width: 100%;
+  max-width: 25rem;
+}
+.auth-head {
+  margin-bottom: var(--s6);
+  text-align: center;
+}
+.auth-lede {
+  margin: var(--s3) 0 0;
+  font: 400 var(--t-read) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+.auth-switch,
+.auth-note {
+  width: 100%;
+  max-width: 25rem;
+  margin: 0;
+  text-align: center;
+  font: 400 var(--t-ui) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink-soft);
+  text-wrap: balance;
+}
+.auth-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s2);
+  margin-top: var(--s5);
+}
+.auth-switch.inline {
+  display: block;
+}
+.auth-switch a {
+  font-weight: 600;
+}
+/* The inline switch link is a 44 px tap target, its padding taken back by a matching margin so the line doesn't grow
+   (Vera on #503; 20.25 px line + 2 × 12 px). */
+.auth-switch.inline a {
+  display: inline-block;
+  padding-block: 12px;
+  margin-block: -12px;
+}
+.auth-note {
+  margin-top: var(--s3);
+  font-size: var(--t-meta);
+}
+.auth-explore {
+  margin: 0;
+  text-align: center;
+  font: 500 var(--t-meta) / var(--lh-ui) var(--font-ui);
+}
+.auth-explore a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.auth-code {
+  width: 100%;
+  max-width: 25rem;
+}
+.signin-code {
+  margin-top: var(--s2);
+}
+.signin-code > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font: 500 var(--t-meta) / var(--lh-ui) var(--font-ui);
+  color: var(--color-primary);
+  text-align: center;
+  list-style: none;
+  cursor: pointer;
+  /* R3-12 (Juno): underlined like the page's other links, Explore clubs beside it. */
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+@media (hover: hover) {
+  .signin-code > summary:hover {
+    color: var(--color-primary-deep);
+    text-decoration-color: currentColor;
+  }
+}
+.signin-code > summary::-webkit-details-marker {
+  display: none;
+}
+.signin-code form {
+  margin-top: var(--s4);
+}
+.signin-code .hint {
+  margin: 0 0 var(--s4);
+}
+.signin-code button[type='submit'],
+.signin-password button[type='submit'],
+.code-step button[type='submit'],
+.providers .button {
+  width: 100%;
+}
+.signin-password button[type='submit'] {
+  margin-top: var(--s2);
+}
+:where(main) input[name='code'] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.12em;
+}
+:where(main) button.link-button.forgot-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  margin-top: calc(-1 * var(--s2));
+  font: 500 var(--t-meta) / var(--lh-ui) var(--font-ui);
+}
+:where(main) button.link-button.signin-link {
+  display: block;
+  width: fit-content;
+  min-height: 44px;
+  margin: var(--s2) auto 0;
+}
+.providers {
+  display: grid;
+  gap: var(--s2);
+}
+.button.provider {
+  color: var(--color-ink);
+  background: var(--raised);
+  border-color: color-mix(in srgb, var(--color-ink) 18%, var(--color-line));
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .button.provider:hover {
+    color: var(--color-ink);
+    background: var(--hover);
+    border-color: color-mix(in srgb, var(--color-ink) 35%, var(--color-line));
+  }
+}
+.provider-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: var(--s5) 0;
+  font: 400 var(--t-meta) / 1 var(--font-ui);
+  color: var(--color-ink-soft);
+}
+.or::before,
+.or::after {
+  content: '';
+  flex: 1 1 0%;
+  border-top: 1px solid var(--rule);
+}
+.terms {
+  margin: var(--s4) 0 0;
+  font: 400 var(--t-meta) / 1.45 var(--font-ui);
+  color: var(--color-ink-soft);
+  text-align: center;
+}
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* "Check your email": the code finishes here, in this tab (§3 state 4). */
+.code-step h2 {
+  margin: 0 0 var(--s3);
+  font: 500 1.375rem / 1.24 var(--font-display);
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.code-step h2:focus {
+  outline: none;
+}
+.code-step > p {
+  text-align: center;
+  font: 400 var(--t-ui) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink-soft);
+}
+.code-step form + .hint {
+  margin-top: var(--s4);
+}
+.code-step strong {
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.code-step .again {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--s5);
+  margin-top: var(--s2);
+}
+.code-step .again .link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--t-meta);
+}
+
+/* Keep my shelf (§4): the device shelf, drawn small. */
+.kept {
+  margin: 0 0 var(--s5);
+  text-align: center;
+}
+.kept ul {
+  display: flex;
+  justify-content: center;
+  gap: var(--s2);
+  margin: 0 0 var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.kept li {
+  display: flex;
+  align-items: flex-end;
+  width: 3rem;
+  height: 4.5rem;
+  padding: 4px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  border-radius: var(--r-control);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font: 600 0.5rem / 1.1 var(--font-display);
+  text-align: left;
+  box-shadow: 0 0 0 1px var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+.kept li span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.kept li:nth-child(3n + 2) {
+  background: #2f6b50;
+}
+.kept li:nth-child(3n) {
+  background: #8c322b;
+}
+.kept p {
+  margin: 0;
+  font: 500 var(--t-meta) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink-soft);
+}
+
+@media (min-width: 640px) {
+  .auth {
+    padding-top: var(--s9);
+  }
+  .auth-panel {
+    max-width: 27rem;
+    padding: var(--s6);
+    background: var(--color-surface);
+    border: 1px solid var(--edge);
+    border-radius: var(--r-card);
+    box-shadow: var(--lift);
+  }
+}
+@media (max-width: 640px) {
+  main,
+    }
+@media (max-width: 720px) {
+  :where(main) input {
+    font-size: max(16px, 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* The light club invite page (SPEC-LIGHT-JOIN): who invited you, then one step to join. The server fills the club
+   block before the page leaves, so nothing below it moves. */
+.join-head {
+  margin-bottom: var(--s5);
+  text-align: center;
+}
+.join-i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto var(--s4);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  font: 600 22px/1 var(--font-display);
+  color: var(--color-ink);
+}
+.join-k {
+  margin: 0 0 var(--s2);
+  font: 400 14px / 20px var(--font-ui);
+  color: var(--color-ink-soft);
+}
+.join-head h1 {
+  overflow-wrap: anywhere;
+}
+.join-n {
+  margin: var(--s2) 0 0;
+  font: 400 var(--t-ui) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink-soft);
+}
+.join-tag {
+  margin: var(--s3) 0 0;
+  font: 400 var(--t-read) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.join-rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+.join-gone {
+  text-align: center;
+}
+.join-gone p {
+  margin: var(--s3) 0 var(--s4);
+  font: 400 var(--t-read) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink-soft);
+}
+.join-head .join-rule {
+  margin: var(--s5) 0 0;
+}
+/* C2 (Juno's audit): the club's photo or logo in place of its letter, then what it reads and when it next meets. */
+.join-img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  object-fit: cover;
+  background: var(--color-surface, transparent);
+}
+.join-facts {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--s4) auto 0;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  text-align: left;
+}
+.join-ft {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+.join-ft p {
+  margin: 0;
+  font: 400 var(--t-ui) / var(--lh-ui) var(--font-ui);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.join-fk {
+  display: block;
+  font: 400 14px / 20px var(--font-ui);
+  color: var(--color-ink-soft);
+}
+.join-fv {
+  font-weight: 600;
+}
+.join-fa {
+  color: var(--color-ink-soft);
+}
+.join-cover {
+  flex: none;
+  width: 48px;
+  height: 72px;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+/* Invite-only Stoa: what the sign-up says with no invite (client.mjs inviteOnlyOf). */
+.invite-only {
+  text-align: center;
+}
+.invite-only p {
+  margin: 0 0 var(--s4);
+  font: 400 16px / 24px var(--font-ui);
+  color: var(--color-ink);
+}
+.invite-only .button {
+  width: 100%;
+}
+.invite-only .auth-explore {
+  margin: 0;
+}

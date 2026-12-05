@@ -1,0 +1,8 @@
+.ft{border-top:1px solid var(--rule);padding:32px 0 48px;margin-top:24px}
+.ft-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--gut);display:flex;gap:32px;align-items:center;flex-wrap:wrap}
+.ft-tag{margin:0;color:var(--mut);font-size:15px;flex:1}
+.ft nav{display:flex;flex-wrap:wrap;gap:0 24px;font-size:15px}
+.ft nav a{display:inline-block;min-width:44px;color:var(--mut);text-decoration:none;padding:12px 6px;margin-inline:-6px}
+@media (hover:hover){.ft nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}}
+/* A short page still ends at the fold: its main is a screen less the 65 px header and the footer's 24 px margin, so the footer starts at the fold (Juno). */
+body > .hd ~ main{min-height:calc(100svh - 89px)}

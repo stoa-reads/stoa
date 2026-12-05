@@ -1,0 +1,58 @@
+/* Reading paths (scripts/paths.mjs): /paths and /paths/<slug>. A numbered column of steps joined by a quiet line, so the
+   order reads at a glance; the index is a list of cards with each path's covers in order. Reading Room tokens only. */
+.pt-top{padding-block:32px 8px}
+.pt-crumb{margin:0 0 8px;font:400 14px/20px var(--font-ui,'Public Sans','Public Sans Fallback',system-ui,sans-serif)}
+.pt-crumb a{color:var(--mut)}
+.pt-h{margin:0;font:500 clamp(30px,6vw,44px)/1.12 Newsreader,'Newsreader Fallback',serif;color:var(--ink)}
+.pt-dek{max-width:40rem;margin:10px 0 0;color:var(--mut);font:400 16px/24px 'Public Sans','Public Sans Fallback',system-ui,sans-serif}
+
+/* One path */
+.pt-steps{list-style:none;margin:24px 0 0;padding:0;max-width:44rem}
+.pt-step{position:relative;display:grid;grid-template-columns:28px 72px minmax(0,1fr);column-gap:14px;padding:0 0 32px}
+.pt-step::before{content:"";position:absolute;left:13px;top:34px;bottom:4px;width:1px;background:var(--rule)}
+.pt-step:last-child::before{display:none}
+.pt-num{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid var(--ink);border-radius:50%;font:600 14px/1 'Public Sans','Public Sans Fallback',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.pt-step:first-child .pt-num{background:var(--ink);color:var(--bg)}
+.pt-cv{display:block;width:72px}
+.pt-cv .cv-box{width:72px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.pt-cv img{display:block;width:100%;height:auto}
+.pt-tx{min-width:0}
+.pt-lead{margin:2px 0 2px;color:var(--mut);font:600 13px/18px 'Public Sans','Public Sans Fallback',system-ui,sans-serif}
+.pt-t{margin:0;font:500 20px/26px Newsreader,'Newsreader Fallback',serif;overflow-wrap:anywhere}
+.pt-t a{color:var(--ink);text-decoration:none}
+.pt-by{margin:2px 0 0;color:var(--mut);font:400 14px/20px 'Public Sans','Public Sans Fallback',system-ui,sans-serif}
+.pt-why{margin:10px 0 0;color:var(--ink);font:400 16px/24px 'Public Sans','Public Sans Fallback',system-ui,sans-serif}
+.pt-proof{margin:8px 0 0;color:var(--mut);font:400 14px/20px 'Public Sans','Public Sans Fallback',system-ui,sans-serif}
+.pt-proof a{color:var(--ink)}
+.pt-srcs{white-space:nowrap}
+/* Wide screens: numbered source links, each with a 44 px hit area (padding, pulled back with margin so the text sits
+   where it did). Phones: one "Sources" disclosure of full-width rows instead. */
+.pt-proof a.pt-src{display:inline-block;position:relative;min-width:24px;padding:12px 10px;margin:-12px -6px;color:var(--mut);text-underline-offset:2px}
+.pt-srcd{display:none;margin:4px 0 0}
+.pt-srcd summary{display:flex;align-items:center;min-height:44px;color:var(--ink);font:600 14px/20px 'Public Sans','Public Sans Fallback',system-ui,sans-serif;cursor:pointer}
+.pt-srcd ul{list-style:none;margin:0;padding:0}
+.pt-srow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;min-height:44px;border-top:1px solid var(--rule);color:var(--ink);font:400 14px/20px 'Public Sans','Public Sans Fallback',system-ui,sans-serif;text-decoration:none}
+.pt-host{color:var(--mut)}
+@media (max-width:599px){.pt-srcs{display:none}.pt-srcd{display:block}}
+.pt-acts{margin:6px 0 0}
+.pt-save{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);font:600 14px/1 'Public Sans','Public Sans Fallback',system-ui,sans-serif;text-decoration:none}
+.pt-note{max-width:44rem;margin:0;padding-top:16px;border-top:1px solid var(--rule);color:var(--mut);font:400 14px/20px 'Public Sans','Public Sans Fallback',system-ui,sans-serif}
+.pt-more{max-width:44rem;margin:32px 0 56px}
+.pt-more-h{margin:0 0 8px;font:600 16px/22px 'Public Sans','Public Sans Fallback',system-ui,sans-serif;color:var(--ink)}
+.pt-more ul{list-style:none;margin:0;padding:0}
+.pt-more li a{display:flex;align-items:center;min-height:44px;border-bottom:1px solid var(--rule);color:var(--ink);font:400 16px/22px 'Public Sans','Public Sans Fallback',system-ui,sans-serif;text-decoration:none}
+
+/* The index */
+.pt-cards{list-style:none;margin:24px 0 56px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:720px){.pt-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pt-card-a{display:flex;flex-direction:column;gap:8px;height:100%;box-sizing:border-box;padding:18px;border:1px solid var(--rule);border-radius:var(--r-card,12px);color:var(--ink);text-decoration:none}
+.pt-card-t{margin:0;font:500 22px/28px Newsreader,'Newsreader Fallback',serif}
+.pt-card-d{margin:0;color:var(--mut);font:400 15px/22px 'Public Sans','Public Sans Fallback',system-ui,sans-serif}
+.pt-card-cv{display:flex;gap:6px;margin-top:6px}
+.pt-mini{display:block;flex:0 1 44px;min-width:0}
+.pt-mini .cv-box{width:100%}
+.pt-mini img{display:block;width:100%;height:auto}
+.pt-card-n{margin-top:auto;color:var(--mut);font:400 14px/20px 'Public Sans','Public Sans Fallback',system-ui,sans-serif}
+
+/* Hover only where there is hover (PL17). */
+@media (hover:hover){.pt-t a:hover{text-decoration:underline}.pt-more li a:hover{text-decoration:underline}.pt-card-a:hover{border-color:var(--mut)}.pt-card-a:hover .pt-card-t{text-decoration:underline}}

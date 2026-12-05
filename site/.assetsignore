@@ -1,0 +1,3 @@
+# ADR-0006: the full engine (site/rec/) stays in the repo for build scripts and tests but is never served.
+# Browsers get only site/rec-web/ (argmax scripts/web-bundle.mjs).
+rec/
