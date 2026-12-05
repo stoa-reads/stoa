@@ -3,7 +3,7 @@
 #
 # Fast on every PR, full every night (merge rule v4; Forge):
 #   - shards:      every test file, split four ways by measured weight (scripts/test-shard.mjs), in parallel. Full coverage on every PR.
-#   - build-diff:  the committed site/ must be what `npm run books` makes from the committed data.
+#   - build-diff:  the tracked site/ sources must be unchanged by `npm run books` (generated pages are git-ignored).
 #   - gallery-off: the way back (WS-19). The Gallery-off build always runs in full; its tests run one quarter
 #                  on a PR (the quarter turns with the PR number, so every file is covered over four PRs) and all
 #                  four quarters nightly and on a manual run.
@@ -42,10 +42,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Private inputs from argmax-books (ADR-0006)
+      # Private inputs from argmax-books (ADR-0006), then the page build: generated pages are git-ignored in
+      # this repo, so the tests read what npm run books makes here.
+      - name: Private inputs and page build
         env:
           ARGMAX_READ_TOKEN: ${{ secrets.ARGMAX_READ_TOKEN }}
-        run: node scripts/fetch-private.mjs
+        run: npm run books
       # The tests and the page build use only Node's own modules, so nothing is installed.
       # Files dealt by measured weight (scripts/test-shard.mjs, test/shard-weights.json), not by place in the list.
       - name: Tests, shard ${{ matrix.shard }} of 4
