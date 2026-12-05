@@ -27,7 +27,7 @@ node --test test/<the area you changed>.test.mjs
 - Every new behaviour gets a test (`node --test`, no network in tests).
 - UI changes include screenshots at 375 px wide and at desktop width.
 - Keep copy concise and plain. Reuse the existing components in `shared/` and `site/css/` rather than adding a new look.
-- CI runs for outside contributors after a maintainer approves the first run. Jobs that need the private inputs can't run on forks yet; a maintainer checks those before merging.
+- CI runs on outside contributors' PRs only after a maintainer approves each run. Every CI job builds the pages from the private inputs, so on a fork PR the checks fail until open mode lands; a maintainer runs them on a branch of this repo before merging.
 
 ## Reporting security issues
 
