@@ -83,7 +83,11 @@ test('the parts draw .com’s markup', () => {
     /^<span class="cov cv-box cvt-none" role="img" aria-label="X">/,
   );
   assert.equal(PARTS.acts({ ...row, saveable: false }), '<div class="sv-ri"></div>');
-  assert.match(PARTS.acts(row), /href="\/finished\/spqr\?from=\/book\/spqr" aria-label="I’ve read it: SPQR"/);
+  // One status control (F3, as .com since site #730): Want to read, and no separate "I've read it".
+  assert.equal(
+    PARTS.acts(row).replace(/<svg[\s\S]*?<\/svg>/, ''),
+    '<div class="sv-ri"><a class="sv-s" href="/save/spqr?from=/book/spqr" aria-label="Want to read SPQR"><span>Want to read</span></a></div>',
+  );
   const best = PARTS.bookRow(row, { n: 1, fullProof: true });
   assert.match(
     best,
@@ -95,6 +99,12 @@ test('the parts draw .com’s markup', () => {
     /<p class="by" title="Mary Beard, 2015" data-forms="\[&quot;Mary Beard, 2015&quot;,&quot;Beard, 2015&quot;\]">Mary Beard, 2015<\/p><p class="tr"><span>Won a prize<\/span><\/p>/,
   );
   assert.doesNotMatch(PARTS.bookRow({ ...row, saveable: false }), /sv-ri/);
+  // The Stoa grade on its own line under the byline, as .com's rows (site #729); none without a grade.
+  assert.doesNotMatch(best, /stg/);
+  assert.match(
+    PARTS.bookRow({ ...row, grade: 4 }, { fullProof: true }),
+    /<\/p><p class="stg-l"><span class="stg" data-tier="4" role="img" aria-label="Stoa grade: [^"]+"><span class="stg-w">[^<]+<\/span><\/span><\/p><p class="tr">/,
+  );
 });
 
 test('the credit names only the hosts a page shows', () => {
@@ -137,38 +147,48 @@ test('the stylesheet loads before the cover box’s, and every --coll-* token ha
     assert.ok(sw.includes(`'${f}'`), f);
 });
 
-test('a row’s actions follow where the book is on your list (Juno on #257)', async () => {
+test('a row’s one status control shows where the book is on My Shelf, with a chevron that opens the sheet (F3)', async () => {
   const { slotHtml } = await import('../public/collections-page.js');
   const fresh = PARTS.acts({ id: 'spqr', title: 'SPQR: A History', path: '/book/spqr', saveable: true }).replace(
     /^<div class="sv-ri">|<\/div>$/g,
     '',
   );
   assert.equal(slotHtml(fresh, undefined, 'SPQR'), fresh);
-  const want = slotHtml(fresh, { id: 'abc', shelf: 'want' }, 'SPQR: A History');
+  const words = { want: 'Want to read', reading: 'Reading now', read: 'Read', dnf: 'Didn’t finish' };
+  for (const [shelf, word] of Object.entries(words)) {
+    const html = slotHtml(fresh, { id: 'abc', shelf, rating: 4 }, 'SPQR: A History');
+    assert.match(
+      html,
+      new RegExp(
+        `^<a class="sv-s st-on${shelf === 'read' ? ' st-read' : ''}" href="/me/shelf/abc" aria-haspopup="dialog" aria-label="${word}: SPQR. Change">`,
+      ),
+    );
+    assert.match(html, new RegExp(`<span>${word}</span><svg class="st-v"[^>]*><path d="M2 4l4 4 4-4"/></svg></a>$`));
+    // One control: no second link, no stars or Rate in the row (the sheet has Rate it).
+    assert.equal(html.match(/<a /g).length, 1);
+    assert.doesNotMatch(html, /ri-rate|ri-stars|I’ve read it|\/finished\//);
+  }
   assert.match(
-    want,
-    /^<a class="sv-s st-mut" href="\/me\/shelf\/abc" aria-label="SPQR: Saved">.*<span>Saved<\/span><\/a><a class="ri" href="\/finished\/spqr/,
+    slotHtml(fresh, { id: 'a"b', shelf: 'want' }, '<x>'),
+    /href="\/me\/shelf\/a%22b" aria-haspopup="dialog" aria-label="Want to read: &lt;x&gt;. Change"/,
   );
-  assert.match(slotHtml(fresh, { id: 'abc', shelf: 'reading' }, 'SPQR'), /<span>Reading<\/span>.*I’ve read it/);
-  const read = slotHtml(fresh, { id: 'abc', shelf: 'read', rating: null }, 'SPQR');
-  assert.match(read, /<span>Read<\/span><\/a><a class="ri-rate" href="\/me\/shelf\/abc" aria-label="Rate SPQR">Rate<\/a>$/);
-  assert.doesNotMatch(read, /On your list|I’ve read it|\/save\//);
-  assert.match(
-    slotHtml(fresh, { id: 'abc', shelf: 'read', rating: 3.5 }, 'SPQR'),
-    // A stored 3.5 draws three laurels and a half (site #661, R3-99), never a rounded-up four.
-    /aria-label="Your rating: 3 and a half laurels">(<span class="ob-glyph on" aria-hidden="true"><svg [^]*?<\/svg><\/span>){3}<span class="ob-glyph on ob-half" aria-hidden="true"><svg [^]*?<\/svg><svg viewBox="0 0 12 24"[^]*?<\/svg><\/span><span class="ob-glyph" aria-hidden="true"><svg [^]*?<\/svg><\/span><\/span><\/a>$/,
-  );
-  assert.match(slotHtml(fresh, { id: 'a"b', shelf: 'want' }, '<x>'), /href="\/me\/shelf\/a%22b" aria-label="&lt;x&gt;: Saved"/);
 });
 
-test('"I’ve read it" in a row marks Read in place, then Rate and Undo, with no stars in the row (Vera on #257)', () => {
+test('a signed-in tap saves a new book in place, and a book on My Shelf opens the one status sheet', () => {
   const view = readFileSync(new URL('../public/collections-view.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(view, /read-it\.js|readIt\(/);
-  assert.match(view, /shelf: 'read', finishedOn: today\(\)/);
-  assert.match(view, /className = 'ri-undo'/);
+  assert.match(view, /import \{ statusSheet \} from '\.\/status-control\.js';/);
+  assert.match(view, /statusSheet\(fields\(book\), entry, a, \(next\) =>/);
+  assert.match(view, /await api\('POST', '\/api\/me\/books', fields\(book\)\)/);
+  assert.doesNotMatch(view, /classList\.contains\('ri'\)|finishedOn/);
+  const control = readFileSync(new URL('../public/status-control.js', import.meta.url), 'utf8');
+  assert.match(control, /export function statusSheet\(book, entry, opener, onChange\)/);
+  assert.equal(control.match(/onChange\?\.\(/g).length, 3);
   const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /\.coll\.coll \.sv-ri \.ri-undo,[\s\S]{0,120}min-height: var\(--tap\);\s*min-width: var\(--tap\);/);
-  assert.match(css, /\.coll\.coll \.sv-ri \.ri-rate,[\s\S]{0,80}min-width: var\(--tap\);/);
+  assert.match(
+    css,
+    /\.coll\.coll \.sv-ri \.st-on,\n\.coll-best\.coll-best \.sv-ri \.st-on,\n\.dh-rails \.sv-ri \.st-on \{\n {2}color: var\(--saved\);/,
+  );
+  assert.match(css, /\.dh-rails \.sv-ri \.st-v \{\n {2}flex: none;\n {2}width: 12px;\n {2}height: 12px;/);
 });
 
 test('a Best of row draws .com’s measured proof line from rows.json’s tr, the phone’s form under the wide one', () => {

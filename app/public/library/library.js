@@ -35,7 +35,7 @@
 //   notice() -> Element | null                   a one-time line under the heading, drawn with the shelves; the host
 //                                                returns the same element on every draw until it is dismissed
 //   forYou() -> Promise<{ books, href, basis? } | null>  For you picks (§10.5), ranked by Stoa's engine only: no member data
-//                                                goes to any model, so there is no opt-in (M0, Seph 01:10 UTC Nov 10);
+//                                                goes to any model, so there is no opt-in (M0);
 //                                                basis 'best': nothing to go on yet, so Stoa's shared order (M4)
 //   forYouHref                                   with no picks: a link to the site's For you page instead (WS-57)
 //   openPick(book) | pickHref(book)              what a For you cover does: open the site's book sheet, or a link
@@ -51,7 +51,7 @@
 //                                                drawTo(y), as today's shelf does. Absent: today's shelf, unchanged
 //   coverOf(book) | colourOf(book)               for shelf3 only: the book's cover URL and spine colour, or null
 //                                                While SHELF3 is on, Reading now and Want to read are plain rows of covers
-//                                                (UX audit Nov 28 row 6, Seph): the 3D shelf is for Read only.
+//                                               : the 3D shelf is for Read only.
 //   setGoal(year, target | null) -> Promise<{ goals }>  the yearly reading goal (UX audit row 5); load() gives `goals`
 //   goalWho() -> string                          who sees the goal, in a few words (the shelf's own visibility)
 //   goalWhoHref                                  where that is changed (Settings)
@@ -83,7 +83,7 @@ const HINT_KEY = 'stoa.library.hint';
 const HINT_VISITS = 3;
 const SORT_KEY = 'stoa.library.sort';
 const VIEW_KEY = 'stoa.library.view'; // Read as Spines (the default) or Covers (SPEC-SHELF §2)
-const WANT_KEY = 'stoa.library.want'; // Want to read opened in full: { sort, view } (UX audit row 6, Seph Nov 29)
+const WANT_KEY = 'stoa.library.want'; // Want to read opened in full: { sort, view }
 const MODE_KEY = 'stoa.library.mode'; // with shelf v3: 'list' when the reader chose "Show as a list"
 const PAGE = 48; // covers drawn at a time on the Read shelf (M2)
 const NEXT_CAP = 8; // Next up rows before "Show all"
@@ -204,7 +204,7 @@ export function moved(ids, id, to) {
   return out;
 }
 
-/** How a host spells favorite: US by default (Juno, #476); a club's own address may pass its own until Seph says. */
+/** How a host spells favorite: US by default (Juno, #476); a club's own address may pass its own until the site's owner decides otherwise. */
 export const US_FAVORITE = Object.freeze({ one: 'Favorite', many: 'Favorites', one_lc: 'favorite', many_lc: 'favorites' });
 /** The host's favoriteWords if each of the four is a short plain word, else the US words. */
 export function favoriteWords(given) {
@@ -516,7 +516,7 @@ export function library(site) {
   const hasV3 = Boolean(site.shelf3 || site.shelf3Top);
   let asList = hasV3 && storage.get(MODE_KEY) === 'list';
   const v3 = () => (asList ? null : site.shelf3);
-  // UX audit row 6 (Seph): with the shelf on, Reading now and Want to read are plain rows of covers; Read keeps the shelf.
+  // UX audit row 6: with the shelf on, Reading now and Want to read are plain rows of covers; Read keeps the shelf.
   const rows = () => hasV3 && !asList;
   const viewNow = () => (asList ? 'covers' : viewOf());
   let picks = null; // For you (§10.5)
@@ -568,7 +568,7 @@ export function library(site) {
   let focusAfter = null;
   let justRead = null; // shelf v3: the book just finished on the top shelf, which drops onto Read once
   const rowAll = { reading: false, want: false }; // a cover row opened past its first line ("All n")
-  // Want to read opened in full is built for long lists (Seph, 15:12 UTC Nov 29: "Ensure this works well for lots of
+  // Want to read opened in full is built for long lists ("Ensure this works well for lots of
   // books"): a filter, a sort and a compact List view, remembered for this reader. Your order is the default, and List in
   // your order drags to reorder, as before.
   const WANT_SORTS = [
@@ -1566,7 +1566,7 @@ export function library(site) {
       cv(site, b, 128),
     );
     longPress(link, () => openSheet(b, { opener: link }));
-    // A tap opens the quick sheet, as a spine does (SPEC-SHELF §5, Seph); a new-tab click still goes to the page.
+    // A tap opens the quick sheet, as a spine does; a new-tab click still goes to the page.
     link.addEventListener('click', (e) => {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
@@ -1670,7 +1670,7 @@ export function library(site) {
   }
   // The drop lasts under half a second; a redraw inside it (the save coming back) carries it on, never starts it again.
   const takeJustRead = () => (justRead && Date.now() - justRead.at < 600 ? justRead : (justRead = null));
-  // ---- Reading now and Want to read as rows of covers (UX audit Nov 28 row 6, Seph) ----------------------------------
+  // ---- Reading now and Want to read as rows of covers ----------------------------------
   // One line of covers each, as many as fit a line at this width (3 on a phone, 4 on a tablet, 6 on a laptop, 8 on a wide screen), then
   // "All n" opens the rest in the same grid. A tap opens the quick sheet, as on Read; the book's page is one tap from
   // there. No plank, no 3D and nothing that settles after the first paint: every cover's box is sized before its image.
@@ -1897,7 +1897,7 @@ export function library(site) {
     if (rows() && data) draw();
   });
 
-  // ---- The yearly reading goal (UX audit Nov 28 row 5, Seph 15:19 UTC Nov 28) --------------------------------------
+  // ---- The yearly reading goal (UX audit Nov 28 row 5) --------------------------------------
   // A card under the search: the goal for this year, one mark per book, one line on what is left. Only the number is kept
   // (setGoal); progress is the Read books finished this year, so marking a book Read fills it in. With no goal yet, a
   // short card offers to set one. A host without setGoal draws nothing.

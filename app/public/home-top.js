@@ -31,7 +31,7 @@ export const HOME_PARTS = {
     PARTS.cover({ src: coverSrc(r.cover || ''), title: r.title, by: r.by || '', subject: r.subject || null, width, eager }),
   forms: (by) => bylineForms(namesOf(by)),
   search: SEARCH,
-  // The rails' actions: Want to read and I've read it, which work in place for a signed-in reader (saveReadInPlace).
+  // The rails' one status control (F3): Want to read, which works in place for a signed-in reader (saveReadInPlace).
   acts: (r) => saveReadLinks(r),
   // Today's book has no Buy in the app yet: its rows carry no direct Amazon link, and Buy never opens a search.
   buy: () => '',

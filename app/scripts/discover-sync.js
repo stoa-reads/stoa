@@ -3,13 +3,14 @@
 // shared/onboarding/, with the rate step's books from .com's build, site/onboarding/rate-books.json), and My books
 // (shared/library/, SPEC-MYBOOKS-M).
 //
-//   node scripts/discover-sync.js --from <stoareads-website checkout> [--ref <commit>]   copies the files at that commit
+//   node scripts/discover-sync.js --from <site checkout> [--ref <commit>]   copies the files at that commit
+//   node scripts/discover-sync.js --from <stoa checkout> --built   copies them from a clean HEAD after `npm run books` (site-source.js)
 //   node scripts/discover-sync.js --check                                                exits 1 if a copy has drifted
 //
 // It writes a MANIFEST.json in each folder: the source commit and the SHA-256 of every file it copied. The app's own
 // adapter, public/discover/search.js (the sheet's sheetFind over the app's index), is not a copy and is not listed.
 
-import { execFileSync } from 'node:child_process';
+import { siteSource } from './site-source.js';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -233,8 +234,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log('public/discover/, public/onboarding/, public/library/ and public/taste/ match their manifests.');
   } else {
     const site = arg('--from');
-    if (!site) throw new Error('Usage: node scripts/discover-sync.js --from <stoareads-website checkout> [--ref <commit>]');
-    const git = (...a) => execFileSync('git', ['-C', site, ...a], { maxBuffer: 1 << 26 });
+    if (!site) throw new Error('Usage: node scripts/discover-sync.js --from <site checkout> [--ref <commit> | --built]');
+    const git = siteSource(site, { ref: arg('--ref') || 'HEAD', built: process.argv.includes('--built') });
     const commit = git('rev-parse', `${arg('--ref') || 'HEAD'}^{commit}`)
       .toString()
       .trim();

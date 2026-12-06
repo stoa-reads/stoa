@@ -30,7 +30,7 @@ export const valueText = (v) => (v ? laurelName(shownLaurels(v)) : 'Not rated');
 export const yourRating = (v) => (v ? `Your rating: ${ratingWords(v)} (only you)` : '');
 
 // One laurel: two stems meeting at the base, with five leaves and a tip leaf on each side (Juno's laurel v2).
-// Juno's laurel v2 (23:43 Nov 15, after Seph: "These look really bad"): two stroked stems and twelve filled leaves in
+// Juno's laurel v2 (v1 read poorly at small sizes): two stroked stems and twelve filled leaves in
 // one path each, inside x 0.5 to 23.5 of a 24-unit box. An unrated laurel is the same drawing, dimmed.
 const LAUREL_STEM = 'M10.34 19.63A8.0 8.0 0 0 1 7.07 5.50M13.66 19.63A8.0 8.0 0 0 0 16.93 5.50';
 const LAUREL_LEAVES = 'M8.29 18.89Q5.62 17.72 3.84 20.03Q6.51 21.21 8.29 18.89ZM5.56 16.55Q3.67 14.32 1.05 15.62Q2.95 17.85 5.56 16.55ZM4.13 13.24Q3.41 10.41 0.49 10.44Q1.21 13.27 4.13 13.24ZM4.29 9.65Q4.88 6.79 2.25 5.53Q1.66 8.39 4.29 9.65ZM6.02 6.49Q7.80 4.18 5.99 1.89Q4.20 4.20 6.02 6.49ZM7.07 5.50Q9.81 5.64 10.34 2.95Q7.60 2.80 7.07 5.50ZM15.71 18.89Q17.49 21.21 20.16 20.03Q18.38 17.72 15.71 18.89ZM18.44 16.55Q21.05 17.85 22.95 15.62Q20.33 14.32 18.44 16.55ZM19.87 13.24Q22.79 13.27 23.51 10.44Q20.59 10.41 19.87 13.24ZM19.71 9.65Q22.34 8.39 21.75 5.53Q19.12 6.79 19.71 9.65ZM17.98 6.49Q19.80 4.20 18.01 1.89Q16.20 4.18 17.98 6.49ZM16.93 5.50Q16.40 2.80 13.66 2.95Q14.19 5.64 16.93 5.50Z';

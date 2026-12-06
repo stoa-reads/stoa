@@ -10,11 +10,10 @@ import { coverSrc, surnameOf, mainTitle, coverStep, coverFit, coverInitial, soft
 import { curlHtml } from './discover/typo.js';
 import { namesOf } from './discover/fit.js';
 import { bylineForms } from './onboarding/onboarding.js';
-import { laurelGlyphsHtml, ratingWords } from './onboarding/stars.js';
+import { stoaGrade } from './discover/stoa-grade.mjs';
 
 const I_SAVE =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-const I_CHECK = '<svg class="ri-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
 
 const OL = 'https://covers.openlibrary.org/';
 const GB = 'https://books.google.com/';
@@ -36,19 +35,25 @@ function coverBox({ src, title, by, subject, width, cls, eager = false }) {
   return `<span class="${cls} ${tone}">${block}<img class="cv" src="${esc(src)}" alt="Cover of ${esc(title)}" width="${width}" height="${Math.round(width * 1.5)}"${eager ? '' : ' loading="lazy"'} decoding="async" /></span>`;
 }
 
-/** Want to read and "I've read it" as links, for a row the app can save; nothing for one it can't. */
+/** The one status control (F3, as .com since site #730): Want to read as a link, for a row the app can save; nothing for one it can't. */
 export function saveReadLinks(r) {
   if (!r.saveable) return '';
   const href = saveHref(r);
   const name = esc(shortName(r.title));
-  return `<a class="sv-s" href="${esc(href)}" aria-label="Want to read ${name}">${I_SAVE}<span>Want to read</span></a><a class="ri" href="${esc(href.replace('/save/', '/finished/'))}" aria-label="I’ve read it: ${name}">${I_CHECK}<span>I’ve read it</span></a>`;
+  return `<a class="sv-s" href="${esc(href)}" aria-label="Want to read ${name}">${I_SAVE}<span>Want to read</span></a>`;
 }
 
-/** Save and "I've read it" for a row the app can save; an empty slot for one it can't (as .com). */
+/** The status control for a row the app can save; an empty slot for one it can't (as .com). */
 function saveRead(r, { always = true } = {}) {
   if (!r.saveable) return always ? '<div class="sv-ri"></div>' : '';
   return `<div class="sv-ri">${saveReadLinks(r)}</div>`;
 }
+
+/** A row's Stoa grade on its own line under the byline (rows.json's `grade`, as .com's reading-room.mjs), or nothing. */
+const gradeLine = (r) => {
+  const g = stoaGrade(r.grade);
+  return g ? `<p class="stg-l">${g}</p>` : '';
+};
 
 /** The parts the shared renderers take, in the app. */
 export const PARTS = {
@@ -75,7 +80,7 @@ export const PARTS = {
       : r.proof && fullProof
         ? `<p class="tr"><span>${esc(r.proof)}</span></p>`
         : '';
-    return `<li class="brow" data-book-id="${esc(r.id)}" data-proof="${r.proof ? esc(r.proof) : ''}">${n == null ? '' : `<span class="n" aria-hidden="true">${n}</span>`}<a class="cv-a" href="${esc(r.path)}" tabindex="-1" aria-hidden="true">${cv}</a><div class="rt"><h3 title="${esc(r.title)}">${n == null ? '' : `<span class="n-in" aria-hidden="true">${n} </span>`}<a class="t-a" href="${esc(r.path)}">${esc(r.title)}</a></h3><p class="by" title="${by}"${formsAttr}>${by}</p>${r.why ? `<p class="why">${esc(r.why)}</p>` : ''}${proof}</div>${saveRead(r, { always: false })}</li>`;
+    return `<li class="brow" data-book-id="${esc(r.id)}" data-proof="${r.proof ? esc(r.proof) : ''}">${n == null ? '' : `<span class="n" aria-hidden="true">${n}</span>`}<a class="cv-a" href="${esc(r.path)}" tabindex="-1" aria-hidden="true">${cv}</a><div class="rt"><h3 title="${esc(r.title)}">${n == null ? '' : `<span class="n-in" aria-hidden="true">${n} </span>`}<a class="t-a" href="${esc(r.path)}">${esc(r.title)}</a></h3><p class="by" title="${by}"${formsAttr}>${by}</p>${gradeLine(r)}${r.why ? `<p class="why">${esc(r.why)}</p>` : ''}${proof}</div>${saveRead(r, { always: false })}</li>`;
   },
   credit: '<p class="cover-credit"></p>',
 };
@@ -120,26 +125,23 @@ export function pageHtml(rows, page = 1) {
   return { cls: data.kind === 'best' ? 'coll-best' : 'coll', html: inner };
 }
 
-/** Your rating as the library's five small laurels (library.js glyphStars, laurels 18:30 Nov 15); the link names it. */
-const glyphs = (rating) => laurelGlyphsHtml(rating, { cls: 'ob-glyphs lib-glyphs' });
-
-const LABEL = { want: 'Saved', reading: 'Reading', dnf: 'Didn’t finish' }; // R3-78: Want to read reads Saved after the tap
+const CHEVRON = '<svg class="st-v" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>';
+const I_READ =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/** The four states, in the sheet's words (status-control.js STATES; .com's status.js). */
+const WORD = { want: 'Want to read', reading: 'Reading now', read: 'Read', dnf: 'Didn’t finish' };
 
 /**
- * A row's actions for where the book is on your list (Juno on #257), in the same slot so nothing shifts. Not on a
- * shelf: the page's own Save and "I've read it". Want to read, Reading, Didn't finish: that word, muted, and "I've
- * read it" stays. Read: "Read", muted, then "Rate" or your own stars, read-only. Each opens the book on My books.
+ * A row's one status control for where the book is on My Shelf (F3, as .com's status.js), in the same slot so nothing
+ * shifts. Not on My Shelf: the page's own Want to read. On it: its state, Want to read, Reading now, Read or Didn't
+ * finish, with a chevron; a signed-in tap opens the status sheet (collections-view.js), and the link opens the book on
+ * My Shelf without script.
  */
 export function slotHtml(fresh, entry, title) {
   if (!entry) return fresh;
   const mine = `${shelfPath()}/${encodeURIComponent(entry.id)}`;
   const name = esc(String(title).split(':')[0].trim());
-  if (entry.shelf === 'read') {
-    const rated = entry.rating
-      ? `<a class="ri-stars" href="${mine}" aria-label="Your rating for ${name}: ${esc(ratingWords(entry.rating))}">${glyphs(entry.rating)}</a>`
-      : `<a class="ri-rate" href="${mine}" aria-label="Rate ${name}">Rate</a>`;
-    return `<a class="ri st-mut" href="${mine}" aria-label="${name}: read">${I_CHECK}<span>Read</span></a>${rated}`;
-  }
-  const ri = /<a class="ri"[\s\S]*?<\/a>/.exec(fresh)?.[0] || '';
-  return `<a class="sv-s st-mut" href="${mine}" aria-label="${name}: ${esc(LABEL[entry.shelf] || LABEL.want)}">${I_SAVE}<span>${esc(LABEL[entry.shelf] || LABEL.want)}</span></a>${ri}`;
+  const word = WORD[entry.shelf] || WORD.want;
+  const read = entry.shelf === 'read';
+  return `<a class="sv-s st-on${read ? ' st-read' : ''}" href="${mine}" aria-haspopup="dialog" aria-label="${esc(word)}: ${name}. Change">${read ? I_READ : I_SAVE}<span>${esc(word)}</span>${CHEVRON}</a>`;
 }

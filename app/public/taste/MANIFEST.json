@@ -1,6 +1,6 @@
 {
-  "source": "sephmard/stoareads-website",
-  "commit": "7d85d98910ef426ca17d6f1298e075d919b7480f",
+  "source": "stoa-reads/stoa",
+  "commit": "ec8e48af2031916e2f44585f00c75d1c6e0d7284",
   "files": {
     "taste.js": {
       "from": "shared/taste/taste.js",

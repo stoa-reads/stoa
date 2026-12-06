@@ -18,8 +18,8 @@ const I_CARET =
 /**
  * The header (SPEC §4, IA §1): logo, Clubs (signed in, your clubs; signed out, Find a club at /explore: Juno, P1 #1), Discover with its panel, Today's book, search, the account
  * links and the phone menu, with the search sheet. Today's book (/today, the UTC day's book) takes The Stoa Society's
- * place (Seph, 20:13 Nov 15): the Society is parked, linked from nowhere, and may come back as a newsletter. `current` marks the page's own link ('discover', 'browse', 'society',
- * 'mybooks', 'taste' or ''). Browse is its own link from Dec 2 (Seph: "decouple discover from browse"): 'browse' marks
+ * place: the Society is parked, linked from nowhere, and may come back as a newsletter. `current` marks the page's own link ('discover', 'browse', 'society',
+ * 'mybooks', 'taste' or ''). Browse is its own link from Dec 2 (so Discover and Browse each do one job): 'browse' marks
  * Browse only (/browse and /browse/people, the whole catalog). 'list' (/discover itself, People, Best of) and 'under' (a book, genre,
  * collection, list or author page) mark Discover, as everything under Discover is Discover's (Juno, polish PL3). 'nf'
  * (the 404) marks nothing; on 'discover' (Home), 'list' and Browse the header's field steps aside on a wide screen, as
@@ -86,7 +86,7 @@ ${searchSheet({ icons: { search: I_SEARCH, close: I_CLOSE } })}    </header>
 }
 
 // ---- The bottom bar (phones and tablets under 900 px) -----------------------------------------------------------
-// One bar on every stoareads.com page, the site's and the app's alike, as the club app has on a phone (Seph, Dec 2):
+// One bar on every stoareads.com page, the site's and the app's alike, as the club app has on a phone:
 // five places in a fixed order that never changes shape. Signed out, Clubs finds a club and the last tab signs in;
 // signed in, Clubs is your clubs and the last tab is My Shelf. Both states are in the markup and <html data-signed-in>
 // picks one before the first paint, so nothing moves. Its styles are site-header.css (.nb).

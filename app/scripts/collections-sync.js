@@ -3,14 +3,15 @@
 // the prize hosts) and the rows.json .com's build commits beside each page it draws (site/collection/<id>/,
 // site/prize/<slug>/, site/best/<year>/).
 //
-//   node scripts/collections-sync.js --from <stoareads-website checkout> [--ref <commit>]   copies the files at that commit
+//   node scripts/collections-sync.js --from <site checkout> [--ref <commit>]   copies the files at that commit
+//   node scripts/collections-sync.js --from <stoa checkout> --built   copies them from a clean HEAD after `npm run books` (site-source.js)
 //   node scripts/collections-sync.js --check                                                exits 1 if a copy has drifted
 //
 // Copy only from a commit on .com's production branch (main). It writes public/collections/
 // MANIFEST.json (the source commit and every file’s SHA-256) and public/collections-have.js, the pages the app can
 // draw, which appHref reads so links to any other page still open on stoareads.com.
 
-import { execFileSync } from 'node:child_process';
+import { siteSource } from './site-source.js';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -47,7 +48,8 @@ export const haveModule = (have) =>
  * differences the app means to have taken out (Save and "I've read it" go to this site's pages; a typeset cover's
  * title size, fit and soft hyphens are estimated here where .com's build measures glyphs; .com's "More in <genre>"
  * rail on prize pages is built from its catalog, not rows.json, so the app leaves it out, and its cover credit
- * names the sources of the covers each page shows). Returns '' when they match, else where they part.
+ * names the sources of the covers each page shows; its "More like this" link on each row comes from .com's
+ * more-like data, not rows.json, so the app leaves it out too). Returns '' when they match, else where they part.
  */
 export async function compare(rows, comHtml, page = 1) {
   const { pageHtml } = await import('../public/collections-page.js');
@@ -60,6 +62,7 @@ export async function compare(rows, comHtml, page = 1) {
       .replace(/\u00AD/g, '')
       .replace(/<section class="sec more-in"[\s\S]*?<\/section>/g, '')
       .replace(/<p class="cover-credit">[\s\S]*?<\/p>/g, '<p class="cover-credit"></p>')
+      .replace(/<a class="ml-a" href="[^"]*#more-like">More like this<\/a>/g, '')
       .replace(/\s+/g, ' ')
       .trim();
   const a = norm(mine.html);
@@ -102,8 +105,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log('public/collections/ matches its manifest.');
   } else {
     const site = arg('--from');
-    if (!site) throw new Error('Usage: node scripts/collections-sync.js --from <stoareads-website checkout> [--ref <commit>]');
-    const git = (...a) => execFileSync('git', ['-C', site, ...a], { maxBuffer: 1 << 26 });
+    if (!site) throw new Error('Usage: node scripts/collections-sync.js --from <site checkout> [--ref <commit> | --built]');
+    const git = siteSource(site, { ref: arg('--ref') || 'HEAD', built: process.argv.includes('--built') });
     const commit = git('rev-parse', `${arg('--ref') || 'HEAD'}^{commit}`)
       .toString()
       .trim();

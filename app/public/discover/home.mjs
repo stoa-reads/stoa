@@ -63,7 +63,7 @@ export function bestRail(rows, parts, { href = '/discover?ranked=1', title = 'St
   return `<section class="w sec dh-best" aria-labelledby="${id}"><div class="sec-h"><h2 class="sh" id="${id}">${esc(title)}</h2><a href="${esc(href)}">See all</a></div><ul class="dh-rail">${li}</ul></section>`;
 }
 
-/** A featured Best of the year (Seph 23:02Z Nov 23, Juno): the year's top books as Home's rail, under one line on what
+/** A featured Best of the year (Juno): the year's top books as Home's rail, under one line on what
  * it is, at the top of Home and Discover on both sites. The host picks the rows (measured tiles) and when it shows. */
 export const FEATURE_MAX = 8;
 export const FEATURE_MIN = 5;
@@ -132,7 +132,7 @@ export function genreTiles(tops, parts, { more = false, lead = LEAD.length, row 
   // Discover's index (DZ-1, PL19): all 19 as tiles in one grid, the lead eight first; no "More genres" text links.
   // R3-47 (Juno): a 20th tile, All books, fronted by the top book in Stoa's best with a real cover (`allTop`), so the grid never ends on one lone genre.
   if (all) return `<ul class="dh-subj dh-gn dz-gn">${GENRES.map((g) => genreTile(g, tops, parts)).join('')}${genreTile({ id: '', href: '/browse', short: 'All books' }, new Map([['', allTop]]), parts)}</ul>`;
-  // Home's row (Juno, polish PL14, Seph 19:44): all 19 genres, the lead eight first in Genres v2 order, as a sideways
+  // Home's row (Juno, polish PL14): all 19 genres, the lead eight first in Genres v2 order, as a sideways
   // row built like Ways in; the section head carries "See all", so the row has no trailing link.
   if (row) return `<ul class="dh-subj dh-gn dh-wrow" aria-label="Genres">${GENRES.map((g) => genreTile(g, tops, parts)).join('')}</ul>`;
   const li = LEAD.slice(0, more ? LEAD.length : lead).map((g) => {

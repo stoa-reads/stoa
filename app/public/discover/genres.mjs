@@ -1,4 +1,4 @@
-// Genres v2 (Seph, Nov 10 and 12; Sport science added Nov 30): the 20 genres in Discover order, canonical for stoareads.com and the app.
+// Genres v2: the 20 genres in Discover order, canonical for stoareads.com and the app.
 // The taxonomy itself (sub-genres, rules) is data/catalog/genres.json; this file carries only what pages draw:
 // the address, the full name (a genre page's heading), the short name (tiles, menus and the search sheet, so no
 // tile label wraps at 320; SPEC-GENRES-SWITCH §1) and the book that fronts its tile (Theo, GENRES-COPY.md §4).
@@ -59,7 +59,7 @@ export function genreFrom({ subjects = [], aliases = {} } = {}) {
   return out;
 }
 
-/** The lead eight (Seph, Nov 10): home's tiles and the first eight everywhere. */
+/** The lead eight: home's tiles and the first eight everywhere. */
 export const LEAD = GENRES.slice(0, 8);
 /** The rest: plain text links under "More genres" on Discover. */
 export const MORE = GENRES.slice(8);

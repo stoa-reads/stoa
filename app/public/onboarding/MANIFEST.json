@@ -1,6 +1,6 @@
 {
-  "source": "sephmard/stoareads-website",
-  "commit": "7d85d98910ef426ca17d6f1298e075d919b7480f",
+  "source": "stoa-reads/stoa",
+  "commit": "ec8e48af2031916e2f44585f00c75d1c6e0d7284",
   "files": {
     "onboarding.js": {
       "from": "shared/onboarding/onboarding.js",
@@ -8,7 +8,7 @@
     },
     "stars.js": {
       "from": "shared/onboarding/stars.js",
-      "sha256": "2eace52d320e291050869477aa5d62a74cae040950245c61e4e8b82f8e8a0016"
+      "sha256": "c09d8117800e9f38c48f87e06dec6b543be80f0e914fecfccc4960d96744842a"
     },
     "dom.js": {
       "from": "shared/onboarding/dom.js",

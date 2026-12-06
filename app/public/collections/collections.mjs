@@ -37,7 +37,7 @@ export const longDate = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
   return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : '';
 };
-// An earlier year is linked only with 12 or more books, the Best of lists' own floor (Seph 03:54 UTC Nov 23: the years
+// An earlier year is linked only with 12 or more books, the Best of lists' own floor (the years
 // after 2010 were missing at Juno's 25, #311); the current year always is.
 export const OTHER_YEAR_MIN = 12;
 

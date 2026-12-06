@@ -1,4 +1,4 @@
-// "Suggest to a club" in My Shelf's book sheet (Seph 20:04 UTC Nov 24: suggesting was cut off from My Shelf; Juno's spec
+// "Suggest to a club" in My Shelf's book sheet (suggesting was cut off from My Shelf; Juno's spec
 // 20:08 UTC Nov 24). A row right after "Open book page", on every shelf, only for a reader in a club:
 //   - one club: "Suggest to {Club}", one tap;
 //   - two or more: "Suggest to a club" opens a picker in the sheet. Each club is a 44px row with its tile (its image, or

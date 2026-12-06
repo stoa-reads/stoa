@@ -7283,6 +7283,34 @@ grid-column: 2;
 grid-row: 2;
 }
 }
+.coll.coll .sv-ri .st-on,
+.coll-best.coll-best .sv-ri .st-on,
+.dh-rails .sv-ri .st-on {
+color: var(--saved);
+}
+.coll.coll .sv-ri .st-on svg:not(.st-v) path,
+.coll-best.coll-best .sv-ri .st-on svg:not(.st-v) path,
+.dh-rails .sv-ri .st-on svg:not(.st-v) path {
+fill: currentcolor;
+}
+.coll.coll .sv-ri .st-on.st-read svg:not(.st-v) path,
+.coll-best.coll-best .sv-ri .st-on.st-read svg:not(.st-v) path,
+.dh-rails .sv-ri .st-on.st-read svg:not(.st-v) path {
+fill: none;
+}
+.coll.coll .sv-ri .st-v,
+.coll-best.coll-best .sv-ri .st-v,
+.dh-rails .sv-ri .st-v {
+flex: none;
+width: 12px;
+height: 12px;
+margin-left: -2px;
+fill: none;
+stroke: currentcolor;
+stroke-width: 1.6;
+stroke-linecap: round;
+stroke-linejoin: round;
+}
 .vh {
 position: absolute;
 width: 1px;

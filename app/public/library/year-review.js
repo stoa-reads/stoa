@@ -1,4 +1,4 @@
-// Year in review (Seph's approval, Nov 29; ships in December). A card on My Shelf from December 1 to January 15: the
+// Year in review. A card on My Shelf from December 1 to January 15: the
 // year's books read, the reading goal, the top genres and the highest-rated read. It is the member's own page, so the
 // card is theirs alone. Sharing is opt-in and never leaves the browser on its own: "Share" draws an image here, on a
 // canvas, which the member sends with their phone's share sheet or saves. Their top-rated read is only on the image

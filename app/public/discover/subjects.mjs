@@ -9,7 +9,7 @@ export const SUBJECTS_V2 = [
   { id: 'science', label: 'Science', gloss: 'How the world works, and how we found out.' },
   { id: 'technology', label: 'Technology', gloss: 'The machines, codes and systems that changed how we live.' },
   { id: 'health', label: 'Health and medicine', gloss: 'Bodies, disease, and what medicine can and can’t do.' },
-  { id: 'mind', slug: 'psychology', label: 'Psychology', gloss: 'How people think, decide and behave.' }, // WS-64 (Seph, Nov 9)
+  { id: 'mind', slug: 'psychology', label: 'Psychology', gloss: 'How people think, decide and behave.' }, // WS-64
   { id: 'philosophy', label: 'Philosophy and religion', gloss: 'Big questions about how to live, what we can know, and what people have believed.' },
   { id: 'nature', label: 'Nature and travel', gloss: 'The natural world, and the places worth the journey.' }, // WS-64
   { id: 'arts', slug: 'design', label: 'Design and the arts', gloss: 'Design, art, music, film and writing, and the people who did them well.' }, // WS-64

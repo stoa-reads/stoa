@@ -7,7 +7,7 @@
 .dh-hero { padding-block: 24px 12px; }
 .dh-hero h1 { margin: 0; max-width: none; font: 500 32px / 35px var(--dh-display); letter-spacing: -0.02em; color: var(--dh-ink); text-wrap: balance; }
 .dh-hero .big-q { max-width: none; margin-top: 16px; }
-/* Home v2 (HOME-DISCOVER-V2 §v2.2): one plain line under Seph's tagline (stoareads.com only; the app passes none). */
+/* Home v2 (HOME-DISCOVER-V2 §v2.2): one plain line under the tagline (stoareads.com only; the app passes none). */
 .dh-hero .dh-lede { margin: 8px 0 0; font: 400 17px / 24px var(--dh-sans); color: var(--dh-mut); }
 .dh-try { position: relative; display: flex; align-items: baseline; gap: 16px; margin-top: -4px; font: 400 15px / 20px var(--dh-sans); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
 .dh-try::-webkit-scrollbar { display: none; }
@@ -30,7 +30,7 @@
 /* ---- §3 Stoa's best rail ---- */
 .sec.dh-best { padding-block: 8px 0; border-top: 0; }
 .dh-best .sec-h, .dh-sec .sec-h { margin-bottom: 4px; }
-/* The featured Best of (Seph 23:02Z Nov 23, Juno): one line under its heading on what the list is. */
+/* The featured Best of (Juno): one line under its heading on what the list is. */
 .dh-feat .dh-dek { margin: -4px 0 12px; font: 400 15px / 20px var(--dh-sans); color: var(--dh-mut); }
 .dh-best h2.sh, .dh-sec h2.sh { font: 500 var(--dh-h-section, 20px) / 1.15 var(--dh-display); } /* a site that sets --dh-h-section ranks Home's rows with its other sections (PL1) */
 .dh-best .sec-h a, .dh-sec .sec-h a { padding: 11px 0; margin-block: -1px; } /* a 44 px target (audit P1 #7); the margin keeps the row its old height */
