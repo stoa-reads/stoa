@@ -36,7 +36,7 @@ It is the same flow as the `stoa` Worker on stoareads.app (see stoareads-app `do
    - **Project name:** `stoareads-website` (must match `name` in `wrangler.toml`)
    - **Production branch:** `main`
    - **Build command:** `npm ci && npm run books` (builds the book pages; needs the `ARGMAX_READ_TOKEN` build secret, see "Private inputs" in the README)
-   - **Deploy command:** `npx wrangler deploy`
+   - **Deploy command:** `npm run deploy` (it refuses to deploy an open-mode build: scripts/assert-not-open.mjs)
    - **Root directory:** `/` (leave default)
 4. Click **Create and deploy** and wait for the build log to finish green.
 

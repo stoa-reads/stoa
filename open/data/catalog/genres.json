@@ -1,0 +1,623 @@
+{
+ "about": "Open-mode sample: the genres and sub-genres Stoa shows. The classification rules are private.",
+ "version": 3,
+ "genres": [
+  {
+   "id": "startups",
+   "label": "Startups and entrepreneurship",
+   "short": "Startups",
+   "lede": "How companies are started, funded and grown, told by founders, investors and the reporters who followed them.",
+   "lead": true,
+   "tile": "bad-blood-carreyrou",
+   "subs": [
+    [
+     "founders-and-startups",
+     "Founders and startups"
+    ],
+    [
+     "venture-capital",
+     "Funding and scaling"
+    ]
+   ]
+  },
+  {
+   "id": "strategy",
+   "label": "Business and strategy",
+   "short": "Business",
+   "lede": "How companies are built, run and brought down.",
+   "lead": true,
+   "tile": "america-s-kingdom-vitalis",
+   "replaces": "business",
+   "subs": [
+    [
+     "company-stories-and-strategy",
+     "Company stories and strategy"
+    ],
+    [
+     "sales",
+     "Sales"
+    ],
+    [
+     "corporate-and-tech-histories",
+     "Corporate and tech histories"
+    ]
+   ]
+  },
+  {
+   "id": "leadership",
+   "label": "Leadership and management",
+   "short": "Leadership",
+   "lede": "How people lead teams, run organisations and make the hard calls.",
+   "lead": true,
+   "tile": "brand-society-kornberger",
+   "subs": [
+    [
+     "leading-and-managing",
+     "Leading and managing"
+    ],
+    [
+     "negotiation",
+     "Negotiation"
+    ]
+   ]
+  },
+  {
+   "id": "product-and-design",
+   "label": "Product and design",
+   "short": "Product",
+   "lede": "How products are invented, shaped and made easy to use.",
+   "lead": true,
+   "tile": "alternative-agriculture-thirsk",
+   "subs": [
+    [
+     "product-and-innovation",
+     "Product and innovation"
+    ],
+    [
+     "design",
+     "Design"
+    ]
+   ]
+  },
+  {
+   "id": "ai-and-computing",
+   "label": "AI and computing",
+   "short": "AI",
+   "lede": "The machines, code and systems that changed how we live, and the people who built them.",
+   "lead": true,
+   "tile": "accelerate-forsgren",
+   "replaces": "technology",
+   "subs": [
+    [
+     "artificial-intelligence",
+     "Artificial intelligence"
+    ],
+    [
+     "computing",
+     "Computing"
+    ],
+    [
+     "engineering",
+     "Engineering"
+    ],
+    [
+     "digital-culture",
+     "Digital culture"
+    ]
+   ]
+  },
+  {
+   "id": "economics",
+   "label": "Economics and finance",
+   "short": "Economics",
+   "lede": "How wealth is made, shared and lost.",
+   "lead": true,
+   "tile": "13-bankers-johnson",
+   "replaces": "economics",
+   "subs": [
+    [
+     "investing-and-markets",
+     "Investing and markets"
+    ],
+    [
+     "personal-finance",
+     "Personal finance"
+    ],
+    [
+     "capitalism-and-globalization",
+     "Capitalism and globalization"
+    ],
+    [
+     "money-and-central-banks",
+     "Money and central banks"
+    ],
+    [
+     "development-and-poverty",
+     "Development and poverty"
+    ],
+    [
+     "economics",
+     "Economics"
+    ],
+    [
+     "economic-history",
+     "Economic history"
+    ],
+    [
+     "behavioral-economics",
+     "Behavioral economics"
+    ]
+   ]
+  },
+  {
+   "id": "personal-growth",
+   "label": "Productivity and personal growth",
+   "short": "Productivity",
+   "lede": "How to work with focus, manage time and attention, and keep getting better.",
+   "lead": true,
+   "tile": "7-habits-of-highly-effective-people-covey",
+   "subs": [
+    [
+     "habits-and-productivity",
+     "Habits and productivity"
+    ],
+    [
+     "communication",
+     "Communication"
+    ]
+   ]
+  },
+  {
+   "id": "health",
+   "label": "Health and longevity",
+   "short": "Health",
+   "lede": "Bodies, disease, and what medicine, food, sleep and exercise can and can’t do.",
+   "lead": true,
+   "tile": "african-aids-epidemic-iliffe",
+   "replaces": "health",
+   "subs": [
+    [
+     "longevity",
+     "Longevity, sleep and diet"
+    ],
+    [
+     "fitness",
+     "Fitness"
+    ],
+    [
+     "medicine",
+     "Medicine"
+    ],
+    [
+     "mental-health",
+     "Mental health"
+    ]
+   ]
+  },
+  {
+   "id": "sport-science",
+   "label": "Sport science and human performance",
+   "short": "Sports",
+   "lede": "Training, endurance, sleep, skill and the mental game: how people reach the limits of body and mind.",
+   "lead": false,
+   "tile": "arnold-schwarzenegger",
+   "subs": [
+    [
+     "body-and-training",
+     "Body and training"
+    ],
+    [
+     "mind-and-skill",
+     "Mental game and skill"
+    ],
+    [
+     "sleep-and-recovery",
+     "Sleep and recovery"
+    ],
+    [
+     "athletes",
+     "Athletes and their sports"
+    ]
+   ]
+  },
+  {
+   "id": "psychology",
+   "label": "Psychology and behavior",
+   "short": "Psychology",
+   "lede": "How people think, decide and behave.",
+   "lead": false,
+   "tile": "afghanistan-dupree",
+   "replaces": "mind",
+   "subs": [
+    [
+     "cognitive-psychology",
+     "Cognitive psychology"
+    ],
+    [
+     "neuroscience",
+     "Neuroscience"
+    ],
+    [
+     "behavioral-science",
+     "Behavioral science"
+    ],
+    [
+     "social-psychology",
+     "Social psychology"
+    ]
+   ]
+  },
+  {
+   "id": "philosophy",
+   "label": "Philosophy",
+   "short": "Philosophy",
+   "lede": "Big questions about how to live and what we can know.",
+   "lead": false,
+   "tile": "4000-years-of-christmas-count",
+   "replaces": "philosophy",
+   "subs": [
+    [
+     "stoicism",
+     "Stoicism"
+    ],
+    [
+     "ethics",
+     "Ethics"
+    ],
+    [
+     "traditions",
+     "Philosophical traditions"
+    ],
+    [
+     "mind-and-language",
+     "Mind and language"
+    ],
+    [
+     "ideas",
+     "Ideas"
+    ]
+   ]
+  },
+  {
+   "id": "history",
+   "label": "History",
+   "short": "History",
+   "lede": "How we got here, told by people who check their sources.",
+   "lead": false,
+   "tile": "1491",
+   "replaces": "history",
+   "subs": [
+    [
+     "ancient",
+     "Ancient"
+    ],
+    [
+     "medieval",
+     "Medieval"
+    ],
+    [
+     "modern",
+     "Modern"
+    ],
+    [
+     "military",
+     "Military"
+    ],
+    [
+     "britain-and-europe",
+     "Britain and Europe"
+    ],
+    [
+     "american-history",
+     "American history"
+    ],
+    [
+     "empire-and-colonialism",
+     "Empire and colonialism"
+    ],
+    [
+     "middle-east-and-islam",
+     "Middle East and Islam"
+    ],
+    [
+     "africa",
+     "Africa"
+    ],
+    [
+     "slavery-and-race",
+     "Slavery and race"
+    ],
+    [
+     "asia",
+     "Asia"
+    ],
+    [
+     "russia-and-the-soviet-union",
+     "Russia and the Soviet Union"
+    ],
+    [
+     "world",
+     "World"
+    ]
+   ]
+  },
+  {
+   "id": "biography-and-memoir",
+   "label": "Biography and memoir",
+   "short": "Biography",
+   "lede": "Lives worth knowing, from the people who wrote them and the people who lived them.",
+   "lead": false,
+   "tile": "act-one-hart",
+   "replaces": "lives",
+   "subs": [
+    [
+     "writers-lives",
+     "Writers' lives"
+    ],
+    [
+     "biography",
+     "Biography"
+    ],
+    [
+     "memoir",
+     "Memoir"
+    ],
+    [
+     "leaders",
+     "Leaders"
+    ],
+    [
+     "thinkers",
+     "Thinkers"
+    ],
+    [
+     "artists",
+     "Artists"
+    ],
+    [
+     "founders-and-builders",
+     "Founders and builders"
+    ]
+   ]
+  },
+  {
+   "id": "politics",
+   "label": "Politics and power",
+   "short": "Politics",
+   "lede": "How people govern, and what power does to them.",
+   "lead": false,
+   "tile": "3-para-bishop",
+   "replaces": "politics",
+   "subs": [
+    [
+     "geopolitics",
+     "Geopolitics"
+    ],
+    [
+     "government",
+     "Government"
+    ],
+    [
+     "american-politics",
+     "American politics"
+    ],
+    [
+     "political-philosophy",
+     "Political philosophy"
+    ],
+    [
+     "nations-borders-and-migration",
+     "Nations, borders and migration"
+    ],
+    [
+     "terrorism-and-extremism",
+     "Terrorism and extremism"
+    ],
+    [
+     "political-ideas",
+     "Political ideas"
+    ],
+    [
+     "law-and-policy",
+     "Law and policy"
+    ]
+   ]
+  },
+  {
+   "id": "science",
+   "label": "Science and nature",
+   "short": "Science",
+   "lede": "How the world works, how we found out, and the living world around us.",
+   "lead": false,
+   "tile": "50-visions-of-mathematics-parc",
+   "replaces": "science",
+   "subs": [
+    [
+     "physics",
+     "Physics"
+    ],
+    [
+     "astrophysics-and-cosmology",
+     "Astrophysics and cosmology"
+    ],
+    [
+     "biology",
+     "Biology"
+    ],
+    [
+     "mathematics",
+     "Mathematics"
+    ],
+    [
+     "earth",
+     "Earth"
+    ],
+    [
+     "environment",
+     "Environment"
+    ],
+    [
+     "wildlife",
+     "Wildlife"
+    ],
+    [
+     "evolution-and-human-origins",
+     "Evolution and human origins"
+    ],
+    [
+     "science-general",
+     "Science"
+    ]
+   ]
+  },
+  {
+   "id": "adventure",
+   "label": "Adventure and endurance",
+   "short": "Adventure",
+   "lede": "Journeys, expeditions and contests that test what people can bear.",
+   "lead": false,
+   "tile": "adventurers-and-exiles-harper",
+   "subs": [
+    [
+     "exploration-and-survival",
+     "Exploration and survival"
+    ],
+    [
+     "sport-and-performance",
+     "History and culture of sport"
+    ],
+    [
+     "travel-writing",
+     "Travel writing"
+    ]
+   ]
+  },
+  {
+   "id": "true-crime",
+   "label": "True crime and journalism",
+   "short": "True crime",
+   "lede": "Crimes, trials and the reporting that brought hidden stories to light.",
+   "lead": false,
+   "tile": "30-madigan",
+   "subs": [
+    [
+     "true-crime",
+     "True crime"
+    ],
+    [
+     "reportage",
+     "Reportage and trials"
+    ]
+   ]
+  },
+  {
+   "id": "society",
+   "label": "Society and culture",
+   "short": "Society",
+   "lede": "How people live together: cities, schools, work and belief in everyday life.",
+   "lead": false,
+   "tile": "address-book-mask",
+   "replaces": "society",
+   "subs": [
+    [
+     "sociology",
+     "Sociology"
+    ],
+    [
+     "anthropology",
+     "Anthropology"
+    ],
+    [
+     "cities",
+     "Cities"
+    ],
+    [
+     "education",
+     "Education"
+    ],
+    [
+     "family-and-parenting",
+     "Family and parenting"
+    ],
+    [
+     "women-and-gender",
+     "Women and gender"
+    ],
+    [
+     "race-and-immigration",
+     "Race and immigration"
+    ],
+    [
+     "social-issues",
+     "Social issues"
+    ]
+   ]
+  },
+  {
+   "id": "arts-and-literature",
+   "label": "Arts and literature",
+   "short": "Arts",
+   "lede": "Art, music, film and writing, and the people who made them.",
+   "lead": false,
+   "tile": "12-million-stuffed-shark-thompson",
+   "subs": [
+    [
+     "painting-and-visual-art",
+     "Painting and visual art"
+    ],
+    [
+     "language-and-words",
+     "Language and words"
+    ],
+    [
+     "food-and-drink",
+     "Food and drink"
+    ],
+    [
+     "photography",
+     "Photography"
+    ],
+    [
+     "art",
+     "Art"
+    ],
+    [
+     "music",
+     "Music"
+    ],
+    [
+     "film",
+     "Film"
+    ],
+    [
+     "literature",
+     "Literature"
+    ],
+    [
+     "writing",
+     "Writing"
+    ]
+   ]
+  },
+  {
+   "id": "religion",
+   "label": "Religion and spirituality",
+   "short": "Religion",
+   "lede": "What people have believed, how faiths began, and how they are practised.",
+   "lead": false,
+   "tile": "abolition-of-man-lewis",
+   "subs": [
+    [
+     "theology-and-practice",
+     "Theology and practice"
+    ],
+    [
+     "religious-history",
+     "Religious history"
+    ]
+   ]
+  }
+ ],
+ "patterns": {},
+ "rules": []
+}

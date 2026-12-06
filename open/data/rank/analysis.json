@@ -1,0 +1,608 @@
+{
+ "v": 1,
+ "engine": "open-sample",
+ "as_of": "2026-12-01",
+ "inputs": {},
+ "works": {
+  "1491": {
+   "tier": "ranked",
+   "rank": 2,
+   "subject": {
+    "id": "history"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "13-bankers-johnson": {
+   "tier": "ranked",
+   "rank": 1,
+   "subject": {
+    "id": "economics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "1715-szechi": {
+   "tier": "ranked",
+   "rank": 3,
+   "subject": {
+    "id": "history"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "1929-sorkin": {
+   "tier": "ranked",
+   "rank": 4,
+   "subject": {
+    "id": "economics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "23-things-they-don-t-tell-you-about-chang": {
+   "tier": "ranked",
+   "rank": 5,
+   "subject": {
+    "id": "economics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "3-para-bishop": {
+   "tier": "ranked",
+   "rank": 6,
+   "subject": {
+    "id": "politics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "30-madigan": {
+   "tier": "ranked",
+   "rank": 7,
+   "subject": {
+    "id": "politics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "4000-years-of-christmas-count": {
+   "tier": "ranked",
+   "rank": 8,
+   "subject": {
+    "id": "philosophy"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "50-visions-of-mathematics-parc": {
+   "tier": "ranked",
+   "rank": 9,
+   "subject": {
+    "id": "science"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "9-11-commission-report-attacks": {
+   "tier": "ranked",
+   "rank": 10,
+   "subject": {
+    "id": "politics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "curious-mind-grazer": {
+   "tier": "ranked",
+   "rank": 11,
+   "subject": {
+    "id": "mind"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "a-guide-to-the-good-life": {
+   "tier": "ranked",
+   "rank": 12,
+   "subject": {
+    "id": "philosophy"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "a-sand-county-almanac": {
+   "tier": "ranked",
+   "rank": 13,
+   "subject": {
+    "id": "nature"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "a-short-history-of-nearly-everything": {
+   "tier": "ranked",
+   "rank": 14,
+   "subject": {
+    "id": "science"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "accelerate-forsgren": {
+   "tier": "ranked",
+   "rank": 15,
+   "subject": {
+    "id": "technology"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "act-one-hart": {
+   "tier": "ranked",
+   "rank": 16,
+   "subject": {
+    "id": "lives"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "ad-infinitum-ostler": {
+   "tier": "ranked",
+   "rank": 17,
+   "subject": {
+    "id": "arts"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "adventurers-and-exiles-harper": {
+   "tier": "ranked",
+   "rank": 18,
+   "subject": {
+    "id": "history"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "afghanistan-dupree": {
+   "tier": "ranked",
+   "rank": 19,
+   "subject": {
+    "id": "mind"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "after-the-last-sky-said": {
+   "tier": "ranked",
+   "rank": 20,
+   "subject": {
+    "id": "society"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "after-thought-bailey": {
+   "tier": "ranked",
+   "rank": 21,
+   "subject": {
+    "id": "technology"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "against-our-will-brownmiller": {
+   "tier": "ranked",
+   "rank": 22,
+   "subject": {
+    "id": "society"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "alan-turing-hodges": {
+   "tier": "ranked",
+   "rank": 23,
+   "subject": {
+    "id": "lives"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "all-played-out-davies": {
+   "tier": "ranked",
+   "rank": 24,
+   "subject": {
+    "id": "society"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "alternative-agriculture-thirsk": {
+   "tier": "ranked",
+   "rank": 25,
+   "subject": {
+    "id": "business"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "america-s-kingdom-vitalis": {
+   "tier": "ranked",
+   "rank": 26,
+   "subject": {
+    "id": "business"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "among-flowers-kincaid": {
+   "tier": "ranked",
+   "rank": 27,
+   "subject": {
+    "id": "nature"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "amusing-ourselves-to-death-postman": {
+   "tier": "ranked",
+   "rank": 28,
+   "subject": {
+    "id": "technology"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "actor-prepares-stanislavsky": {
+   "tier": "ranked",
+   "rank": 29,
+   "subject": {
+    "id": "arts"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "african-in-greenland-kpomassie": {
+   "tier": "ranked",
+   "rank": 30,
+   "subject": {
+    "id": "lives"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "anatomy-of-the-nuremberg-trials-taylor": {
+   "tier": "ranked",
+   "rank": 31,
+   "subject": {
+    "id": "politics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "arnold-schwarzenegger": {
+   "tier": "ranked",
+   "rank": 32,
+   "subject": {
+    "id": "health"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "articulating-design-decisions-greever": {
+   "tier": "ranked",
+   "rank": 33,
+   "subject": {
+    "id": "technology"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "bad-blood-carreyrou": {
+   "tier": "ranked",
+   "rank": 34,
+   "subject": {
+    "id": "business"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "barbarians-at-the-gate-burrough": {
+   "tier": "ranked",
+   "rank": 35,
+   "subject": {
+    "id": "business"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "behave-sapolsky": {
+   "tier": "ranked",
+   "rank": 36,
+   "subject": {
+    "id": "mind"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "brand-society-kornberger": {
+   "tier": "ranked",
+   "rank": 37,
+   "subject": {
+    "id": "business"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "breath-nestor": {
+   "tier": "ranked",
+   "rank": 38,
+   "subject": {
+    "id": "science"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "catastrophe-posner": {
+   "tier": "ranked",
+   "rank": 39,
+   "subject": {
+    "id": "business"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "crucial-conversations-patterson": {
+   "tier": "ranked",
+   "rank": 40,
+   "subject": {
+    "id": "mind"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "dominion-holland": {
+   "tier": "ranked",
+   "rank": 41,
+   "subject": {
+    "id": "philosophy"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "getting-to-yes-fisher": {
+   "tier": "ranked",
+   "rank": 42,
+   "subject": {
+    "id": "mind"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "high-output-management-grove": {
+   "tier": "ranked",
+   "rank": 43,
+   "subject": {
+    "id": "business"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "12-million-stuffed-shark-thompson": {
+   "tier": "ranked",
+   "rank": 44,
+   "subject": {
+    "id": "arts"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "7-habits-of-highly-effective-people-covey": {
+   "tier": "ranked",
+   "rank": 45,
+   "subject": {
+    "id": "mind"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "abolition-of-man-lewis": {
+   "tier": "ranked",
+   "rank": 46,
+   "subject": {
+    "id": "philosophy"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "accidental-guerrilla-kilcullen": {
+   "tier": "ranked",
+   "rank": 47,
+   "subject": {
+    "id": "history"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "accidental-superpower-zeihan": {
+   "tier": "ranked",
+   "rank": 48,
+   "subject": {
+    "id": "politics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "address-book-mask": {
+   "tier": "ranked",
+   "rank": 49,
+   "subject": {
+    "id": "society"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "african-aids-epidemic-iliffe": {
+   "tier": "ranked",
+   "rank": 50,
+   "subject": {
+    "id": "health"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "afterlife-is-where-we-come-from-gottlieb": {
+   "tier": "ranked",
+   "rank": 51,
+   "subject": {
+    "id": "mind"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "anatomy-of-violence-raine": {
+   "tier": "ranked",
+   "rank": 52,
+   "subject": {
+    "id": "health"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "architecture-of-the-mind-carruthers": {
+   "tier": "ranked",
+   "rank": 53,
+   "subject": {
+    "id": "philosophy"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "art-of-strategy-dixit": {
+   "tier": "ranked",
+   "rank": 54,
+   "subject": {
+    "id": "mind"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "beautiful-cure-davis": {
+   "tier": "ranked",
+   "rank": 55,
+   "subject": {
+    "id": "health"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "challenger-sale-dixon": {
+   "tier": "ranked",
+   "rank": 56,
+   "subject": {
+    "id": "economics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "comfort-crisis-easter": {
+   "tier": "ranked",
+   "rank": 57,
+   "subject": {
+    "id": "health"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "evolution-of-god-wright": {
+   "tier": "ranked",
+   "rank": 58,
+   "subject": {
+    "id": "philosophy"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "power-law-mallaby": {
+   "tier": "ranked",
+   "rank": 59,
+   "subject": {
+    "id": "economics"
+   },
+   "breadth": {
+    "people": 0
+   }
+  },
+  "republic-of-tea-ziegler": {
+   "tier": "ranked",
+   "rank": 60,
+   "subject": {
+    "id": "business"
+   },
+   "breadth": {
+    "people": 0
+   }
+  }
+ }
+}

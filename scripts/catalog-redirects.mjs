@@ -369,7 +369,10 @@ export function subjectRulesModule(text) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { pairs, text, bookRules } = build();
   writeFileSync(file('site/_redirects'), text);
-  writeFileSync(file('worker/subject-rules.js'), subjectRulesModule(text));
-  writeFileSync(file('worker/book-rules.js'), bookRulesModule(bookRules));
+  // Open mode (the public sample): the Worker's rules stay those of the live site.
+  if (!(await import('./open-mode.mjs')).isOpen()) {
+    writeFileSync(file('worker/subject-rules.js'), subjectRulesModule(text));
+    writeFileSync(file('worker/book-rules.js'), bookRulesModule(bookRules));
+  }
   console.log(`site/_redirects: ${pairs.length} catalog page(s) that left now redirect.`);
 }
