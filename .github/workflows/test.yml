@@ -78,7 +78,7 @@ jobs:
     name: gallery-off ${{ matrix.shard == 0 && 'sample' || format('{0}/4', matrix.shard) }}
     if: ${{ !(github.event.pull_request.head.repo.fork == true) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35 # the full four-quarter run (nightly, manual) took up to 20.5 min on Dec 6
     strategy:
       fail-fast: false
       matrix:
