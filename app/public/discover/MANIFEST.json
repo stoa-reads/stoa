@@ -1,0 +1,102 @@
+{
+  "source": "sephmard/stoareads-website",
+  "commit": "7d85d98910ef426ca17d6f1298e075d919b7480f",
+  "files": {
+    "subjects.mjs": {
+      "from": "shared/discover/subjects.mjs",
+      "sha256": "0d8bbc6288bc2019564a8fe440b8641537a61c43cedbf048f27be666ffb198ae"
+    },
+    "discover-parts.mjs": {
+      "from": "shared/discover/discover-parts.mjs",
+      "sha256": "39aeecb2bf76fb5bc82c4b45c09841d45b86758ae367802bed36b1eaf8de1d15"
+    },
+    "search-sheet.js": {
+      "from": "shared/discover/search-sheet.js",
+      "sha256": "c7a2ee22606879de46a8a3b0c3b7d8e43a5d33f76cc98709fc3d1b0fd344bb09"
+    },
+    "menu.css": {
+      "from": "shared/discover/menu.css",
+      "sha256": "9e6ef93b91a60e2c109cfea4d1b4f00f3797c2812b83c8d7e898a55dfd4d95ff"
+    },
+    "rails.css": {
+      "from": "shared/discover/rails.css",
+      "sha256": "507aef91b76ae3146fa67bfd639b3d8c6b4a209b89da3074faac0304d03d1916"
+    },
+    "cover-box.js": {
+      "from": "shared/discover/cover-box.js",
+      "sha256": "939a0d446108964c822c2e23eacdb6c99a4264838e4e6e2df5a7c67be1aa7902"
+    },
+    "cover-box.css": {
+      "from": "shared/discover/cover-box.css",
+      "sha256": "8fc76aa32f3cb55edc7d49d66cc039f77d7a481f22f7b63316db936678431017"
+    },
+    "typo.js": {
+      "from": "site/typo.js",
+      "sha256": "c365508ea2fbf6721e56a7fd9390b0296844d94aef0114e2339dac70965b2376"
+    },
+    "fit.js": {
+      "from": "shared/discover/fit.js",
+      "sha256": "62c8b293e91b58d1dac3db93feb6d86db24804b2035e36d6db335b9fdaa3642d"
+    },
+    "home.mjs": {
+      "from": "shared/discover/home.mjs",
+      "sha256": "b685cb953c00c0bd677efbcd37311d3dcad2dc8a5c6eed8b2fcf965ce746f5fc"
+    },
+    "home.css": {
+      "from": "shared/discover/home.css",
+      "sha256": "e09634c8c420d2968bf1143fe5566407f8e740d196d1f92b4996cf5dc8a209c3"
+    },
+    "genres.mjs": {
+      "from": "shared/discover/genres.mjs",
+      "sha256": "4f4b74380c5003992f70eaa2f55966b5242a3400dd561e421c861c2bc519d4e9"
+    },
+    "search-field.js": {
+      "from": "shared/discover/search-field.js",
+      "sha256": "9348dcc55cd9a6cde40c80bcc9fe390397f6a137a716c8fb31a2a6251e0c64e8"
+    },
+    "related-topics.json": {
+      "from": "site/related-topics.json",
+      "sha256": "479a0a220e962f23fd833331224bffcfd0ffead2eb299bf8b6e70ac86c764fef"
+    },
+    "clubs-menu.js": {
+      "from": "shared/discover/clubs-menu.js",
+      "sha256": "e54c4fbb0669f9d69e8fd1da472c923e0bc929f9014007d895a8c4bc39e03740"
+    },
+    "site-header.mjs": {
+      "from": "shared/discover/site-header.mjs",
+      "sha256": "a31311756040a4f742a3416acb8761dc1f554c890c8d85e6efbae4cbbad58b60"
+    },
+    "site-header.css": {
+      "from": "shared/discover/site-header.css",
+      "sha256": "fb7aa8c01a648c84204d702c534c808bb84472d2643b485261d8bcc675d1c42e"
+    },
+    "site-header.js": {
+      "from": "shared/discover/site-header.js",
+      "sha256": "7a707e7d18262009a4a1d60f0fd9e19bcc250e1757276f02719d1f4c62d4ac65"
+    },
+    "site-header.fixture.html": {
+      "from": "shared/discover/site-header.fixture.html",
+      "sha256": "3b35b91ca13da728602fea196978f35c6c4d30a24e99a29425d5cc0a73ed1079"
+    },
+    "site-footer.mjs": {
+      "from": "shared/discover/site-footer.mjs",
+      "sha256": "f6c2f6f1ad64c3faff6f612929238349c6f81a8857c595bd2565bbf3bd0bdc44"
+    },
+    "site-footer.css": {
+      "from": "shared/discover/site-footer.css",
+      "sha256": "d0b6f0a1c94b0918a0c6332b6c44783c1cb216e893f4565d0752ea27c0cba740"
+    },
+    "stoa-grade.mjs": {
+      "from": "shared/discover/stoa-grade.mjs",
+      "sha256": "593e2da64ac1033bed6785adc4b0050bcc2ff7f1053fbdbe8ad676f6a64c6382"
+    },
+    "stoa-grade.css": {
+      "from": "shared/discover/stoa-grade.css",
+      "sha256": "1fcf0a7470d0d6723533562801a385928f266eda51831e3e87af836a3c53c244"
+    },
+    "book-of-month.json": {
+      "from": "data/book-of-month.json",
+      "sha256": "e60cfa561edb2a2087fea80989c8f9d101de011def02219e1f5d2ac98e616dbd"
+    }
+  }
+}

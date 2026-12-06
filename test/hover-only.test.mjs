@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 const root = new URL('../', import.meta.url);
 const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.css'], { cwd: root, encoding: 'utf8' })
   .split('\n')
-  .filter((f) => f && !f.startsWith('test/') && existsSync(new URL(f, root)));
+  .filter((f) => f && !f.startsWith('test/') && !f.startsWith('app/') && existsSync(new URL(f, root))); // app/ has its own CSS rules
 
 /** Every rule whose selector names :hover with no @media (hover: hover) above it, as "file: selector". */
 export function stuckHover(css, file = '') {

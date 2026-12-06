@@ -1,0 +1,26 @@
+{
+  "source": "sephmard/stoareads-website",
+  "commit": "7d85d98910ef426ca17d6f1298e075d919b7480f",
+  "files": {
+    "onboarding.js": {
+      "from": "shared/onboarding/onboarding.js",
+      "sha256": "10c5726053bcf3b04097a4c8dd3f95070971ddbe27d27e58d2d51f3920a8832f"
+    },
+    "stars.js": {
+      "from": "shared/onboarding/stars.js",
+      "sha256": "2eace52d320e291050869477aa5d62a74cae040950245c61e4e8b82f8e8a0016"
+    },
+    "dom.js": {
+      "from": "shared/onboarding/dom.js",
+      "sha256": "6100ca69e538c95e4bfab7dcecc06c83bb8e58dda8d411ebb17f7d6b86efb4c2"
+    },
+    "onboarding.css": {
+      "from": "shared/onboarding/onboarding.css",
+      "sha256": "1d1ede30d1ee2b44d5de84ca56308f02894f77c7e10c20002135d270d02a4abd"
+    },
+    "rate-books.json": {
+      "from": "site/onboarding/rate-books.json",
+      "sha256": "f237f4afab377e1410887658585443a786daae74d85eabb45c4b88e6b8232f16"
+    }
+  }
+}

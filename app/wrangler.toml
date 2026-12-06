@@ -1,0 +1,242 @@
+name = "stoa"
+main = "src/main.js"
+compatibility_date = "2026-10-01"
+
+# The engine, prompts, personal ranking and catalog data are not in this repo: this fetches them from the private
+# argmax-books repo at the commit private.lock.json pins (ADR-0006 step 3), before every deploy, preview upload
+# and `wrangler dev`. It needs ARGMAX_READ_TOKEN as a build secret. See docs/PRIVATE-FILES.md.
+[build]
+command = "node scripts/fetch-private.js"
+
+# Files in public/ are served first. /api/* always goes to the Worker, and so does / so its link
+# preview can name the club (src/share.js). App routes with no file of their own fall through to it too.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/"]
+
+[vars]
+# One site (docs: sprint-4 ONE-SITE-PLAN, src/one-site.js): off, canary or on. Off means today's behaviour exactly.
+# It moves with stoareads.com's own ONE_SITE: a rollback turns both off together, or a canary browser's stoa_one
+# cookie here (src/one-rescue.js) keeps sending it to a site that has left the mode (Forge, #360).
+ONE_SITE = "on"
+# The new shelf on My books (SPEC-SHELF-v3): "on" for everyone, anything else keeps today's shelf.
+SHELF3 = "off"
+# The Venn server that schedules gatherings. Point it at your own Venn if you run one.
+VENN_URL = "https://venn.day"
+# Optional VENN_APP_KEY secret: Venn's app key, so polls sit on the gathering page in the club's
+# look (docs/DEPLOY.md, "Polls in the club's look").
+# Where your Stoa lives, for links in emails. Change it to your own address.
+APP_URL = "https://stoareads.app"
+# stoareads.app hosts many clubs, each started from the "Start a club" form on stoareads.com. Running
+# Stoa for your own club? Delete this line: your Stoa then has one club, made on its setup page.
+SITE_URL = "https://stoareads.com"
+# Stoa's Amazon Associates tag, added to every Amazon book link. Public, not a
+# secret: it shows in every link. Running your own Stoa? Put your own tag here, or delete the line.
+AMAZON_AFFILIATE_TAG = "stoareads-20"
+# Invite-only Stoa: "on" means a new account needs a member's invite link or
+# a club's invite link; signing in never does. Anything else keeps today's open sign-up.
+INVITE_ONLY = "on"
+
+# Which models the Claude features use. Optional: these are the defaults (src/ai.js, src/questions.js).
+#   ANTHROPIC_MODEL_FAST = "claude-haiku-5-5"
+#   ANTHROPIC_MODEL_QUESTIONS = "claude-sonnet-5-5"
+# The offline Claude eval (src/claude-eval.js) is off: depth-c11 finished on 22 Nov 2026 (66 bodies, $0.703634;
+# content reads $6.300179 of the owner's $25 so far). A new run sets CLAUDE_EVAL_MODEL, _RUN, _RUN_USD_CAP, _BUNDLE and
+# _USD_CAP again in its own PR.
+# Jev (src/jev.js) stays off until JEV_MODEL names a model; its key is the JEV_API_KEY_OPENROUTER secret.
+# Grok (src/grok.js, the X discovery pilot) stays off until all three are set: the XAI_API_KEY secret,
+# GROK_MODEL naming a model, and XAI_MONTHLY_USD_CAP, a hard monthly spend cap in US dollars. Grok runs
+# from the scheduled job only, never on a page request (discovery-loop/ai/GROK.md).
+# the owner confirmed grok-4.3 and a $100 a month cap (4 Nov); the cap in code can never be higher (grok.js).
+GROK_MODEL = "grok-4.3"
+XAI_MONTHLY_USD_CAP = "100"
+# The X discovery job (src/x-discover.js, A7) is off: its smoke runs are done, and it stays off until the
+# title-required prompt (v3) lands in another reviewed PR. To run it, set GROK_X_RUN, GROK_X_BUNDLE (the handle
+# file's bundle_id), GROK_X_RUN_USD_CAP and GROK_X_MAX_REQUESTS.
+# Typing the posts that job found (src/x-typing.js; Atlas 16:00 UTC Nov 8): Workers AI reads each post from oEmbed in
+# memory only and keeps {book, author, type, model}, never the text. Capped at $0.10 a month by default
+# (X_TYPE_USD_MONTH, never above $1; provider_usage 'workers-ai-xtype'). Off until the X terms question in
+# docs/sources.md is settled; switching it on is a one-line reviewed PR setting "on".
+X_TYPING = "off"
+# Grok's labels for those posts (src/x-label.js) and the per-book X evidence pilot (src/x-evidence.js) are off:
+# label-1 ($0.67), label-2 ($0.14), pilot-1 ($0.49) and pilot-2 ($0.89) are finished, results in D1 (removed Nov 11,
+# Theo). A new run sets GROK_X_LABEL_RUN and GROK_X_LABEL_USD_CAP, or GROK_X_EVIDENCE_RUN and
+# GROK_X_EVIDENCE_USD_CAP, in a reviewed PR.
+# The open X sweep: Grok asks what books people recommend and
+# keeps {post id, title, author, type, origin, tie} only. Every hit is a lead. Finished one-off runs, results in D1
+# (removed Nov 10 and 11, Theo): x1-test-1 ($1.75, timed out), x1-test-2 (12 requests, $0.69), x2-test-1 (13 requests,
+# $1.73), x3-full-1 (209 queries, $11.24: clean_precision 0.70 on lookup s1-x3-sample, $0.405), g1-full-1 (100
+# queries, $0.23), x4-v2-1 (15 of 20 queries, $0.77) and its gate lookup g2-x4-v2-1 ($0.175: sample pass share 29/30),
+# and lookup p2-w46-check-1 ($0.09). A new one-off run sets its own lines in a reviewed PR.
+#
+# The weekly sweep: each Monday from 06:00
+# UTC the cron starts one run named by its ISO week (wk-2026-w47): the v2 prompt (titles in the post's own text only,
+# no self-promotion) over all 209 list queries for the last 8 days, at most $15 of Grok a run. X's own post lookup
+# then gates every hit (gate-wk-2026-w47), at most $5 of the X API a run. A run that could take the month over $100
+# of Grok or $50 of the X API is refused before it starts. The X part belongs to the one-month X API pilot: it stops
+# by itself after 2026-12-09, and a gate that could take the pilot's total since 2026-11-09 past $50 is refused. It never renews. To stop the X part only, set X_WEEKLY_X to
+# "off" (the sweep's hits then stay ungated leads). To stop the weekly sweep, set X_WEEKLY to "off".
+X_WEEKLY = "on"
+X_WEEKLY_X = "on"
+# bf-2026-11-22 (x5, book-first Grok pass for the recency gap, #678) finished Nov 22 at 23:00 UTC: 201 requests,
+# $9.68, 567 leads on 138 books. Its run lines were removed the same day.
+# gate-bf-2026-11-22 (X post lookup over those leads, #680) finished Nov 23 at 00:00 UTC: 6 requests, $7.18, 567 posts
+# found, 510 pass (title in the post's own text, no self-promotion), 376 posters. Its lines were removed the same night
+# so Monday's weekly gate is named.
+# Finished one-off (app #614, removed so Monday's weekly x1 and gate run): followed-1, Grok's
+# x1 over the 19 accounts @stoareads follows, a year by quarter (8 requests, 7 answered, 16 hits, $0.77), and its
+# gate gate-followed-1 (15 of 16 titles confirmed, 0 off-list, $0.115). X pilot spend after it: $9.26 of $25.
+# X's own API, a one-month pay-per-use pilot: recent search, catalog labels
+# only, $50/month hard cap in code (provider_usage 'xapi'). Off until the X_BEARER_TOKEN secret is set and a reviewed
+# run PR sets X_API_RUN, X_API_USD_CAP, X_API_MONTHLY_USD_CAP and X_API_MAX_REQUESTS. Never put the token here.
+# Finished passes, results in D1 (removed Nov 11, Theo): p1-w46 (lists, $0.755), p2-w46 (looser lists, $3.615: 11
+# catalog matches) and p3-w46 (the listed accounts' own book posts and exact-title checks). A new search pass sets
+# X_API_RUN, X_API_DESIGNS, X_API_USD_CAP and X_API_MAX_REQUESTS in a reviewed PR. The monthly cap stays set: the
+# weekly gate's lookups count against the same $50. Finished Nov 22 (removed the same day): from-wk48 (126 trusted
+# accounts, 12 requests, $0.515, 1 catalog match) and from-wk48b (bundle v5, 190 accounts, 18 requests, $0.625, no new
+# match). Pilot spend after them: about $14.16.
+X_API_MONTHLY_USD_CAP = "50"
+# A one-off live check of each model provider at /api/diagnostics/ai (src/diagnostics.js): a fixed
+# tiny prompt, a few runs a day, no model output shown. Off. To run it again, set "on" with an
+# AI_DIAGNOSTICS_UNTIL date (UTC) a day or two away, in a reviewed PR, and turn it off after.
+AI_DIAGNOSTICS = "off"
+
+# For you (/for-you, src/foryou.js): Stoa's picks ordered for each reader by rules only, no model call. To switch
+# it off, set "off" here in one reviewed change.
+FOR_YOU = "on"
+
+# Search query interpretation (src/interpret.js, POST /api/search/interpret): Jev may add one subject when the
+# rules find none. the owner approved it at 14:18 UTC Nov 4 (WS-10), capped at $1 a month. Run interp-v0-1 passed the
+# pre-registered rule on 7 Nov 2026 (precision 1.00, 19 correct, 0 added on title or none queries;
+# web-sprint/ai/REPORT.md). The model is pinned to the one that run was served, so a new jev-latest can't change
+# answers untested. The cap is enforced in code (provider_usage 'jev-interpret'); past it, or on any error or
+# timeout, the rules answer stands and no other provider is tried. Off since 00:04 UTC Nov 13 (Atlas): the search
+# spec's §6 says no query text goes to any model, so the model is empty and the rules always answer. To switch it
+# back on, set the evaluated model id here in one reviewed change.
+JEV_INTERPRET_MODEL = ""
+JEV_INTERPRET_USD_MONTH = "1"
+
+# Search rerank (src/search-rerank.js, POST /api/search/rerank): Jev reorders the top 20 search results in the setup
+# run v0-2 evaluated (argmax #26: +0.089 nDCG@5, p 0.001; the logic is argmax engine/search-rerank.js, synced into
+# src/rec/). the owner approved Jev use up to $50 a month at 16:22 UTC Nov 7; the cap here is $2 (about $1.40 at the
+# daily total of 200 calls). The model is pinned to the one v0-2 was served. Past a cap, or on any error or
+# timeout, the page keeps its own order and no other provider is tried. To switch it off, delete these two lines;
+# "0" stops spending at once.
+JEV_RERANK_MODEL = "typesafe/jev-1.14-20261014"
+JEV_RERANK_USD_MONTH = "2"
+
+# Meaning search (src/meaning.js, POST /api/search/meaning): Workers AI embeds the search text with
+# @cf/baai/bge-small-en-v1.5, and the scheduled job embeds book texts the same way, so stoareads.com search and
+# Discover also find books by meaning. the owner approved it at 14:10-14:16 UTC Nov 8 (WS-29) after argmax #57's eval
+# (nDCG@5 0.589 vs 0.406 words only). About $0.04 per 100k searches; capped at $1 a month in provider_usage
+# ('workers-ai-embed'). Past the cap, or on any error or timeout, search is words only. To switch it off, set
+# MEANING_SEARCH to "off"; "0" for the cap stops spending at once.
+MEANING_SEARCH = "on"
+MEANING_USD_MONTH = "1"
+
+# The offline Jev eval (src/jev-eval.js; argmax-books eval/jev/) runs nothing now. Runs finished: v0-1 on 4 Nov 2026 (42 calls,
+# $0.004723), interp-v0-1 on 7 Nov (37 calls, $0.001108) and v0-2 on 7 Nov (223 calls, $0.026419), all served by
+# typesafe/jev-1.14-20261014. Another run needs the owner's go-ahead with a stated cost and a reviewed PR that sets
+# JEV_EVAL_MODEL, JEV_EVAL_RUN, JEV_EVAL_BUNDLE and JEV_EVAL_USD_CAP here.
+# similar-cal-1 (the owner's card, 15:50 UTC Nov 8) is done: 63 calls, $0.00455. Held-out agreement with Theo 0.80 and
+# 0.82, so it passed the 0.80 bar. similar-full-1 is done (9 Nov): 1214 calls, $0.063216, all served by
+# typesafe/jev-1.14-20261014; the answers are scored offline in argmax-books (eval/jev/similar-judge.mjs).
+# similar-top-1 is done (10 Nov): 1119 calls, $0.048410, all served by
+# typesafe/jev-1.14-20261014, on the 4,314 pairs catalog growth added since similar-full-1. Its answers are scored
+# offline in argmax-books (#81).
+# Run like-1 (the owner's card, 16:49 UTC Nov 11: all shelf books, capped at $1): the same judge on the 46,211 pairs never
+# judged, for the "if you like this" picks of 1,260 shelf books, in 4,515 bodies (argmax-books
+# eval/jev/similar-judge.mjs, compact bundle 5fc84b492c4bddc2). About $0.45 expected. The cap is monthly across all
+# jev-eval runs and November had spent $0.148423, so $1.14 leaves at most $0.99 for this run. Pinned to the
+# evaluated model. like-1 is done (12 Nov 2026, 04:30 UTC): 4,515 calls, $0.424, all served by typesafe/jev-1.14-20261014;
+# its answers are scored offline in argmax-books (scripts/like.mjs).
+# like-2 (the owner's card, 12:39 UTC Nov 13: "Yes, shelf books only", capped at $1) is done (13 Nov 2026, 18:00 UTC):
+# 2,004 calls, $0.184139, all served by typesafe/jev-1.14-20261014, on 20,420 pairs between books with a page in the
+# eight lead genres. Its answers are scored offline in argmax-books (scripts/like.mjs). The four settings are unset,
+# so the job sends nothing.
+# depth-1 (the owner's card, 18:44 UTC Nov 15: "Yes, cap $5") is done (15 Nov 2026, 20:00 UTC): 242 calls, $0.031818, all
+# served by typesafe/jev-1.14-20261014, scoring the depth of explanation of 1,930 books from their stored descriptions.
+# Its answers are scored offline in argmax-books (eval/jev/depth-judge.mjs). The four settings are unset, so the job
+# sends nothing.
+# rank-1: Jev compares books
+# inside each genre's top 30 (Stoa score v2 order), "which teaches a thoughtful reader more for work and life", for a
+# capped 0.4 blend of the head order (argmax-books eval/jev/rank-judge.mjs #136, bundle 3c0ba39cceeb7ad0: 116 bodies,
+# 1,740 pair choices, 19 genres, public catalog text only, slots not ids, no member data). About $0.02 expected. The
+# cap is monthly across all jev-eval runs and November had spent $0.788387, so $1.19 leaves at most $0.40 for this
+# run, inside the $10 pilot ceiling. Pinned to the evaluated model. A follow-up PR unsets these when done.
+JEV_EVAL_MODEL = "typesafe/jev-1.14-20261014"
+JEV_EVAL_RUN = "rank-1"
+JEV_EVAL_BUNDLE = "3c0ba39cceeb7ad0"
+JEV_EVAL_USD_CAP = "1.19"
+
+# A club's own address, served by this Worker from the same database (src/club-sites.js): the
+# same accounts and the same club as on stoareads.app, behind the club's members-only door. The
+# address also needs a [[routes]] entry below. Running your own Stoa? Delete these lines.
+[vars.CLUB_SITES."cltbb.com"]
+club = "gkqfrNGynQ"   # Charlotte Books & Bourbon
+logo = "cltbb-owl"     # the cut-out owl (src/club-logos.js), over the logo uploaded in Settings
+about = """
+Books & Bourbon is a Charlotte club for curious readers with full calendars. We read meaningful, \
+concise non-fiction that sharpens how we work and live.
+
+We meet once a quarter to trade ideas with diverse peers, in thoughtful discussion over a glass \
+of fine bourbon.
+"""
+
+# Reminders and other email updates are checked every 15 minutes.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Optional email (magic links and reminders) is configured with secrets, never in this file:
+#   npx wrangler secret put EMAIL_FROM
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put EMAIL_REPLY_TO   (optional)
+#   npx wrangler secret put RECOVERY_TOKEN   (recommended: sign a locked-out organizer back in at /recover)
+# Optional "Continue with Google" / GitHub sign-in (see docs/ACCOUNTS.md), also secrets:
+#   npx wrangler secret put GOOGLE_CLIENT_ID
+#   npx wrangler secret put GOOGLE_CLIENT_SECRET
+#   npx wrangler secret put GITHUB_CLIENT_ID       (optional)
+#   npx wrangler secret put GITHUB_CLIENT_SECRET   (optional)
+# Optional Amazon store for book links (see docs/DEPLOY.md):
+#   AMAZON_DOMAIN          another Amazon store, such as www.amazon.co.uk
+
+# Workers AI, for meaning search only (src/meaning.js). No key: the binding is the account's own Workers AI.
+[ai]
+binding = "AI"
+
+# stoareads.app's database. Running your own Stoa? Create one with  npx wrangler d1 create stoa
+# and put its id here. Tables are created on the first request.
+[[d1_databases]]
+binding = "DB"
+database_name = "stoa"
+database_id = "dccf1fa4-e4e1-4857-ac4a-411a40d0cc85"
+
+# PR preview builds (Cloudflare Workers Builds runs `wrangler preview` for them). Previews get their
+# own database, so testing a pull request never touches the club's real data. Running your own
+# Stoa? Create one with  npx wrangler d1 create stoa-preview  and put its id here, or delete this.
+[previews.vars]
+VENN_URL = "https://venn.day"
+APP_URL = "https://stoareads.app"
+# stoareads.app hosts many clubs, each started from the "Start a club" form on stoareads.com. Running
+# Stoa for your own club? Delete this line: your Stoa then has one club, made on its setup page.
+SITE_URL = "https://stoareads.com"
+# Stoa's Amazon Associates tag, added to every Amazon book link. Public, not a
+# secret: it shows in every link. Running your own Stoa? Put your own tag here, or delete the line.
+AMAZON_AFFILIATE_TAG = "stoareads-20"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "stoa-preview"
+database_id = "617edb69-83d1-432e-99b8-8c7774898f14"
+
+# stoareads.app is served by this Worker. Running your own Stoa? Put your domain here, or delete
+# these lines to use the workers.dev address.
+[[routes]]
+pattern = "stoareads.app"
+custom_domain = true
+
+# Charlotte Books & Bourbon's own address (CLUB_SITES above). Running your own Stoa? Delete these.
+[[routes]]
+pattern = "cltbb.com"
+custom_domain = true

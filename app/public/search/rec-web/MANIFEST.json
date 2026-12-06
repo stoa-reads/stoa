@@ -1,0 +1,14 @@
+{
+  "source": {
+    "repo": "sephmard/argmax-books",
+    "commit": "eed94ae754320018d86e83d821b167f0c1b6bd24"
+  },
+  "files": {
+    "config.js": "4bc69ab34f82eda568c145ab1454f01934a9e277537f7b7e37f1ea2894b5e1e8",
+    "meaning.js": "8468387f21f7e9a0481e607369904d2eec3e2c9afd277e46ae060c451c940dcb",
+    "prompts.js": "2c42799fddb894084de0e45371e053f469559b3594daee1880f26cc612720747",
+    "rotate.js": "06405865d4d3762ccb767f9b2803e618682a7098bf53a3765857bd8c578fe688",
+    "search-rank.js": "c1edab36bd24ea656e058c48c6fe86cdbea8090ed9f4b5d96c958e528afffedb",
+    "work.js": "3701fe9b5c15009c88d8d7546a9deb7f8e31bd67743531f7589a334f49c17c49"
+  }
+}

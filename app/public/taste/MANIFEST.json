@@ -1,0 +1,14 @@
+{
+  "source": "sephmard/stoareads-website",
+  "commit": "7d85d98910ef426ca17d6f1298e075d919b7480f",
+  "files": {
+    "taste.js": {
+      "from": "shared/taste/taste.js",
+      "sha256": "72f000091a9d9cea3cb060e24618d342e01e45d4d249bc9121bc157d7b6de174"
+    },
+    "taste.css": {
+      "from": "shared/taste/taste.css",
+      "sha256": "34a4cab7283201d73a5c496f61a98ededd55ab25abf10c4475f00f63982bd839"
+    }
+  }
+}

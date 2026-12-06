@@ -1,0 +1,57 @@
+# Deleting X data within 24 hours
+
+The X pilot's terms say that when X or a person asks, we delete what we hold about a post or an account within 24 hours. This page lists every D1 table that holds data from X or about X accounts, and the key to delete by. Post text is never stored, so there is none to delete.
+
+Deleting real data needs the request itself as the go-ahead: a request from X, or from the person whose account it is, passed on by the owner. Run the statements against the `stoa` D1 database, then check that the counts are 0.
+
+## By post (X asks us to remove a post)
+
+| Table             | Key                           |
+| ----------------- | ----------------------------- |
+| `x_posts`         | `post_id`                     |
+| `x_post_labels`   | `post_id`                     |
+| `x_book_hits`     | `post_id`                     |
+| `x_sweep_hits`    | `post_id`, and `root_post_id` |
+| `x_api_hits`      | `post_id`                     |
+| `x_lookup_checks` | `post_id`                     |
+
+```sql
+DELETE FROM x_posts WHERE post_id = ?1;
+DELETE FROM x_post_labels WHERE post_id = ?1;
+DELETE FROM x_book_hits WHERE post_id = ?1;
+DELETE FROM x_sweep_hits WHERE post_id = ?1 OR root_post_id = ?1;
+DELETE FROM x_api_hits WHERE post_id = ?1;
+DELETE FROM x_lookup_checks WHERE post_id = ?1;
+```
+
+## By account (a person, or X, asks us to remove an account)
+
+You need both the handle and the X user id. `x_handle_checks` and `x_followed` map one to the other.
+
+| Table                    | Key                                                         |
+| ------------------------ | ----------------------------------------------------------- |
+| `x_followed`             | `x_user_id`, `handle`                                       |
+| `x_handle_checks`        | `x_user_id`, `handle`                                       |
+| `grok_handle_candidates` | `handle` (Grok's suggestion for a person; it holds no X id) |
+| `x_posts`                | `author` (the handle)                                       |
+| `x_api_hits`             | `author_id`                                                 |
+| `x_lookup_checks`        | `author_id`                                                 |
+
+```sql
+-- ?1 = X user id, ?2 = handle (compared case-insensitively)
+DELETE FROM x_book_hits WHERE post_id IN (SELECT post_id FROM x_posts WHERE lower(author) = lower(?2));
+DELETE FROM x_post_labels WHERE post_id IN (SELECT post_id FROM x_posts WHERE lower(author) = lower(?2));
+DELETE FROM x_sweep_hits WHERE post_id IN (SELECT post_id FROM x_posts WHERE lower(author) = lower(?2));
+DELETE FROM x_posts WHERE lower(author) = lower(?2);
+DELETE FROM x_api_hits WHERE author_id = ?1;
+DELETE FROM x_lookup_checks WHERE author_id = ?1;
+DELETE FROM x_followed WHERE x_user_id = ?1 OR lower(handle) = lower(?2);
+DELETE FROM x_handle_checks WHERE x_user_id = ?1 OR lower(handle) = lower(?2);
+DELETE FROM grok_handle_candidates WHERE lower(handle) = lower(?2);
+```
+
+The account also has to come out of `src/eval/x-handles.json` (and Theo's sheets in the project folder) through a PR merged the same day.
+
+## When adding a table
+
+Any new table that stores an X post id, X user id or handle gets a row here in the same PR.

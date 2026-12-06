@@ -1,0 +1,48 @@
+# The app (app/, the `stoa` Worker: stoareads.app, cltbb.com and the account side of stoareads.com). Lint, format,
+# tests and a dry-run Worker build. One read-only secret (ARGMAX_READ_TOKEN) for the private files, no deploy:
+# Cloudflare Workers Builds deploys the Worker from app/.
+name: App
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/app.yml']
+  pull_request:
+    paths: ['app/**', '.github/workflows/app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: App lint and test
+    # The engine, prompts, personal ranking and the app's list data live in private argmax-books (ADR-0006 step 3),
+    # and a fork's pull request gets no secrets, so it can't run here yet (no open mode for the app).
+    if: ${{ !(github.event.pull_request.head.repo.fork == true) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Private files from argmax-books
+        run: node scripts/fetch-private.js
+        env:
+          ARGMAX_READ_TOKEN: ${{ secrets.ARGMAX_READ_TOKEN }}
+      - run: npm run check
+      - name: Worker builds
+        run: npm run build:worker

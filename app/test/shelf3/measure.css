@@ -1,0 +1,28 @@
+/* The measuring page only: the page's own width and air, as My books has them (327 px of shelf on a 375 px phone). */
+.measure {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 22px 0 60px;
+}
+
+@media (min-width: 900px) {
+  .measure {
+    padding: 28px 40px 80px;
+  }
+}
+
+/* The app's colours come from /api/brand.css, which this page does not load: plain ones for each scheme. */
+body {
+  color-scheme: light dark;
+  color: light-dark(#16181d, #eceef2);
+  background: light-dark(#f4f5f6, #0f1115);
+}
+
+/* Dark ink and ground, as brand.css gives the app in a dark scheme, so the focus ring is checked against them. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #eceef2;
+    --color-ink-soft: #a9afba;
+    --color-background: #0f1115;
+  }
+}

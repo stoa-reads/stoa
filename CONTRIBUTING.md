@@ -6,7 +6,7 @@ Thanks for helping. Stoa is the code behind [stoareads.com](https://stoareads.co
 
 - **This repo** has every page, the search and Discover UI, the Worker in `worker/`, and the page build in `scripts/`.
 - **Book data and ranking** (the catalog, rankings, evidence, lists, and the engine that orders books) live in a private repository. `npm run books` fetches them at the commit pinned in `private.lock.json`. We don't take pull requests that change ranking, because that work happens privately.
-- **The app** (accounts, clubs, shelves) runs at stoareads.app and is joining this repo.
+- **The app** (accounts, clubs, shelves) is in `app/` and runs at stoareads.app. Its engine, model calls, personal ranking and list data are fetched from the same private repository (`app/private.lock.json`, [app/docs/PRIVATE-FILES.md](app/docs/PRIVATE-FILES.md)); it has no open mode yet, so app changes from a fork are checked on a branch of this repo before merge.
 
 ## Running it
 
