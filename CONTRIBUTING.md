@@ -17,7 +17,7 @@ npm start          # the Worker and static site at http://localhost:8788
 npm test
 ```
 
-With no key, `npm run books` builds in **open mode**: it uses `open/`, a public sample of 60 books (titles, authors, years and Open Library covers) with stand-ins for Stoa's private build scripts. The ranking, grades, picks, descriptions and prompts are private, so in open mode the books sit in alphabetical order with no grades, why lines or "Recommended on". Everything else (layout, search, genres, shelves, the Worker) is the real code.
+With no key, `npm run books` builds in **open mode**: it uses `open/`, a public sample of 60 books (titles, authors, years and Open Library covers) with stand-ins for Stoa's private build scripts. The ranking, grades, picks, descriptions and prompts are private, so in open mode the books sit in alphabetical order with no grades or "Recommended on". Everything else (layout, search, genres, shelves, the Worker) is the real code.
 
 `npm test` then skips the tests that need the real catalog; they are listed in `test/open-skip.txt`. Pull requests from forks run CI the same way, and maintainers run the full suite with the private inputs before merging. If your change makes a skipped test fail, a maintainer will tell you on the pull request.
 
