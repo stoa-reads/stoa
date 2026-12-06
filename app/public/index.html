@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- share -->
+    <title>Stoa: pick books, plan gatherings and keep what your club has read</title>
+    <meta name="description" content="Schedule gatherings, pick the next book together and share reviews. Free, with no ads." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Stoa" />
+    <meta property="og:title" content="Stoa: pick books, plan gatherings and keep what your club has read" />
+    <meta
+      property="og:description"
+      content="Schedule gatherings, pick the next book together and share reviews. Free, with no ads."
+    />
+    <meta property="og:url" content="https://stoareads.app/" />
+    <meta property="og:image" content="https://stoareads.app/img/og.png?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Stoa mark over a row of columns." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Stoa: pick books, plan gatherings and keep what your club has read" />
+    <meta
+      name="twitter:description"
+      content="Schedule gatherings, pick the next book together and share reviews. Free, with no ads."
+    />
+    <meta name="twitter:image" content="https://stoareads.app/img/og.png?v=2" />
+    <!-- /share -->
+    <meta name="theme-color" content="#24429b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Stoa" />
+    <link rel="icon" href="/api/brand/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/api/manifest.webmanifest" />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/literata-text.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The app's first reads, started before the stylesheets (early.js; the server fills in data-ask). -->
+    <script src="/early.js" async></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/onboarding/onboarding.css" />
+    <link rel="stylesheet" href="/library/library.css" />
+    <link rel="stylesheet" href="/taste/taste.css" />
+    <link rel="stylesheet" href="/library/shelf/shelf.css" />
+    <link rel="stylesheet" href="/discover/menu.css" />
+    <link rel="stylesheet" href="/collections/collections.css" />
+    <link rel="stylesheet" href="/discover/cover-box.css" />
+    <link rel="stylesheet" href="/discover/home.css" />
+    <link rel="stylesheet" href="/discover/rails.css" />
+    <!-- The brand (colors, fonts, radius) comes after styles.css so its values win. See brand/brand.json. -->
+    <link rel="stylesheet" href="/api/brand.css" />
+    <script type="module" src="/app.js"></script>
+    <!-- Every module app.js imports, fetched at once rather than one level at a time (PR 8).
+         test/shell-speed.test.js keeps this list in step with the imports. -->
+    <link rel="modulepreload" href="/ui.js" />
+    <link rel="modulepreload" href="/cover.js" />
+    <link rel="modulepreload" href="/pending-club.js" />
+    <link rel="modulepreload" href="/door-hold.js" />
+    <link rel="modulepreload" href="/poll-close.js" />
+    <link rel="modulepreload" href="/contrast.js" />
+    <link rel="modulepreload" href="/brand.js" />
+    <link rel="modulepreload" href="/shelf-name.js" />
+    <link rel="modulepreload" href="/base.js" />
+    <link rel="modulepreload" href="/clubs.js" />
+    <link rel="modulepreload" href="/discover/site-header.js" />
+    <link rel="modulepreload" href="/discover/clubs-menu.js" />
+    <link rel="modulepreload" href="/mobile.js" />
+    <link rel="modulepreload" href="/cover-fit.js" />
+    <link rel="modulepreload" href="/markdown.js" />
+    <link rel="modulepreload" href="/safe-path.js" />
+    <link rel="modulepreload" href="/routes.js" />
+    <link rel="modulepreload" href="/collections-have.js" />
+    <link rel="modulepreload" href="/discover/fit.js" />
+    <link rel="modulepreload" href="/pending.js" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header hd">
+      <a class="brand" href="/" data-link aria-label="Stoa home">
+        <img src="/api/brand/logo.svg" alt="" width="34" height="34" />
+        <span data-brand-name>Stoa</span>
+      </a>
+      <nav class="site-nav" data-nav aria-label="Main"></nav>
+    </header>
+    <div class="cornice" aria-hidden="true"><span class="ornament"></span></div>
+
+    <main id="main" tabindex="-1">
+      <!-- fallback -->
+      <section class="porch" aria-labelledby="welcome">
+        <h1 id="welcome">A porch for your book club.</h1>
+        <p class="lede">
+          Pick a date without the forty-message group chat. Choose the next book together. Keep everyone's reviews, and the story
+          of every book you've read. Free, with no ads.
+        </p>
+        <div class="colonnade">
+          <p class="entablature" aria-hidden="true"><span data-brand-name>Stoa</span><span class="ornament"></span></p>
+          <ul class="pillars" aria-label="What Stoa does">
+            <li>
+              <h2>Gatherings</h2>
+              <p>Find the date that works with <a href="https://venn.day">Venn</a>, then RSVP and add it to your calendar.</p>
+            </li>
+            <li>
+              <h2>The Shelf</h2>
+              <p>Nominate books with a one-line pitch and choose the next read with a ranked vote.</p>
+            </li>
+            <li>
+              <h2>The Painted Wall</h2>
+              <p>Every book your club has read, with everyone's ratings and reviews, spoilers hidden.</p>
+            </li>
+          </ul>
+          <div class="stylobate" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <aside class="origin" aria-labelledby="origin-title">
+        <h2 id="origin-title">Why “Stoa”?</h2>
+        <p>
+          A stoa was the long, columned porch at the edge of a Greek agora, open to everyone, where people traded, hung paintings
+          and met to talk. Around 300 BCE Zeno of Citium taught under the <em>Stoa Poikile</em>, the Painted Porch of Athens, and
+          his students became known as the Stoics: the people of the porch.
+        </p>
+      </aside>
+      <!-- /fallback -->
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="/help" data-link>Help and privacy</a></p>
+    </footer>
+  </body>
+</html>

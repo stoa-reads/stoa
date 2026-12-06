@@ -1,0 +1,97 @@
+# A worked example of running Stoa for one club on its own Worker, database and look, deployed with
+#   npx wrangler deploy --config wrangler.cltbb.toml
+# See docs/CLUBS.md. Charlotte Books & Bourbon used to run this way; since November 2026 cltbb.com is
+# served by the stoareads.app Worker instead (CLUB_SITES in wrangler.toml), so nothing deploys this
+# file now. Its database `cltbb` is kept as a backup of the club's data from before the move.
+
+name = "cltbb"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+VENN_URL = "https://venn.day"
+# Optional VENN_APP_KEY secret: Venn's app key, so polls sit on the gathering page in the club's
+# look (docs/DEPLOY.md, "Polls in the club's look").
+APP_URL = "https://cltbb.com"
+# Invite only: signed-out visitors see the club's name and a sign-in form, nothing else.
+PRIVATE = "true"
+# A few lines about the club on the signed-out page. Blank lines separate paragraphs.
+ABOUT = """
+Books & Bourbon is a Charlotte club for curious readers with full calendars. We read meaningful, \
+concise non-fiction that sharpens how we work and live.
+
+We meet once a quarter to trade ideas with diverse peers, in thoughtful discussion over a glass \
+of fine bourbon.
+"""
+
+# The club's look. Anything left out comes from brand/brand.json, and the organizer can still
+# fine-tune it on the Brand page.
+[vars.BRAND]
+name = "Books & Bourbon"
+tagline = "Charlotte's non-fiction book club. Read one, pour one."
+description = "Charlotte Books & Bourbon: a quarterly non-fiction book club. Members only."
+story = "Every quarter a few friends in Charlotte pick a non-fiction book, read it, and meet over a glass of bourbon to argue about it. Books & Bourbon runs on Stoa, a free, open-source porch for book clubs."
+
+[vars.BRAND.colors.light]
+background = "#F6F3EE"   # warm paper
+surface = "#FFFFFF"
+ink = "#1C1714"
+inkSoft = "#5E544C"
+line = "#E5DED4"
+primary = "#7A2E1D"      # charred oak
+primaryDeep = "#5A1F13"
+onPrimary = "#FFFFFF"
+accent = "#A65A16"       # bourbon
+highlight = "#B8862B"    # amber, for stars
+success = "#2F6B4A"
+danger = "#A3261C"
+
+[vars.BRAND.colors.dark]
+background = "#141110"
+surface = "#1E1A17"
+ink = "#F2EBE2"
+inkSoft = "#B9AEA2"
+line = "#332B25"
+primary = "#E3A65C"
+primaryDeep = "#F2C78E"
+onPrimary = "#15110E"
+accent = "#E58E62"
+highlight = "#E9B85C"
+success = "#8DC59B"
+danger = "#FF8F80"
+
+[vars.BRAND.type]
+# One modern book face for headings and reading; the interface stays in Inter.
+display = "Literata"
+body = "Literata"
+
+[vars.BRAND.shape]
+# Soft corners and no border band: calm and current.
+radius = 12
+ornament = "none"
+
+[vars.BRAND.logo]
+columns = 3
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Secrets, set in the dashboard (Settings, Variables and Secrets), never in this file:
+#   SETUP_TOKEN      locks the first-run setup page until the organizer uses it
+#   EMAIL_FROM       e.g.  Books & Bourbon <club@cltbb.com>   (optional, for sign-in links by email)
+#   RESEND_API_KEY   (optional, with EMAIL_FROM)
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   (optional, "Continue with Google")
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cltbb"
+database_id = "13b94b65-9207-48e2-86bb-4c2ca41cc6e9"
+
+[[routes]]
+pattern = "cltbb.com"
+custom_domain = true

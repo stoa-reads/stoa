@@ -1,0 +1,91 @@
+{
+  "about": "Stoa's brand guide as data. The app reads this file for its name, colors, type, logo, labels and voice. Edit it and restart (or redeploy) to change the defaults; an organizer can also override most of it from Settings, under Club look. docs/BRAND.md explains every field.",
+  "name": "Stoa",
+  "brand": "StoaReads",
+  "tagline": "",
+  "description": "Schedule gatherings, pick the next book together and share reviews. Free, open source, no ads.",
+  "story": "A stoa was the long, columned porch at the edge of a Greek agora, open to everyone, where people traded, hung paintings and met to talk. Around 300 BCE Zeno of Citium taught under the Stoa Poikile, the Painted Porch of Athens, which was hung with murals by Polygnotus and Mikon. His students became known as the Stoics: the people of the porch.",
+
+  "colors": {
+    "light": {
+      "background": "#F7F8FA",
+      "surface": "#FFFFFF",
+      "ink": "#111A2E",
+      "inkSoft": "#4B5468",
+      "line": "#DCE0E7",
+      "primary": "#24429B",
+      "primaryDeep": "#1A3180",
+      "onPrimary": "#FFFFFF",
+      "accent": "#B8321F",
+      "highlight": "#B9831B",
+      "success": "#2F6B50",
+      "danger": "#A3201A"
+    },
+    "dark": {
+      "background": "#0D111A",
+      "surface": "#151B27",
+      "ink": "#ECEEF3",
+      "inkSoft": "#A9B0BE",
+      "line": "#2A3342",
+      "primary": "#9DB2F5",
+      "primaryDeep": "#C3D0FA",
+      "onPrimary": "#10151F",
+      "accent": "#E9826C",
+      "highlight": "#E2B552",
+      "success": "#86C2A2",
+      "danger": "#FF8F84"
+    }
+  },
+
+  "colorNames": {
+    "background": "Daylight",
+    "surface": "Paper",
+    "ink": "Lamp black",
+    "inkSoft": "Soot",
+    "line": "Chalk line",
+    "primary": "Egyptian blue",
+    "primaryDeep": "Deep lapis",
+    "onPrimary": "On blue",
+    "accent": "Cinnabar",
+    "highlight": "Yellow ochre",
+    "success": "Malachite",
+    "danger": "Red lead"
+  },
+
+  "type": {
+    "display": "Literata",
+    "body": "Inter",
+    "ui": "Inter",
+    "baseSize": 17,
+    "scale": 1.25
+  },
+
+  "shape": {
+    "radius": 16,
+    "ornament": "none"
+  },
+
+  "logo": {
+    "columns": 3,
+    "image": null
+  },
+
+  "labels": {
+    "home": "Home",
+    "gatherings": "Gatherings",
+    "shelf": "Shelf",
+    "wall": "Read together"
+  },
+
+  "voice": {
+    "summary": "A well-read friend holding the door open: plain words, a little dry wit, never a lecture.",
+    "principles": [
+      "Say what happens. Buttons name their action: “Plan a gathering”, not “Submit”.",
+      "Smart, not showy. We read non-fiction; we don't quote Latin at people.",
+      "Warm and brief. One sentence is usually enough. Errors say what went wrong and what to do next.",
+      "The porch is the metaphor, used lightly. Home is the Porch, meetings are Gatherings, finished books hang on the Painted Wall."
+    ],
+    "use": ["gathering", "the porch", "the shelf", "the Painted Wall", "nominate", "what everyone thought"],
+    "avoid": ["event", "dashboard", "users", "content", "engagement", "sync", "AI-powered", "Stoic wisdom"]
+  }
+}

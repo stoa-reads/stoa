@@ -1,7 +1,7 @@
 # The StoaReads website (stoareads.com): static files served by Cloudflare's asset hosting, plus a small
 # Worker (worker/site.js) that runs first only for /api/* and /session. It passes a
 # short allow-list of account requests to the app over a service binding, so stoareads.com has its own
-# sign-in to the same account. The app itself lives at stoareads.app (github.com/stoa-reads/stoareads-app; this repo, stoa-reads/stoa, is the website).
+# sign-in to the same account. The app itself lives at stoareads.app (its code is in app/, with its own wrangler.toml).
 name = "stoareads-website"
 main = "worker/site.js"
 compatibility_date = "2026-10-01"

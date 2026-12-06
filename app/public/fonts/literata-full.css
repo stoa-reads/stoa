@@ -1,0 +1,18 @@
+/* A club's own address (cltbb.com) keeps the full Literata until Seph says yes (src/serif-hold.js). Declared after
+   styles.css. The first face has the trimmed face's exact descriptors (400 600), so it replaces it: with different
+   ranges Chromium kept the narrower trimmed face for 400 (Vera, #439). The second gives the full face's other weights,
+   so an inherited bold such as a strong in serif text still gets the real 700 (Forge, #439). */
+@font-face {
+  font-family: 'Literata';
+  src: url('literata.woff2') format('woff2-variations');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Literata';
+  src: url('literata.woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}

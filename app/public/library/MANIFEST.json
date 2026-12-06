@@ -1,0 +1,58 @@
+{
+  "source": "sephmard/stoareads-website",
+  "commit": "7d85d98910ef426ca17d6f1298e075d919b7480f",
+  "files": {
+    "library.js": {
+      "from": "shared/library/library.js",
+      "sha256": "3b102141c470b728ca663a2eadbc5df35e04e26a269a4e03c3d8ea8cf0381324"
+    },
+    "library.css": {
+      "from": "shared/library/library.css",
+      "sha256": "b3c316a48a25a9c48728f00b0399399cc4500b36e95e829cff84b809b14dd7a9"
+    },
+    "club-suggest.js": {
+      "from": "shared/library/club-suggest.js",
+      "sha256": "653982735a887d2f7a9b862936b9778bc868a9c24bcad6d92c5a1bce7a211ea0"
+    },
+    "goal-math.js": {
+      "from": "shared/library/goal-math.js",
+      "sha256": "449d9b96423466603baf6e783923c0016eda2832ac52cdf60ba04c0f22e0b948"
+    },
+    "year-review.js": {
+      "from": "shared/library/year-review.js",
+      "sha256": "f98dbe4c62012329cd98156b7f8561355516c758d7be4ae2a6d9a3c2506f3114"
+    },
+    "shelf/shelf.js": {
+      "from": "shared/library/shelf/shelf.js",
+      "sha256": "06112eadc91efeded579b994d156c3620921ec69c8281a4b5aa1497e20f01d7f"
+    },
+    "shelf/shelf.css": {
+      "from": "shared/library/shelf/shelf.css",
+      "sha256": "d067e4029f29c6ab022fa75415492b3cabcb26abbb920c87f932807243f4803e"
+    },
+    "spine-colours.json": {
+      "from": "site/spine-colours.json",
+      "sha256": "28d4ab8c32cde308f911f083fa2419745505ce05c6f4b73dfe90a72edd3bd5a5"
+    },
+    "shelf3/layout.js": {
+      "from": "shared/library/shelf3/layout.js",
+      "sha256": "30cbb9922fd494b9da75fbda931663d7310bbf74cddfaf82ff8fe677299505fc"
+    },
+    "shelf3/widths.js": {
+      "from": "shared/library/shelf3/widths.js",
+      "sha256": "486fdca8bd748951ead0cf87095f32133343e6fa849eed4a9771c9116fd43010"
+    },
+    "shelf3/shelf3.js": {
+      "from": "shared/library/shelf3/shelf3.js",
+      "sha256": "8fe6e9e479ffd9d8bcaaadba0e0f888baed16c42e306950daa5f6e03cfccac6c"
+    },
+    "shelf3/top.js": {
+      "from": "shared/library/shelf3/top.js",
+      "sha256": "407b48f6fb775c647094cddfba698deaac399304873689013b14f3abbbfd83c9"
+    },
+    "shelf3/shelf3.css": {
+      "from": "shared/library/shelf3/shelf3.css",
+      "sha256": "29103241361316727d9492f8242f7925a2cad11e3e2bc08b4f8a27eaa70f25b1"
+    }
+  }
+}

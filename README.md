@@ -1,6 +1,6 @@
 # Stoa
 
-The code behind [stoareads.com](https://stoareads.com): what Stoa is, the book pages, search, Discover, Browse, My Shelf and the **Start a club** form. Clubs and accounts run in the `stoa` app Worker at stoareads.app, which will join this repo as `apps/app`; until then its code is private.
+The code behind [stoareads.com](https://stoareads.com): what Stoa is, the book pages, search, Discover, Browse, My Shelf and the **Start a club** form. Clubs and accounts run in the `stoa` app Worker (stoareads.app, cltbb.com and the signed-in side of stoareads.com), whose code is in [`app/`](app/README.md).
 
 Licensed under [Apache-2.0](LICENSE).
 
@@ -42,11 +42,11 @@ npm install
 npm start   # http://localhost:8788
 ```
 
-To try the form against a local app, run stoareads-app with `SITE_URL=http://localhost:8788 APP_URL=http://localhost:8799 PORT=8799 npm start`, and point the `stoa-app` meta tag and `_headers` at `http://localhost:8799`.
+To try the form against a local app, run `app/` with `SITE_URL=http://localhost:8788 APP_URL=http://localhost:8799 PORT=8799 npm start`, and point the `stoa-app` meta tag and `_headers` at `http://localhost:8799`.
 
 Every page carries the same header and footer, so a change to either means editing each page.
 
-The brand follows `brand/brand.json` in stoareads-app: Egyptian blue on cool white, Literata for display and reading, Inter for the interface. The logo is a lintel over three book spines, the last one leaning. Its source files are in `brand/` (mark, app icon and the mark with the Stoa wordmark, drawn as outlines from Literata). They are for this repo and the app only; `brand/` is not served. Fonts are under the SIL Open Font License (`site/fonts/OFL-*.txt`).
+The brand follows `app/brand/brand.json`: Egyptian blue on cool white, Literata for display and reading, Inter for the interface. The logo is a lintel over three book spines, the last one leaning. Its source files are in `brand/` (mark, app icon and the mark with the Stoa wordmark, drawn as outlines from Literata). They are for this repo and the app only; `brand/` is not served. Fonts are under the SIL Open Font License (`site/fonts/OFL-*.txt`).
 
 The pictures of the app in `site/img/app/` are real screenshots of a demo club. Retake them when the app's look changes.
 
