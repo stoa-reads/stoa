@@ -31,6 +31,8 @@
 //     next day. job_runs gets counts only: { erased, blocked, blocked_over_30d, failed, deferred, pending }; at most 25 erases and 200 rows a run. No email, no names.
 //   - club-counts, daily from 03:00: the "In clubs" labels (club-counts-job.js). Replaces club_count_labels as a whole;
 //     job_runs gets { status, labels } only. No model, no network, no var.
+//   - qa-password, once per QA_RUN name while QA_EMAIL, QA_PASSWORD_HASH and QA_RUN are set: the QA account's password
+//     hash, from the cleared state only (qa-password.js). Off in every deploy that doesn't set all three.
 //   - meaning-vectors, every timer run while meaning search is on: embeds the book texts that have no vector yet
 //     (a new or changed book). Nothing to do costs nothing; a full rebuild is about 160k tokens, under $0.01.
 import { sweepUsage } from './usage.js';
@@ -39,6 +41,7 @@ import { jevEvalEnabled, runJevEval, runName } from './jev-eval.js';
 import { claudeEvalEnabled, runClaudeEval, runName as claudeRunName } from './claude-eval.js';
 import { checkPosts, runSettings, runXDiscover, xDiscoverEnabled } from './x-discover.js';
 import { fillMeaningVectors, meaningEnabled } from './meaning.js';
+import { qaPasswordEnabled, qaSettings, runQaPassword } from './qa-password.js';
 import { typePosts, typingEnabled } from './x-typing.js';
 import { labelSettings, runXLabel, xLabelEnabled } from './x-label.js';
 import { evidenceSettings, runXEvidence, xEvidenceEnabled } from './x-evidence.js';
@@ -68,6 +71,15 @@ export const JOBS = [
     fromHour: 4,
     enabled: () => true,
     run: async (db, { now }) => (await sweepUsage(db, now), { status: 'ok' }),
+  },
+  {
+    // Once per run name (the slot), so a new QA_RUN can run the same day.
+    name: 'qa-password',
+    every: 'day',
+    fromHour: 0,
+    enabled: qaPasswordEnabled,
+    slotKey: (env) => qaSettings(env)?.run || '',
+    run: runQaPassword,
   },
   { name: 'youtube-key', every: 'day', fromHour: 0, enabled: ytKeyPresent, run: checkYouTubeKey },
   { name: 'youtube', every: 'day', fromHour: 5, enabled: ytKeyPresent, run: runYouTube },
