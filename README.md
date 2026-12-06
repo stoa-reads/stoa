@@ -50,7 +50,7 @@ npm start       # http://localhost:8788
 npm test
 ```
 
-In open mode the books sit in alphabetical order with no grades, why lines or "Recommended on", because the ranking is private. Everything else (layout, search, genres, shelves, the Worker) is the real code. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
+In open mode the books sit in alphabetical order with no grades or "Recommended on", because the ranking is private. Everything else (layout, search, genres, shelves, the Worker) is the real code. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
 
 ## How it fits together
 
