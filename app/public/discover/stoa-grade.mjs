@@ -1,6 +1,6 @@
 // The Stoa grade (SPEC-STOA-GRADE, R3-84): one to five columns of a stoa, the top tier under its roof, always with
 // its words. One component for stoareads.com and the app: no surface draws its own. Pure (an HTML string, no DOM),
-// so the build and the browser use the same file. Tiers only: never a score, a number or "x/5". Five levels (Seph 18:21 Nov 15).
+// so the build and the browser use the same file. Tiers only: never a score, a number or "x/5". Five levels.
 
 /** The words for each tier, said beside the mark and in the accessible name. */
 export const GRADE_WORDS = Object.freeze({

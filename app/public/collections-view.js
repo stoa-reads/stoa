@@ -1,10 +1,11 @@
 // A collection, prize or Best of page in the app (queue item 6): .com's page from the same rows (collections-page.js),
-// with its links following the app's mapping and Save and "I've read it" working in place for a signed-in reader.
+// with its links following the app's mapping and the one status control (F3) working in place for a signed-in reader.
 
 import { h, api, ApiError } from './ui.js';
 import { yourShelfIndex, keyOf } from './discover.js';
 import { followLinks } from './discover-shell.js';
 import { pageHtml, rowsUrl, slotHtml } from './collections-page.js';
+import { statusSheet } from './status-control.js';
 
 /** A row's book as the lists know it: title and first author, the key yourShelfIndex uses. */
 const bookOf = (row) => ({
@@ -39,38 +40,6 @@ const fields = (book) => ({
   year: Number.isInteger(book.year) ? book.year : undefined,
 });
 
-/** Today in the reader's own time zone, as the app's "I've read it" dates a finish. */
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
-const UNDO_MS = 6000;
-
-/** One Undo after the row's slot changes, for 6 s; it puts the slot back the way it was. */
-function offerUndo(s, undo) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'ri-undo';
-  button.textContent = 'Undo';
-  button.setAttribute('aria-label', `Undo: ${s.row.title}`);
-  const gone = setTimeout(() => button.remove(), UNDO_MS);
-  button.addEventListener('click', async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    clearTimeout(gone);
-    button.disabled = true;
-    try {
-      await undo();
-      s.draw();
-      s.slot.querySelector('a')?.focus();
-    } catch {
-      button.disabled = false;
-    }
-  });
-  s.slot.append(button);
-}
-
 /** Every row on the page by id, wherever the page keeps them. */
 const rowsOf = (data) =>
   new Map((data.rows || data.stages?.flatMap((s) => s.rows) || data.years?.flatMap((y) => y.rows) || []).map((r) => [r.id, r]));
@@ -84,12 +53,13 @@ function rowFor(a, rows) {
 }
 
 /**
- * Save and "I've read it" in place on a page drawn from .com's rows (a collection page, or Home's rails): each .sv-ri
- * slot shows where the book is on the reader's lists, and a signed-in tap saves or marks it read without leaving.
+ * The one status control in place on a page drawn from .com's rows (a collection page, or Home's rails): each .sv-ri
+ * slot shows where the book is on My Shelf, and a signed-in tap saves it to Want to read, or, for a book already on
+ * My Shelf, opens the status sheet, without leaving.
  */
 export async function saveReadInPlace(page, rows, { me, navigate }) {
   const mine = me ? await yourShelfIndex() : new Map();
-  // Each slot remembers its row and the page's own actions, so it can always go back to them (after an Undo).
+  // Each slot remembers its row and the page's own action, so it can always go back to it (after Remove).
   const slots = [];
   for (const slot of page.querySelectorAll('.sv-ri')) {
     const a = slot.querySelector('.sv-s');
@@ -106,30 +76,24 @@ export async function saveReadInPlace(page, rows, { me, navigate }) {
     const s = slots.find((x) => x.slot.contains(a));
     if (!s) return;
     e.preventDefault();
-    if (!/^\/(?:save|finished)\//.test(a.getAttribute('href'))) return navigate(a.getAttribute('href'));
+    if (!/^\/(?:save|finished)\//.test(a.getAttribute('href')) && !mine.get(s.key)) return navigate(a.getAttribute('href'));
     if (s.slot.getAttribute('aria-busy') === 'true') return;
     s.slot.setAttribute('aria-busy', 'true');
     try {
       const book = await lookUp(s.row.id);
       if (!book) throw new Error('not listed');
       s.key = keyOf(book);
-      if (a.classList.contains('ri')) {
-        // "I've read it": Read at once, then "Rate" (the book on My books) and Undo, in the row's own slot. The
-        // rating itself is on My books: five stars don't fit a row's actions at every width (Vera on #257).
-        const before = mine.get(s.key) || null;
-        const { book: saved } = before
-          ? await api('PATCH', `/api/me/books/${encodeURIComponent(before.id)}`, { shelf: 'read', finishedOn: today() })
-          : await api('POST', '/api/me/books', { ...fields(book), shelf: 'read', finishedOn: today() });
-        mine.set(s.key, saved);
-        draw(s);
-        offerUndo(s, async () => {
-          if (before)
-            mine.set(s.key, (await api('PATCH', `/api/me/books/${encodeURIComponent(saved.id)}`, { shelf: before.shelf })).book);
-          else {
-            await api('DELETE', `/api/me/books/${encodeURIComponent(saved.id)}`);
-            mine.delete(s.key);
-          }
+      const entry = mine.get(s.key);
+      if (entry) {
+        // On My Shelf: the one sheet (F3, as .com's status.js), the four states, Rate it once Read, and Remove with
+        // Undo; the row's control follows each change.
+        const sheet = statusSheet(fields(book), entry, a, (next) => {
+          if (next) mine.set(s.key, next);
+          else mine.delete(s.key);
+          s.draw();
         });
+        // The row's control was drawn again, so focus goes back to the new one.
+        sheet.addEventListener('close', () => s.slot.querySelector('.sv-s')?.focus({ preventScroll: true }));
         return;
       }
       // No shelf, as .com saves: a new book goes on Want to read, and one already on your list stays where it is.
@@ -137,7 +101,7 @@ export async function saveReadInPlace(page, rows, { me, navigate }) {
       if (res?.book) mine.set(s.key, res.book);
       draw(s);
     } catch {
-      // The app's own Save or "I've read it" page says what went wrong and offers to try again.
+      // The app's own Save page says what went wrong and offers to try again.
       navigate(a.getAttribute('href'));
     } finally {
       s.slot.removeAttribute('aria-busy');

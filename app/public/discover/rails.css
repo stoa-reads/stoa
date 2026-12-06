@@ -74,7 +74,7 @@
 :where(.dh-rails) .card .by{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:4px 0 0;color:var(--dh-mut);font-size:15px;line-height:20px}
 :where(.dh-rails) .card .pf{min-width:0}
 :where(.dh-rails) .card .pf .tr{margin:8px 0 0;font-size:14px;line-height:20px}:where(.dh-rails) .card .pf .tr span{text-wrap:pretty;min-width:0}
-/* R3-78 (Seph 16:00 Nov 15, SPEC-CARD-ACTIONS): a tile's two actions say what they do. Icon and words, stacked, each as
+/* R3-78 (SPEC-CARD-ACTIONS): a tile's two actions say what they do. Icon and words, stacked, each as
    wide as the tile and left-aligned with its title: 32 px drawn, a 44 px target from a vertical ::after across the 12 px
    gap. The pair keeps its two rows (76 px) when Read replaces them, so nothing moves. */
 :where(.dh-rails) .card .sv-ri{align-self:end;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;min-height:44px;margin:8px 0 0}
@@ -83,7 +83,7 @@
 :where(.dh-rails) .card :is(.sv-s,.ri) svg{flex:none;width:18px;height:18px}
 :where(.dh-rails) .card .ri-wrap{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0}
 :where(.dh-rails) .card .ri-wrap > :is(.ri-done,.ri-rate){min-height:44px;padding:0;margin:0;font-size:14px}
-/* A rated card (Seph 23:13Z Nov 23): one line on the first action row, the check and "Loved it" in the card's ink, never wrapping. */
+/* A rated card: one line on the first action row, the check and "Loved it" in the card's ink, never wrapping. */
 .card .ri-wrap > button.ri-card{color:var(--dh-ink);white-space:nowrap}
 :where(.dh-rails) .card .sv-ri > :is(.ri-rate,.ri-stars){display:flex;align-items:center;min-height:44px;padding:0;margin:0;font-size:14px}/* the app's Read + Rate slot */
 @supports not (grid-template-rows:subgrid){:where(.dh-rails) .card{display:flex;flex-direction:column}:where(.dh-rails) .card .sv-ri{margin-top:auto;padding-top:8px}}

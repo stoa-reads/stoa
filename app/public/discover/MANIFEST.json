@@ -1,14 +1,14 @@
 {
-  "source": "sephmard/stoareads-website",
-  "commit": "7d85d98910ef426ca17d6f1298e075d919b7480f",
+  "source": "stoa-reads/stoa",
+  "commit": "ec8e48af2031916e2f44585f00c75d1c6e0d7284",
   "files": {
     "subjects.mjs": {
       "from": "shared/discover/subjects.mjs",
-      "sha256": "0d8bbc6288bc2019564a8fe440b8641537a61c43cedbf048f27be666ffb198ae"
+      "sha256": "e3dc0826bb3d73c809a34ebd9d8d6cfd75f837e7300b2b2c6510ec07624e9865"
     },
     "discover-parts.mjs": {
       "from": "shared/discover/discover-parts.mjs",
-      "sha256": "39aeecb2bf76fb5bc82c4b45c09841d45b86758ae367802bed36b1eaf8de1d15"
+      "sha256": "4b05138f95ad17218c8f33c9a8c26fdf3e37c6bcf1dd5f7d417f21a88b13c37c"
     },
     "search-sheet.js": {
       "from": "shared/discover/search-sheet.js",
@@ -20,7 +20,7 @@
     },
     "rails.css": {
       "from": "shared/discover/rails.css",
-      "sha256": "507aef91b76ae3146fa67bfd639b3d8c6b4a209b89da3074faac0304d03d1916"
+      "sha256": "44fda60360f68194dab800258a248dab15e3b4ea91ae32690f4edda6e41fbf27"
     },
     "cover-box.js": {
       "from": "shared/discover/cover-box.js",
@@ -40,15 +40,15 @@
     },
     "home.mjs": {
       "from": "shared/discover/home.mjs",
-      "sha256": "b685cb953c00c0bd677efbcd37311d3dcad2dc8a5c6eed8b2fcf965ce746f5fc"
+      "sha256": "162223190638546cbbc5dba0b992c3b3b5ea7c539ad7a958e2b06dd9273ae0de"
     },
     "home.css": {
       "from": "shared/discover/home.css",
-      "sha256": "e09634c8c420d2968bf1143fe5566407f8e740d196d1f92b4996cf5dc8a209c3"
+      "sha256": "d8afcafb27f59942ff2ea7cbac62f3e44a86899aaf93a3ed39c58f8a2835e415"
     },
     "genres.mjs": {
       "from": "shared/discover/genres.mjs",
-      "sha256": "4f4b74380c5003992f70eaa2f55966b5242a3400dd561e421c861c2bc519d4e9"
+      "sha256": "7d448ebb71dcac88fa675b6a5791fc34515e4a796d603691ecdf41ddd666894b"
     },
     "search-field.js": {
       "from": "shared/discover/search-field.js",
@@ -56,19 +56,19 @@
     },
     "related-topics.json": {
       "from": "site/related-topics.json",
-      "sha256": "479a0a220e962f23fd833331224bffcfd0ffead2eb299bf8b6e70ac86c764fef"
+      "sha256": "fd21d1301fb61da21a68d355b569131aa21a09daf1f361bb8afa4a5818b8732b"
     },
     "clubs-menu.js": {
       "from": "shared/discover/clubs-menu.js",
-      "sha256": "e54c4fbb0669f9d69e8fd1da472c923e0bc929f9014007d895a8c4bc39e03740"
+      "sha256": "4a2621ac0742e4fff467e4396326cb102eca8a37128918caf3d4b00e006ce855"
     },
     "site-header.mjs": {
       "from": "shared/discover/site-header.mjs",
-      "sha256": "a31311756040a4f742a3416acb8761dc1f554c890c8d85e6efbae4cbbad58b60"
+      "sha256": "1b40a849c7441280b9522c2a61f13375ff124c38c97ad3099b3078941ee1b316"
     },
     "site-header.css": {
       "from": "shared/discover/site-header.css",
-      "sha256": "fb7aa8c01a648c84204d702c534c808bb84472d2643b485261d8bcc675d1c42e"
+      "sha256": "2739453d5b13eca51dd39801cdc2daa418430210e4c69b44a30f5ff5339be69a"
     },
     "site-header.js": {
       "from": "shared/discover/site-header.js",
@@ -88,7 +88,7 @@
     },
     "stoa-grade.mjs": {
       "from": "shared/discover/stoa-grade.mjs",
-      "sha256": "593e2da64ac1033bed6785adc4b0050bcc2ff7f1053fbdbe8ad676f6a64c6382"
+      "sha256": "6d5b8939e76fb064bcc520aaa8115808cfcddc33372d6a55d0a4b0459e1d8514"
     },
     "stoa-grade.css": {
       "from": "shared/discover/stoa-grade.css",

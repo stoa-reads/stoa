@@ -29,14 +29,14 @@
 @media (max-width:299.98px){
   .hd-in>.hd-a{display:none}
 }
-/* Discover on the phone's top line, not only in the menu (Seph, Nov 29): beside the logo under 900, where the nav
+/* Discover on the phone's top line, not only in the menu: beside the logo under 900, where the nav
    goes. Under 390 the account link (Sign in, My Shelf) gives it the room and stays in the menu, as under 300 before. */
 .hd-dz{display:none}
 @media (max-width:899px){
   .hd-dz{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:12px 0;font-weight:600;font-size:15px;line-height:20px;text-decoration:none;white-space:nowrap;color:inherit}
   .hd-dz[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 }
-/* The phone top line, balanced (Seph, Nov 30): the logo on the left; Discover, the account link, search and the menu
+/* The phone top line, balanced: the logo on the left; Discover, the account link, search and the menu
    one group on the right, text links first, then the two icons. The gaps between marks read about 18 to 24 px: 18 px
    between the words, the search glyph's 12 px of box after the account link, and the two 44 px icon boxes overlapping
    by 6 px so their glyphs sit about 24 px apart. The menu box hangs 14 px into the right gutter so its glyph ends
@@ -52,7 +52,7 @@
 /* Your account is back (SPEC-DELETE-ACCOUNT, grace period): one calm line under the header, once, after a sign-in
    that cancelled a deletion. site.js draws it from /api/me's restored and then tells the app it was shown. */
 .hd-back{margin:0;padding:12px max(var(--gut),calc((100% - var(--maxw)) / 2 + var(--gut)));border-bottom:1px solid var(--rule);font-size:15px;line-height:22px;color:var(--ink)}
-/* The bottom bar (Seph, Dec 2): five places within a thumb's reach under 900 px, drawn as the club app's tab bar is
+/* The bottom bar: five places within a thumb's reach under 900 px, drawn as the club app's tab bar is
    (stoareads-app styles.css .tab-bar): 4.25rem tall, 22 px line icons, 13 px labels, the current place's icon in a soft
    rounded tile of the fill colour (no pill on .com). It is opaque, so nothing ghosts through; the page keeps room for it (body padding) and what
    floats at the foot (the library's undo, the status toast) rides above it. It steps aside while a field has the
@@ -77,7 +77,7 @@
   .hd .hd-in>.hd-dz,.hd .hd-in>.hd-a{display:none}
   .hd .hd-in>.hd-s{margin-left:auto}
 }
-/* Smooth page changes (Seph, Dec 3; Juno R3-110): every page here and every app page loads this file, so a move
+/* Smooth page changes (Juno R3-110): every page here and every app page loads this file, so a move
    between any two of them cross-fades the page in 150 ms while the header and the bottom bar hold still. Browsers
    without cross-document view transitions just load the page; reduced motion turns it off. Safari stays on plain loads
    until a real iPhone shows its fade clean: its headless strip went new page, old page, new page (Juno on #757).

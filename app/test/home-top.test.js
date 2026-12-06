@@ -134,7 +134,7 @@ test('Home draws the shared rails under the subjects: Today’s book, Award winn
   }
 });
 
-test('the rails’ actions are Want to read and I’ve read it on the app’s own pages, and only for books the app can save', () => {
+test('the rails’ one status control is Want to read on the app’s own pages, and only for books the app can save (F3)', () => {
   const { rest } = homeHtml(data, 0);
   const home = todaysHome(data, 0);
   for (const id of [...home.awards, ...home.recent, ...home.start]) {
@@ -142,7 +142,7 @@ test('the rails’ actions are Want to read and I’ve read it on the app’s ow
     const li = rest.slice(rest.indexOf(`data-book-id="${id}"`)).split('</li>')[0];
     if (r.saveable) {
       assert.match(li, new RegExp(`<a class="sv-s" href="/save/${id}\\?from=/book/${id}"`));
-      assert.match(li, new RegExp(`<a class="ri" href="/finished/${id}\\?from=/book/${id}"`));
+      assert.doesNotMatch(li, /class="ri"|\/finished\//);
     } else assert.match(li, /<div class="sv-ri"><\/div>/);
   }
   // No Buy in the app until its rows carry a direct Amazon link (never a search).

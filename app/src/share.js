@@ -420,6 +420,7 @@ export const LATER_CSS = [
   'collections/collections.css',
   'discover/home.css',
   'discover/rails.css',
+  'discover/stoa-grade.css',
 ];
 /**
  * And styles.css itself: such a page draws from styles-club.css, styles.css without the rules no club page draws on its

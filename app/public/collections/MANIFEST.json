@@ -1,10 +1,10 @@
 {
-  "source": "sephmard/stoareads-website",
-  "commit": "72d8ddfba1777c3754d5a3c7d718e9d8d2d7a862",
+  "source": "stoa-reads/stoa",
+  "commit": "ec8e48af2031916e2f44585f00c75d1c6e0d7284",
   "files": {
     "collections.mjs": {
       "from": "shared/collections/collections.mjs",
-      "sha256": "aea141f1959a53affa5865202217790d30af44e4176d4e3b8f094a622e9fe612"
+      "sha256": "bf6759da3003968e673cb8612fd494d4c8c14d11fc9213672b2c2ef6db8a7e68"
     },
     "collections.css": {
       "from": "shared/collections/collections.css",
@@ -16,519 +16,523 @@
     },
     "home-rows.json": {
       "from": "site/home-rows.json",
-      "sha256": "29c1fcbe93bbb5a4d610455c85b4effde34483ea045bee6f400f6cb24afea121"
+      "sha256": "0e1c4183221ed36f8679301e498f5db8bbde169b8c5c761234c58c2b8108c717"
     },
     "rows/best/1962.json": {
       "from": "site/best/1962/rows.json",
-      "sha256": "ca1016e006a65f2ff34dbe39f1074bfa5fdc13228470c4d9c34c4c85f48ab404"
+      "sha256": "4cabb92a78a9f35b13624c748757c6a0eedfebba16d163f80ecd6a6b41c281bc"
     },
     "rows/best/1969.json": {
       "from": "site/best/1969/rows.json",
-      "sha256": "028bb82190dd5a298eea5a815865d9742b77709a8fed7dbb9fac1eafa1e77219"
+      "sha256": "13b9a608442d54278ceb50ed6b95d12ca83ac36c27f79e3e5ae7ce9eebe6fc16"
     },
     "rows/best/1970.json": {
       "from": "site/best/1970/rows.json",
-      "sha256": "739e0e7a9b8817db9f5c76cd31743a36b78fb1f0d05efe61b2918e30dc7f6fa0"
+      "sha256": "9d265044dee0eb98fdc1654ccfccf84574f1a96c2b7549e9d83cdbf21cb36965"
     },
     "rows/best/1971.json": {
       "from": "site/best/1971/rows.json",
-      "sha256": "0f1811b030e459bad5fdd29065bd43547518af2bc78d2e7799186f63f75fe9b2"
+      "sha256": "cd6e205bca7d00d92809f2e65d9cfa1aeea9bc1126a1aad871814527fd2c105d"
     },
     "rows/best/1972.json": {
       "from": "site/best/1972/rows.json",
-      "sha256": "c102fd3ff9d88ebeb16b447e0df8fbfdbc591c2e8d8778beca2ea1f8db01b634"
+      "sha256": "a7c575cfb842de6d247680d2a9a3ad299e966c606880260c021605276e06be7d"
     },
     "rows/best/1973.json": {
       "from": "site/best/1973/rows.json",
-      "sha256": "63c1631ed6674d829f17a75540d00ab6aa8e037f81eff50270833535320fc4d6"
+      "sha256": "e9275cbae98be6bc1b769ec118a382fe6da0fe43a430ff9eaa455785c2fcb905"
     },
     "rows/best/1974.json": {
       "from": "site/best/1974/rows.json",
-      "sha256": "e0800f4cece8bec110b8f9e936aff10e156c2406d65c819ec8ee07d28511e8ae"
+      "sha256": "3c82eb1e352ae0753c1642d6307c6ba6e83469bcb4220ad378290cf3f95af276"
     },
     "rows/best/1975.json": {
       "from": "site/best/1975/rows.json",
-      "sha256": "d3e2a9baeb7261f747adf5404eecde702d947cf73843a1758fe539f83222835b"
+      "sha256": "104f845dd4a8a1bf5043ffa75594157e47a6b423bbe1b983c52d5f69e2526d17"
     },
     "rows/best/1976.json": {
       "from": "site/best/1976/rows.json",
-      "sha256": "1372a35adea02a616991c12441723c0991e7c3d3f4e1e958c4ba58aa74f0dee6"
+      "sha256": "9cb6072f6c1ae9c14c80f0b13db28c5e4f2229096cf03805bacd8a68f42bad36"
     },
     "rows/best/1977.json": {
       "from": "site/best/1977/rows.json",
-      "sha256": "798a91e542aa40f2fe47748161e5160b64c4ad5301131e0ab177197186f5e2e1"
+      "sha256": "9706302f3c07a124ff29a527a347d1a0641c2ac926465d4e624a8ef1d5bfaabe"
     },
     "rows/best/1978.json": {
       "from": "site/best/1978/rows.json",
-      "sha256": "c4d35c793ce1a037c3f084333d9b67de7836a2e35ce37148f19b704c951b178e"
+      "sha256": "46a48497f99352c8e3cbffc495e65e2d257c55d9f17b40b2b2b38decbffa66dd"
     },
     "rows/best/1979.json": {
       "from": "site/best/1979/rows.json",
-      "sha256": "9e3b3a618742bcbcdba0fcbd648c7f4cd0010146cdcde4230d3d3eecebb64b9f"
+      "sha256": "3ad5427d8b247fc586800197fd3c349f481227caab808f71435bfe306f95c84a"
     },
     "rows/best/1980.json": {
       "from": "site/best/1980/rows.json",
-      "sha256": "d057de454407501ef62709d4f6c3899715ce6df86487ace4042275522b6565b7"
+      "sha256": "d92b78383a6934a346d1c08acf250ea75fcbf7c6ba9d9c57e2d3e6c8b8a56a69"
     },
     "rows/best/1981.json": {
       "from": "site/best/1981/rows.json",
-      "sha256": "ee5d1d11634835c3bcce698558c6a7bbada868cd7218f1d9c522feb838f9ffd9"
+      "sha256": "c07879f63ef11ceddd480966add50e2c767a72ae1a2b2960621071d89800bde7"
     },
     "rows/best/1982.json": {
       "from": "site/best/1982/rows.json",
-      "sha256": "db8b6ca1121129e555464dd7291323217e1ca2bc4a703e96c935d514a52a3b01"
+      "sha256": "e30fd4b934385b90d13d32ca6c45f53017d9e66f8924369b8312f60a2942d42e"
     },
     "rows/best/1983.json": {
       "from": "site/best/1983/rows.json",
-      "sha256": "e01629357d4bc8c4118ea8e785225031a5da66ea6e34d36041d6773bcce2b715"
+      "sha256": "a7dec769c5c37758007257725e4494f393cd8c5c52d36529fdedad9ac5515376"
     },
     "rows/best/1984.json": {
       "from": "site/best/1984/rows.json",
-      "sha256": "061fc5d95292db38f2702948201e354b6c0db7b8203612402201552c94445e9a"
+      "sha256": "3d9854182d1191acc2fcd5dc25f28784a3f550e0b5761921a15b9c449697775e"
     },
     "rows/best/1985.json": {
       "from": "site/best/1985/rows.json",
-      "sha256": "05d0105a991eac487032a81663f0e7be8219ced9058149f9fb9fb3f7d6e91eb1"
+      "sha256": "a7705379dd3b83f27e4f8e50c3a8d7f888eaac6d2d64e96d79b19ee3055d0262"
     },
     "rows/best/1986.json": {
       "from": "site/best/1986/rows.json",
-      "sha256": "2f67af13a8a89656ccd77b358c169ac02ee2870a39cb2a6b53fe9e725c8fb664"
+      "sha256": "8ab7b3c66d7ee1b5dceed8ccebc8a30b8d333f7aed04444bcfcbdd39b6998915"
     },
     "rows/best/1987.json": {
       "from": "site/best/1987/rows.json",
-      "sha256": "b7dc26230fe4999d833f3d031452e6d4b85b740b9f74d712d941bdf4496757d3"
+      "sha256": "18941266d1e2b3b8dc04105c16da42bf9f30336ea0780aa6aae9356b73264b4c"
     },
     "rows/best/1988.json": {
       "from": "site/best/1988/rows.json",
-      "sha256": "cad0b57526070b3eac9a291abd50e7a32d3bd32efe7692d78817793ecd247758"
+      "sha256": "e4c8ae9f5b969acd582c1d018109e0f6eaf475aae32f66bc740faa842771c4a9"
     },
     "rows/best/1989.json": {
       "from": "site/best/1989/rows.json",
-      "sha256": "ec639e5149bb4b22ba49449c988ab67e6021e46bce75cc025c3a0701fbc89df9"
+      "sha256": "e894c90cbbc2a642ba12a6298d2ad62f75a62a1ae66a112ba2d7cabf60d2d413"
     },
     "rows/best/1990.json": {
       "from": "site/best/1990/rows.json",
-      "sha256": "39a265c1423c228d61106ef3a6cd6b46506be46fafa444a90c2725d5ac95ac5c"
+      "sha256": "e5c13a142e77e04ad065af14f087d5d61cbef9060db156057aa27ccb3478e7b7"
     },
     "rows/best/1991.json": {
       "from": "site/best/1991/rows.json",
-      "sha256": "18ffef95762d477bfb09080e968d30920bc0526358bae65fb35900a9087bc677"
+      "sha256": "2178b80b0946fa81162359faa64fbc49be5a7426cf425bcc6a5ef694e1047df7"
     },
     "rows/best/1992.json": {
       "from": "site/best/1992/rows.json",
-      "sha256": "e50ca492921931a5133d3782decea155a4dbd056dbffe0b3d39c97eac0348f49"
+      "sha256": "a456641792e3a3e010d7f1b53ad934309b04b3421badcb4ac6fe2d96cf233f9f"
     },
     "rows/best/1993.json": {
       "from": "site/best/1993/rows.json",
-      "sha256": "1329e1e9342a3c4e82a1a420fc4f91c562ad33bf0c41a4310012e9206e4f4696"
+      "sha256": "de157f5ca4a1918fd6d462f199382d8e72d20beb97b467b9d150ac47054cd20c"
     },
     "rows/best/1994.json": {
       "from": "site/best/1994/rows.json",
-      "sha256": "ae986206b6e602f7b09853ead5f1a027366a760b60fe31066be5cbea99359060"
+      "sha256": "deecaba6df153e73b7063cbd3d1c8302afa563913ec4e26c701fc10ff3a37b33"
     },
     "rows/best/1995.json": {
       "from": "site/best/1995/rows.json",
-      "sha256": "164c2085629d67b76f82e4a79f9c8bf230306b39af5931224a474f3b6dcd97c5"
+      "sha256": "e60de2c46864888c5ee146cb0917834e037cdb0f91acaf04fa5c31f36971d6fe"
     },
     "rows/best/1996.json": {
       "from": "site/best/1996/rows.json",
-      "sha256": "4efca067a6af92761d14be225c399ce66b9c80e6ffbed5ba92ba9965d4b9ed9d"
+      "sha256": "6ab8a88c23c73c54713b347b50db538482bb9c65a3807ef58bbefe2a15abc2c9"
     },
     "rows/best/1997.json": {
       "from": "site/best/1997/rows.json",
-      "sha256": "eb1a6e3db68f92a22be0fd8fc87cee2087f15110bf8de408d3f0ad3f8b269c45"
+      "sha256": "bd28db8f531648de4719b736726bedb35559fb57baa24c30b00e0129b4280ff4"
     },
     "rows/best/1998.json": {
       "from": "site/best/1998/rows.json",
-      "sha256": "465be96e9fa979be23f6a6cad69ea0367e170347cbea293c0efda76f56fc3a92"
+      "sha256": "599015a392130adb095d891bacd7cf0a08815fad593b5a374e003a656e116328"
     },
     "rows/best/1999.json": {
       "from": "site/best/1999/rows.json",
-      "sha256": "e29c97296421a8ae45575313a23f7bee6db6292294691ccbe1f0b58db793f2b0"
+      "sha256": "d9e27f4924fa1ea5adeb77133523f1eda3d6f6d87212a68ac757045407b96b39"
     },
     "rows/best/2000.json": {
       "from": "site/best/2000/rows.json",
-      "sha256": "33f1d85130149d9cfb915cf3e8d4ceb239b66f7e0f7249118a36d8a7e9908812"
+      "sha256": "50adbef1f2bcb17c1564a9cb7c95fcf745aea05975f5590aadf248bad7fa39c0"
     },
     "rows/best/2001.json": {
       "from": "site/best/2001/rows.json",
-      "sha256": "7c0ccde796d67738d840a1c83139cd518e73a948a84aee30ccfd345a79eed58f"
+      "sha256": "3b22d20642f951f747c446bbff25a0d9aa4da98ad4a23e4f03f35b0fe7fff66d"
     },
     "rows/best/2002.json": {
       "from": "site/best/2002/rows.json",
-      "sha256": "6f0430be35e467447c6b5b4f976e4df8a4b34b32cf694066d0cedd13efef4dd2"
+      "sha256": "c25727a8010d8605077e9aa9657004fed87f6f934f52adca30b64055b0fcba31"
     },
     "rows/best/2003.json": {
       "from": "site/best/2003/rows.json",
-      "sha256": "afe773899760be26ef5d17d9dad178b0de521f633b853429c32189041a859e90"
+      "sha256": "5c146495124c432b9e3356fb1770ad9403ecf23dfe9e27b1e3600b4ad3b822fb"
     },
     "rows/best/2004.json": {
       "from": "site/best/2004/rows.json",
-      "sha256": "527c626f7c9e51cbb714c412ca365345fa51f9e5113445cda4828e6affd51cb7"
+      "sha256": "f28036103e5c02211c5f5eb5251afdac70c27f47580a8d4518275ec9ed2fd7ec"
     },
     "rows/best/2005.json": {
       "from": "site/best/2005/rows.json",
-      "sha256": "67c24dddfd12b3ab3510d52cd7d58faf725009f0e8aad4f381c6369bd88ae08c"
+      "sha256": "a9e699a41f0a27586a487d70e3145384364d1a890e2a8ecf087e047a6b602552"
     },
     "rows/best/2006.json": {
       "from": "site/best/2006/rows.json",
-      "sha256": "4327a5a459852a0d93c26341cce5db8f8795a878c2bc36fb48a7139fe2137819"
+      "sha256": "4c8949021652d186cb7ae3367168a3b8ab45253053a791d070bf9dcb60eb3cd6"
     },
     "rows/best/2007.json": {
       "from": "site/best/2007/rows.json",
-      "sha256": "1c936b472862862ebea73ee7a20063b072a542beffc7d7e9fbd1070056015a6c"
+      "sha256": "39fbc17bb4efde10050643b8d7175d58f6d6e66888cfb89c20fd2ec4a70605f2"
     },
     "rows/best/2008.json": {
       "from": "site/best/2008/rows.json",
-      "sha256": "9857dd4b16ab8b6e0772517ee4f4af3da7483c1261d20cb33136ed7d5ad40c7d"
+      "sha256": "ee63b3b5fdf05f208c2dcec1b34445e31aa9f224c34dadd4a95edd8121ef1ebc"
     },
     "rows/best/2009.json": {
       "from": "site/best/2009/rows.json",
-      "sha256": "95b5a2a1aab80b6033062baf23909700b728ee645fd40fbafc9dcae075442248"
+      "sha256": "d54cba092627e7c3e29a43415d71f6331e8d7fe26c617e8151b09511f5f975dc"
     },
     "rows/best/2010.json": {
       "from": "site/best/2010/rows.json",
-      "sha256": "ae0a9612164dfbfaffe6658b3b0d4fdc508f39175bee48e931979421e03f5f9e"
+      "sha256": "c7ee9efc1a019044f6656531b0607b584475b177a502290d1c4d11b079cfde76"
     },
     "rows/best/2011.json": {
       "from": "site/best/2011/rows.json",
-      "sha256": "9bfc9acb4b0bbb83b10f0f564983cd1b2d05e4c77e9a82b0c1ee38a06e2ba3f4"
+      "sha256": "bd9275b69fd0b7420e19991bf078f25de50d1611ff21e41362eae04cef59debc"
     },
     "rows/best/2012.json": {
       "from": "site/best/2012/rows.json",
-      "sha256": "1dd129dab91476f1c139278cbf52b864ee95a7b8206d6212ab678eb5ae301670"
+      "sha256": "d91449a131cbc6d13444e4421cd86f4bac0a506bc134ab4cf01bca59658ccb60"
     },
     "rows/best/2013.json": {
       "from": "site/best/2013/rows.json",
-      "sha256": "2e0831b65ae433e0dda63262d9c0008570c4dd1599cb75b08c3f875d49fe0758"
+      "sha256": "154412e2c51979d1bb42ba7737ab5a034468d02ce2d9d4ce23b022bfa2cea016"
     },
     "rows/best/2014.json": {
       "from": "site/best/2014/rows.json",
-      "sha256": "48fadf1eac9b923c7bd39142696b3e3d89172e743c3b308cc310dccfb28fe7a1"
+      "sha256": "2177d7636ef12a455b1f051d2c0050b8feebc449eca9065e71d530f5904a244b"
     },
     "rows/best/2015.json": {
       "from": "site/best/2015/rows.json",
-      "sha256": "22f403be21d5d9c0314b561dae352dd0089111874bcdd0eac17414f70d6dd98b"
+      "sha256": "e8c37ea1f0305f007487497acdde5d8482d10adf8a80818d69af48e7b1bffd23"
     },
     "rows/best/2016.json": {
       "from": "site/best/2016/rows.json",
-      "sha256": "ae6b3f508ff7173025edada3cf216063957c7ae7d1e86e0ba1ca16573580c67b"
+      "sha256": "755505f50e61576c5cd4c696accc068cdc1f135198be40f60c4cc9a0cc9fb207"
     },
     "rows/best/2017.json": {
       "from": "site/best/2017/rows.json",
-      "sha256": "d7ee0bb8e509ddc6226195ddd64188cc9111de5ee453d28f32a1afc1754826c2"
+      "sha256": "f273ada42b4afd53c3a92aad48e5d00b3f16c0234d252a036bbb28ef6ed9c7aa"
     },
     "rows/best/2018.json": {
       "from": "site/best/2018/rows.json",
-      "sha256": "35ad1f4894d1ccf67010fe07e38c385c9eedcbe39a09ec2a9cb78ba72dd8ad68"
+      "sha256": "f5f4ad84e9b99cab344ce3ffb07cb185076f4750e8efec7142beb4d068f757fe"
     },
     "rows/best/2019.json": {
       "from": "site/best/2019/rows.json",
-      "sha256": "954fa329af042794ece894c8e01ee2bd700b80d1eabc7e2b1c024b79e7518c55"
+      "sha256": "f745ee08df47a6ac4ac805513e824bc4a8ab4aa7de95f02fbe7691a11211edc9"
     },
     "rows/best/2020.json": {
       "from": "site/best/2020/rows.json",
-      "sha256": "48ad9467de591dfa920605fd20a3023c51d24e233913353778fb7e7d5b64ed8b"
+      "sha256": "32358af44abf4ebc4047dd6acd3be158d1fbb6994ea2c32b6aa5e7cae00861e0"
     },
     "rows/best/2020s.json": {
       "from": "site/best/2020s/rows.json",
-      "sha256": "b8e2de6c82e826749d475716df2469e8340c2b1540522b678025eb8f4951f21f"
+      "sha256": "37aca62922c4558cc06c558b58f6dd6f98c17d26bbe06dda3fa209a8c30a7fc7"
     },
     "rows/best/2021.json": {
       "from": "site/best/2021/rows.json",
-      "sha256": "fd05d9ce0af9cafc595b4e90c9285bf3630ced1ddb6ce9a6d0a1407ee06b6658"
+      "sha256": "feac62a1af7a2aaca3031f531cbd0f8ee028d292afe6ba11811323788c706e4b"
     },
     "rows/best/2022.json": {
       "from": "site/best/2022/rows.json",
-      "sha256": "3aeb023f8baf39af1de04777627738ebf92cc0fd44a03ec8c4fb32311b73a786"
+      "sha256": "4f75eb8be1d9eb4b562991cb231ee1e4b78a07e84b496551410b732582e22f85"
     },
     "rows/best/2023.json": {
       "from": "site/best/2023/rows.json",
-      "sha256": "7569a81d83a356bec6625c79365dbe8d383024f10cb898dac4f4c879f298dc12"
+      "sha256": "ab564298f5f461a9d2e1715648caca8702726d92634b1885deb25c8eb535e9cf"
     },
     "rows/best/2024.json": {
       "from": "site/best/2024/rows.json",
-      "sha256": "7c0519faf45af91b5c17d73e09a63944b7dca4a563f2b4e5a5a40187f41f9618"
+      "sha256": "14b7a173671704858ed279b0d4d603bedfa1384bc446aa322d3855d7de9a75b6"
     },
     "rows/best/2025.json": {
       "from": "site/best/2025/rows.json",
-      "sha256": "51b7116b631dfe014e02d77df081890f064f4e22132cbc6dccc3bd15e9f7d4ba"
+      "sha256": "a762d19d8db0ee980d188c4c3ca3d8ae4aa22918ac8e5622297fdadb18d5a67d"
     },
     "rows/best/2026.json": {
       "from": "site/best/2026/rows.json",
-      "sha256": "b4917a301bb9d8a7ae11ca2ffd73745cb28e4eebd38c41eb2f766da8e2a4c388"
+      "sha256": "418e99d1fbd25121413c77bba2e212ebea3aaccd14a51d8e72dffc0dbcd13162"
     },
     "rows/best/builders-recommend.json": {
       "from": "site/best/builders-recommend/rows.json",
-      "sha256": "b8b27d608654b66aa4698020fd49f2a6b7c728a50e9de74ada2c95e1069b0814"
+      "sha256": "d2966fe49e542ca2f70416e1251535d9f672aedd931af7fa6790e54f5de808b2"
     },
     "rows/best/building-a-company.json": {
       "from": "site/best/building-a-company/rows.json",
-      "sha256": "c79d6b3df656a6f31703e5e017f26a8087dd4459d39b831b18ce738a60163e8c"
+      "sha256": "6650a13a9fe60423c4c30288c8fa300843a337c5577bf62ffd7618ecb0bf892a"
     },
     "rows/best/business.json": {
       "from": "site/best/business/rows.json",
-      "sha256": "25f9466760fde8f979f6f6de9827ee2860bb22168f8728eb4102c015b275c53a"
+      "sha256": "bad43c0d561cce7eb78a6e21dfe287768b7bfcebd9fadd05ebc48ff5fe596e43"
     },
     "rows/best/decisions-and-judgment.json": {
       "from": "site/best/decisions-and-judgment/rows.json",
-      "sha256": "8fcdcd0b68860f55d9256062d3aa2029728096ec1df6dd937a9813e39bbdff62"
+      "sha256": "4604047256087a421263bb377da988031687f03473db67ffe5f688476d02da25"
     },
     "rows/best/focus-and-habits.json": {
       "from": "site/best/focus-and-habits/rows.json",
-      "sha256": "b51bfdf584d4b5ffc5f33964261d5feececf321cf028db206e13dfef135aca14"
+      "sha256": "c17a2bdead16de43920bd6edd1f7000b1c3b612da9ddef1d1faa297ea1fc97df"
     },
     "rows/best/founders-recommend.json": {
       "from": "site/best/founders-recommend/rows.json",
-      "sha256": "37a8c8008261c78d4dd32867adbaddcd0a7279f7d211f6e356ddafc6f26f9464"
+      "sha256": "fd038636a621477f171ba2deb98712210fc6ca0579afd011cf02a8f746b8c623"
     },
     "rows/best/investing.json": {
       "from": "site/best/investing/rows.json",
-      "sha256": "ba416f61ba9174f9e2f12b7e327205ad14fb085d1e8742af742700fba068d350"
+      "sha256": "4a5e763024c247f02152f6a66a7b7f30dbcad269c5b7313c175a67de3ddae2f4"
+    },
+    "rows/best/investors-recommend.json": {
+      "from": "site/best/investors-recommend/rows.json",
+      "sha256": "b9a8a7e87446276c20c7bae195ba968d8b9bb9d9bf3c5b9957fec1d2b9df4132"
     },
     "rows/best/leading-and-persuading.json": {
       "from": "site/best/leading-and-persuading/rows.json",
-      "sha256": "0ba82dc537c66807ddb244553422103d68975edfa860b8a7a9fba45b105515ed"
+      "sha256": "26a4f63dbe20e15006a202bde2d9c07aadd07b847de9b5610d2e698f12c8da39"
     },
     "rows/best/most-recommended.json": {
       "from": "site/best/most-recommended/rows.json",
-      "sha256": "133387b2700dba075e77914b96b31115da5f741e365425eb13ce9b1e9195b4dd"
+      "sha256": "d7e703306efc23c01edcd7b64e556024651ad9c81df76778633ef5de77b3feae"
     },
     "rows/best/product-and-design.json": {
       "from": "site/best/product-and-design/rows.json",
-      "sha256": "f17eba05a47c3f8423408afc9a84e24ab8de98bb11db1424ed802bfcfe171001"
+      "sha256": "9941e0e86f864e9148baad226248b5b91d2dc3c9e4827a72bd599b09affd4be0"
     },
     "rows/best/short-reads.json": {
       "from": "site/best/short-reads/rows.json",
-      "sha256": "c65ce3620a9af885650075753fa88fcd63353ba9d0395967ed28aa4105535a83"
+      "sha256": "d6a4cb59ee6a7b04748f3a26dab4ba01dd57474b88711a421b237e0c7fe4fd36"
     },
     "rows/best/tech-picks.json": {
       "from": "site/best/tech-picks/rows.json",
-      "sha256": "c853869d46d7ec7965e471c35b3e9b05bc0e5009241ed297ec82f2d71f84ddde"
+      "sha256": "1537e37484b1d09f0c10d8904e12c2f487d71479afd0face5b046e84ab1ed831"
     },
     "rows/best/technology.json": {
       "from": "site/best/technology/rows.json",
-      "sha256": "ccbae0f0ab5ac95df0825b1a7a9c6ff4fc551093426969ad665abae1671e0a77"
+      "sha256": "bf6ceb74fad861601607d50f7e2475685e7152ea46ca71802a4e3441b3479ee3"
     },
     "rows/best/top.json": {
       "from": "site/best/top/rows.json",
-      "sha256": "688d697031d042377094252c38aa8f18fc7350cfeefc556699901c70535456ff"
+      "sha256": "810f26106022b903adb72a101463b861b5ee05a47334d4d30f637513499b383c"
     },
     "rows/collection/modern-stoic-path.json": {
       "from": "site/collection/modern-stoic-path/rows.json",
-      "sha256": "2cbe9dd602a3bf8dcd0dd5d2d2777abf7228ff1541f9c73cf310538eec4435b6"
+      "sha256": "67169ec01a574f71c210a04e5ab7107b106c6591941a13c1ea5176230f95af18"
     },
     "rows/collection/picks.json": {
       "from": "site/collection/picks/rows.json",
-      "sha256": "35d4b29f4d686e64cc2f95e41e63293295429dd24e0b13ef653b02c97d4895a9"
+      "sha256": "c5980d207dac8bac4d8c299da75506565169a7fa60434601cbc739006072faed"
     },
     "rows/collection/start-here.json": {
       "from": "site/collection/start-here/rows.json",
-      "sha256": "d0fe81b4cb8f21a438fc7c872a49a674b42d7fdce5303a8f470c7bdfa7f9fc8e"
+      "sha256": "56a3571374d0f41da40c2eb37b3ccb0d73a14f88af220ad3a84b785f6dcbbed0"
     },
     "rows/collection/the-stoics.json": {
       "from": "site/collection/the-stoics/rows.json",
-      "sha256": "2ccf16d04b250b70f0d65b79d32ac53c7d5c49a099cc4da763ec4d8cac93079c"
+      "sha256": "37f69487be93fac6287a655d9f8e320bbb19a17ef08499e685119854be2310f6"
     },
     "rows/prize/andrew-carnegie-medal-for-excellence-in-nonfiction.json": {
       "from": "site/prize/andrew-carnegie-medal-for-excellence-in-nonfiction/rows.json",
-      "sha256": "69943b7a6df8b200d7641325d416a4054327ff2abbf6fdc8941e0049b6426d07"
+      "sha256": "27ab071a93d50b42556d6e716a16b17f55c883fabc7c355e314dcf20d111c50d"
     },
     "rows/prize/baillie-gifford-prize-for-non-fiction.json": {
       "from": "site/prize/baillie-gifford-prize-for-non-fiction/rows.json",
-      "sha256": "016e9b38277a6c2d800c04316c7b1e9c99a69d4241f17bf7287878128b551071"
+      "sha256": "0f1d9090e01745ed5abac458b4a5f5bf0ef1089689ce302b8cccbe05594dd54b"
     },
     "rows/prize/bancroft-prize-in-american-history-and-diplomacy.json": {
       "from": "site/prize/bancroft-prize-in-american-history-and-diplomacy/rows.json",
-      "sha256": "132588b94c500a0cb32b155d418e57e27ac99452591bdf36d86b06a872ef998b"
+      "sha256": "bc8b8ff557a38d989671586850d345f65a6fac555e6c6073538f48b60946dab5"
     },
     "rows/prize/cundill-history-prize.json": {
       "from": "site/prize/cundill-history-prize/rows.json",
-      "sha256": "b3e2c623fc19a30d7213db944e002e1108b20ab11d9037ee7efdbf13b12f71e7"
+      "sha256": "3771b7c07039496601359a29e6a15162a02902350c2b6a1d8be23d3f5b38f4eb"
     },
     "rows/prize/david-o-sears-award-ispp.json": {
       "from": "site/prize/david-o-sears-award-ispp/rows.json",
-      "sha256": "8a19f4aa9c9b72ec4a0c7657954b77a718275787574b78a50645571b9ab63427"
+      "sha256": "22c18c90ad372e87be6b1f09c3db403115a76578ff27bb00dbc52a63dcf424f6"
     },
     "rows/prize/euler-book-prize.json": {
       "from": "site/prize/euler-book-prize/rows.json",
-      "sha256": "96945feda3d66376e7a6721a4fba574efce84a90b57da734b3b34e98998dbf1a"
+      "sha256": "99f3f74b42d8c9b82cf07a4c1ff5a51cd41640991efa0732f90460ab1aacb83e"
     },
     "rows/prize/financial-times-and-goldman-sachs-business-book-of-the-year.json": {
       "from": "site/prize/financial-times-and-goldman-sachs-business-book-of-the-year/rows.json",
-      "sha256": "fe4ff4e69e0c4d6a76def8a261e745c71d60b193d81109bb99ae0bc16e4d09ce"
+      "sha256": "1be6f6da745a4442ea15b2f7a0bfd7e560730e33bbd63ee3ad6ec5b4613dc3df"
     },
     "rows/prize/financial-times-and-mckinsey-business-book-of-the-year.json": {
       "from": "site/prize/financial-times-and-mckinsey-business-book-of-the-year/rows.json",
-      "sha256": "14212c43c2bd930a7749c0e76726c5a209a75f3564d9d00086519658bbbbe7ba"
+      "sha256": "f159973906ed2863f3db2d39d5e603f1d62e1a6f095a5ebc5ec79b0d8e4a6c5e"
     },
     "rows/prize/financial-times-and-schroders-business-book-of-the-year.json": {
       "from": "site/prize/financial-times-and-schroders-business-book-of-the-year/rows.json",
-      "sha256": "c08556127f322ceb5f9f85f178f3748f2a5f8246bf19fbfc9b4093cbe0f1a8c8"
+      "sha256": "af16763f74d7aab9d38403f3760795009cd0f606888aeeff5d38014355a6b6f3"
     },
     "rows/prize/gregory-bateson-prize.json": {
       "from": "site/prize/gregory-bateson-prize/rows.json",
-      "sha256": "f0afc0db15881e3be86826800f4fefc6f5f6b5342ec3f3b36736e0d556bd421a"
+      "sha256": "9551db4a93341b4dab428006393f8a20f510cfe6fc97604529892ad591775c65"
     },
     "rows/prize/hayek-book-prize.json": {
       "from": "site/prize/hayek-book-prize/rows.json",
-      "sha256": "1260d319f419ee9ff4f8fbd86ad1df4ea8bc40f904c9deb4a0715a2bc6158783"
+      "sha256": "170065658600ccbadd349154c08a013fe181571210aabf94a3338f596e9e98f7"
     },
     "rows/prize/j-anthony-lukas-book-prize.json": {
       "from": "site/prize/j-anthony-lukas-book-prize/rows.json",
-      "sha256": "220cec198b05688f4cd637b9b839f764cec40492d6d74aad7d021c54bdf6c7ea"
+      "sha256": "c4b331321ed29b412259c9e645267a27dbb797e52ef2b523e311459cf219494a"
     },
     "rows/prize/kirkus-prize-for-nonfiction.json": {
       "from": "site/prize/kirkus-prize-for-nonfiction/rows.json",
-      "sha256": "c75106dbe102bbfd58be5f14c503b9e5ef04e60d2de9bf85b7eef60a63482a93"
+      "sha256": "26b383d69c6117a704425fdd7f79cda19ab10be635f73a2d7518b20db2d1df49"
     },
     "rows/prize/lillian-smith-book-award.json": {
       "from": "site/prize/lillian-smith-book-award/rows.json",
-      "sha256": "5e6cc4b4091577ca52d039d850ea6a5601672c882588c99eca805b1f45141cf1"
+      "sha256": "78b85f025363ae08604dce6adf1eda2700a7a854408057f74e54a52de917319d"
     },
     "rows/prize/lionel-gelber-prize.json": {
       "from": "site/prize/lionel-gelber-prize/rows.json",
-      "sha256": "b86ee50b8149bcfc6d8b2fd99d4aee4e0223f5f48172e0b930a7f7dd4fc47cd8"
+      "sha256": "7da85bbddb75e5f44098b2c3b321ddde891578050a70989edb9711e0ce4254b8"
     },
     "rows/prize/los-angeles-times-book-prize-biography.json": {
       "from": "site/prize/los-angeles-times-book-prize-biography/rows.json",
-      "sha256": "42ad7f1c3853ab6ac46358e1af7af7f54c191778a44e7304af206496cdb00a4a"
+      "sha256": "24d737401ee6fc8f3c97695e67a27b099f5e6d5263606b7b82e1c1a64907b2f8"
     },
     "rows/prize/los-angeles-times-book-prize-current-interest.json": {
       "from": "site/prize/los-angeles-times-book-prize-current-interest/rows.json",
-      "sha256": "ceb51d730717b92731ac46cbe51e3796dbed286262dd3d8e9a81924ebc567b70"
+      "sha256": "2c85223892ed42ef62842aa15c70d9773d154b25a0e69d4b931b7b95186c7cca"
     },
     "rows/prize/los-angeles-times-book-prize-science-and-technology.json": {
       "from": "site/prize/los-angeles-times-book-prize-science-and-technology/rows.json",
-      "sha256": "08b46eea2d5f6ec8d82ee526223bea528d232bbbe8323a15ca847aaeae626c0c"
+      "sha256": "0cd5ece1ef39cfeb25dbfa7843bc5d44cf3689b1f09db3fedd136c7635542e1b"
     },
     "rows/prize/mark-lynton-history-prize.json": {
       "from": "site/prize/mark-lynton-history-prize/rows.json",
-      "sha256": "c0ffcef6188321c3cb54bceb8ddabca0ad0e4592f2ba6c9fc7fca342c7c511b9"
+      "sha256": "7a0ce389b24cf25066d0c3d10c2ec2777ca7cad4a1223c02b222f88447e5434b"
     },
     "rows/prize/national-book-award-for-arts-and-letters.json": {
       "from": "site/prize/national-book-award-for-arts-and-letters/rows.json",
-      "sha256": "c302fe12ba719f8e554518cd6eef155f37a96e246c9be623ae28ab94acb75e66"
+      "sha256": "a5beca74fb7204068b9a20fce63097cd2489885d638cbecb8117ebc9f4a76913"
     },
     "rows/prize/national-book-award-for-history.json": {
       "from": "site/prize/national-book-award-for-history/rows.json",
-      "sha256": "ea9a947005353b9783aafa9ab161b13da55eba451e9f3db5928df186b2b042a8"
+      "sha256": "fac827ccc6b0f63c027ec93a7a62c7425385e127ccb6f2649dbfb65bbdf89cfa"
     },
     "rows/prize/national-book-award-for-nonfiction.json": {
       "from": "site/prize/national-book-award-for-nonfiction/rows.json",
-      "sha256": "9a8b21655a190ce791b22491640f5c5b50e922fb70b3777ac64daba206c1160e"
+      "sha256": "cd76e8e52c4fee76b0fb330a78445595181504a88bb519aa4344da571cf31ef9"
     },
     "rows/prize/national-book-award-for-science-hardcover.json": {
       "from": "site/prize/national-book-award-for-science-hardcover/rows.json",
-      "sha256": "49254dd5fabff7b8f4487f47671cf42b18dfa467f994ad6d75072a5f7f86db50"
+      "sha256": "6dce0a1dcf126e55f78b598898ea39452f8ed8b210e51ed3a3481505c45e3320"
     },
     "rows/prize/national-book-award-for-science-philosophy-and-religion.json": {
       "from": "site/prize/national-book-award-for-science-philosophy-and-religion/rows.json",
-      "sha256": "cef59d58895b48ce0c3bafbd01d9678c70cd142a0804d9d0cde5d3721dc8b508"
+      "sha256": "376b3549c77c0c600348b116b17493cbd56d47d42df764d596ea1965f1c2d669"
     },
     "rows/prize/nbcc-award-autobiography.json": {
       "from": "site/prize/nbcc-award-autobiography/rows.json",
-      "sha256": "2af91bba40801b8f098b2999a5990ae5a38bde3ff8a91684d4b3de5512c13825"
-    },
-    "rows/prize/nbcc-award-biography-autobiography.json": {
-      "from": "site/prize/nbcc-award-biography-autobiography/rows.json",
-      "sha256": "9a3f98a633ecb9cf2da086d4af72aaae329ace93e4e8f89970f61e21d7661565"
+      "sha256": "eea4a2ad39f1ed894b1f142c0abc7242523a9eb205d4d0a4abfecca34a1a9fa7"
     },
     "rows/prize/nbcc-award-biography.json": {
       "from": "site/prize/nbcc-award-biography/rows.json",
-      "sha256": "bd0040c95728098a8e3a2292955079af11bd27f00d252a40267846707fecd423"
+      "sha256": "15ad84bc50b76f8a993a0a97b08bd2a341fda753d333f9fbf3c4f09827775570"
+    },
+    "rows/prize/nbcc-award-biography-autobiography.json": {
+      "from": "site/prize/nbcc-award-biography-autobiography/rows.json",
+      "sha256": "d3ff1a123c09656930801f2c3114437e765f9996ef28318901e0015bb21c59b1"
     },
     "rows/prize/nbcc-award-criticism.json": {
       "from": "site/prize/nbcc-award-criticism/rows.json",
-      "sha256": "556736b9ee331a688302cdc9dcb6aaa1fd9086eaa33ef54c82f622c06ffbf2d0"
+      "sha256": "7319d0856fd464302795fb9004724a37645e5f6d479ed9de7fe33e2b5cf866db"
     },
     "rows/prize/nbcc-award-nonfiction.json": {
       "from": "site/prize/nbcc-award-nonfiction/rows.json",
-      "sha256": "966204f2f884d2484a002b93b0b7cfc6f4046fc459ac8cab6d37c34478d68f61"
+      "sha256": "89c8b388bae53e0e052c27403986d3676d1e1eb0d32a3b08a40e521f753fa520"
     },
     "rows/prize/nbcc-john-leonard-prize-first-book.json": {
       "from": "site/prize/nbcc-john-leonard-prize-first-book/rows.json",
-      "sha256": "d2160591f54b40596c4c68419a7b2966e2c343e5cfeb4fd784b8d4fa7bec48e5"
+      "sha256": "aa38df789d775c6d316b60d85d43d4d796c14601b6d8b23ac15d20fec8d51c36"
     },
     "rows/prize/new-york-historical-society-american-history-book-prize.json": {
       "from": "site/prize/new-york-historical-society-american-history-book-prize/rows.json",
-      "sha256": "c729f54f479a6810f20e635bb0b039efbe731b6d6a0ff6708f32c1fa00c12bc8"
+      "sha256": "e05ac5abdbf658ea054c5b04a8a30f5c20a4eba34be404bf9c266ea34330c1a9"
     },
     "rows/prize/orwell-prize-for-political-writing.json": {
       "from": "site/prize/orwell-prize-for-political-writing/rows.json",
-      "sha256": "7f17340dcc1e3a7064231a5aacd526261b085c26b3e7fd8c45cb0ff662da1f7d"
+      "sha256": "b7c3a750bef986a7f3f803161855f9c26037c6008798ed52b2465f7c5ab3f0d9"
     },
     "rows/prize/pen-ackerley-prize.json": {
       "from": "site/prize/pen-ackerley-prize/rows.json",
-      "sha256": "17458fb95f1458c8374afa78073190c5a149dc76d4ebbaa3af460a93ca5decf7"
+      "sha256": "3698ba03579faaa44dbd1f8a084abefa98b008e57852b1f3928f64d9b13fe0e4"
     },
     "rows/prize/pen-hessell-tiltman-prize.json": {
       "from": "site/prize/pen-hessell-tiltman-prize/rows.json",
-      "sha256": "5cd8467c1b54773265ccca748987990e1f154d055d6b986999905e6e188650ce"
+      "sha256": "aee4e5365eebdd514f38b395d4d14ce343e9992fb90f802e3eece95071e4b247"
     },
     "rows/prize/penderyn-music-book-prize.json": {
       "from": "site/prize/penderyn-music-book-prize/rows.json",
-      "sha256": "175baf373314263ecd416acb3ddfcfbfc2b0bf7e81d67d29749ca024a3971316"
+      "sha256": "c0857629f6a365fba5174355de3296cab18d7cc36b3feca80a5c580cc533d72a"
     },
     "rows/prize/phi-beta-kappa-christian-gauss-award.json": {
       "from": "site/prize/phi-beta-kappa-christian-gauss-award/rows.json",
-      "sha256": "3afa0597278c900bb11fb80c821b2e8f1795a669bfb1c0c06ec2eb523eacd45b"
+      "sha256": "c19bbc765330c02d7a94d3a60fb2e3bc820bcf2863b72b265175ea096cf10dfc"
     },
     "rows/prize/phi-beta-kappa-ralph-waldo-emerson-award.json": {
       "from": "site/prize/phi-beta-kappa-ralph-waldo-emerson-award/rows.json",
-      "sha256": "f5a99e196289bb0a1455e29a6bc770c24aede6cf1a7a231e3b7a8c7366591bb5"
+      "sha256": "1bfee49d696dd73c815fc17d227996c14da2567f32a3f6c71c597b7366ac5ea5"
     },
     "rows/prize/plutarch-award.json": {
       "from": "site/prize/plutarch-award/rows.json",
-      "sha256": "4d8686a12cf47873f8797e592191f7380d6d6d6edd57d4b06b19de16ed06f9a0"
+      "sha256": "0cd300437f7c0574c4aff43adc373619c88057e9fac2efa3d47465223ebff8b8"
     },
     "rows/prize/pulitzer-prize-for-biography.json": {
       "from": "site/prize/pulitzer-prize-for-biography/rows.json",
-      "sha256": "966ff8509bce1e0bc43a5c6aafd96c6795af1b7f6565b527b395eb8eda10c3df"
+      "sha256": "0f68e9bbb8cb6d8390cfc085e9a17e052e185a00d6ab9581a86e46698206c3b7"
     },
     "rows/prize/pulitzer-prize-for-general-nonfiction.json": {
       "from": "site/prize/pulitzer-prize-for-general-nonfiction/rows.json",
-      "sha256": "e777f545b6cc1acbaa7966b15428d4e0d935302c7b41a3f834dab4e3e50d811e"
+      "sha256": "90aa9e4678783a5f177c52eb8a5d206888f46544021305b67821528210b844f1"
     },
     "rows/prize/pulitzer-prize-for-history.json": {
       "from": "site/prize/pulitzer-prize-for-history/rows.json",
-      "sha256": "fe307a228c7421b10145558a72a0e010a828f89a5a41b5ef9c81bd1b00df02a0"
+      "sha256": "97b347ff5ef850b6c362071caf5dda1b48f5f75a07fd2327efefce83096bd40a"
     },
     "rows/prize/pulitzer-prize-for-memoir-or-autobiography.json": {
       "from": "site/prize/pulitzer-prize-for-memoir-or-autobiography/rows.json",
-      "sha256": "c5341b12abf3684e3e217c79ab4ae9a39848b4697d905d97b2518f2924543f50"
+      "sha256": "7a6c89cadcdd210f021291fb794834bd4602fe9b75d9d717aa8d5dfe5709098e"
     },
     "rows/prize/royal-society-prize-for-science-books.json": {
       "from": "site/prize/royal-society-prize-for-science-books/rows.json",
-      "sha256": "1cd8532aced1887d54f5c66c0cdab31335847f8f64f2a67be9f621b23e7a452e"
+      "sha256": "88cb89b0717ea9ff01de722fdb92c98c1a471da40de6072cbbca0b09256420ba"
     },
     "rows/prize/royal-society-trivedi-science-book-prize.json": {
       "from": "site/prize/royal-society-trivedi-science-book-prize/rows.json",
-      "sha256": "8fa8b2af220dd348d6035e088b579fb1a06ee1345520ca77fcc91521fa91773d"
+      "sha256": "e165397f37f6a597903417293e93d1801a0278e6cdf9310ddf97cace7192741f"
     },
     "rows/prize/stella-prize.json": {
       "from": "site/prize/stella-prize/rows.json",
-      "sha256": "4d911df8c5efb7925fdd519f4a58589df353a588fb12cd54168263b2bd3418a4"
+      "sha256": "91676bb900434dc7158bba48cde39175920b4838dbd11fc0288c9d7637aed44a"
     },
     "rows/prize/victor-turner-prize-in-ethnographic-writing.json": {
       "from": "site/prize/victor-turner-prize-in-ethnographic-writing/rows.json",
-      "sha256": "9135cbaabe493b6918a54f3ef68bc79a12fd2e6fe00d5bfdc605f5de528cdd20"
+      "sha256": "640c6c4474d0b113f43f22d2d58873deb52c8a6ca5270fa601012322bf5afc82"
     },
     "rows/prize/wainwright-prize-for-conservation-writing.json": {
       "from": "site/prize/wainwright-prize-for-conservation-writing/rows.json",
-      "sha256": "cdcc53eb4770dcd8fdc2a2445b8a879a1a0d2b1e5d0c04f3a1a28413097ccce2"
+      "sha256": "679e6d630adcae2fd052924268e33189da229a423cf5e364689a6f00288481e4"
     },
     "rows/prize/wainwright-prize-for-nature-writing.json": {
       "from": "site/prize/wainwright-prize-for-nature-writing/rows.json",
-      "sha256": "624a369f20ce376ef50209b278df0256a1d42e3c4fa7dfc61b3388532d794c27"
+      "sha256": "848f26abba30557562e844b13843a8e63da1da30fffc1b7b27650e4c3d516d21"
     },
     "rows/prize/wolfson-history-prize.json": {
       "from": "site/prize/wolfson-history-prize/rows.json",
-      "sha256": "d0014efbe1329895b08b5899e9d5b31a803e6bbd307e2e979acaa4165dc25d82"
+      "sha256": "cb8697176de18109d9979386360a16f53adaf002685805ef2aaa3bdbc2daf024"
     },
     "rows/prize/womens-prize-for-non-fiction.json": {
       "from": "site/prize/womens-prize-for-non-fiction/rows.json",
-      "sha256": "0c026196ed0c4d3bb25ef380fff6cbda41158085a8141c362211fb44bfa01791"
+      "sha256": "85c53fa996d085b965f84f762b9499908c316ac75db5942d180bf0143bbe00cd"
     }
   }
 }

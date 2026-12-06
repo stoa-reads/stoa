@@ -289,6 +289,7 @@ const LATER_CSS = [
   ['collections/collections.css', 'discover/cover-box.css'],
   ['discover/home.css', 'api/brand.css'],
   ['discover/rails.css', 'api/brand.css'],
+  ['discover/stoa-grade.css', 'api/brand.css'],
 ];
 let pageCssLoad = null;
 const sheet = (f) => document.querySelector(`link[rel="stylesheet"][href$="/${f}"]`);

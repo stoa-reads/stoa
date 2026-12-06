@@ -22,12 +22,12 @@ export const WAYS = [
 ];
 
 /**
- * The Best of lists' Ways in (HOME-DISCOVER-V2 v2.1; Seph 01:01 UTC Nov 23, "Stoa's best includes 5,000+ books, which
+ * The Best of lists' Ways in (HOME-DISCOVER-V2 v2.1; "Stoa's best includes 5,000+ books, which
  * feels intimidating"): short ranked lists in place of the open-ended views. Once the build sets them (setLists, from
  * scripts/best-lists.mjs), Ways in is these, in this order; a list that didn't clear its minimum is left out. Award
  * winners and Long reads keep their pages but leave Ways in (prizes weigh 0 in the ranking). Without lists, WAYS above.
  */
-// Tech first (Seph 01:09 UTC Nov 23: "bias toward what will resonate with the tech industry"), then Business first.
+// Tech first (Stoa is aimed at readers in the tech industry), then Business first.
 // Investing takes Short and essential's tile once it qualifies (`unless`), so Home keeps 8 tiles and Discover 10;
 // /best/short-reads keeps its page (discovery lists thread, Nov 23).
 export const LIST_WAYS = [{ list: 'tech-picks' }, { list: 'business' }, { list: 'technology' }, { list: 'investing' }, { list: 'top' }, { list: '2020s' }, { best: true }, { list: 'short-reads', unless: 'investing' }, WAYS[4]];
@@ -50,7 +50,7 @@ export const pathsWayOn = () => PATHS_ON;
 let BEST = null;
 export const setBest = (b) => (BEST = b && b.n >= 5 ? b : null);
 export const getBest = () => BEST;
-// The featured Best of (Seph 23:02Z Nov 23, Juno): when the build turns it on, Best of the year is a top-level nav link
+// The featured Best of (Juno): when the build turns it on, Best of the year is a top-level nav link
 // and comes first in the menus' Ways in. Home and Discover draw its band (reading-room.mjs featureBand).
 let FEATURE = null;
 export const setFeature = (f) => (FEATURE = f && f.href && f.label ? { href: f.href, label: f.label } : null);

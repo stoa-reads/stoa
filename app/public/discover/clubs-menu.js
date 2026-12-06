@@ -4,10 +4,10 @@
 // Each row has the club's initial, its name, its next date in its own time zone, and "Current" as plain text. After
 // the clubs come the ways to another club. One module for stoareads.com and the app shell. The host passes how to
 // read its clubs (GET /api/me/clubs) and how to switch (POST /api/me/switch). Nothing is fetched until a reader shows
-// intent: a pointer or focus on the chevron, a touch, or the phone menu opening. It never spins for good (Seph's P0,
+// intent: a pointer or focus on the chevron, a touch, or the phone menu opening. It never spins for good (a P0,
 // Nov 13): past CLUBS_DEADLINE the list says it couldn't load, with Try again and a link to your clubs.
 
-/** How long the list waits for your clubs before it offers Try again (Seph's P0 via Atlas, Vera's pass, Nov 13). */
+/** How long the list waits for your clubs before it offers Try again. */
 export const CLUBS_DEADLINE = 3000;
 
 /** The ways to another club, after the clubs, in the app sheet's order. */
@@ -56,7 +56,7 @@ export function drawClubs(box, state, { id = 'cm', onSwitch = () => {}, onRetry 
   if (state.loading) parts.push(el('p', 'cm-note', 'Loading your clubs'));
   else if (state.signedOut) {
     // A session the app no longer knows is a sign-in that ended, never a load that failed: Try again could never work
-    // (Seph's P0, Nov 15). The page signs itself out too (the host's onSignedOut).
+    //. The page signs itself out too (the host's onSignedOut).
     parts.push(el('p', 'cm-note', 'You’re signed out.'));
     const ul = el('ul', 'cm-ways cm-again');
     const li = el('li');

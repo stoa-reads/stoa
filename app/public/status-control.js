@@ -167,8 +167,8 @@ export function statusControl(book) {
   return button;
 }
 
-/** The one sheet: the four states, Rate it once Read, then Remove from My Shelf. */
-export function statusSheet(book, entry, opener) {
+/** The one sheet: the four states, Rate it once Read, then Remove from My Shelf. `onChange(entry)` hears each change. */
+export function statusSheet(book, entry, opener, onChange) {
   document.querySelector('dialog.st-sheet')?.remove();
   const msg = h('p', { class: 'st-msg', role: 'status', 'aria-live': 'polite' });
   const say = (text, undo) => {
@@ -218,6 +218,7 @@ export function statusSheet(book, entry, opener) {
         : await api('POST', '/api/me/books', { ...bodyOf(book), ...fields });
       entry = next;
       await setEntry(book, entry);
+      onChange?.(entry);
       draw();
     } catch (err) {
       draw();
@@ -233,6 +234,7 @@ export function statusSheet(book, entry, opener) {
       await api('DELETE', `/api/me/books/${encodeURIComponent(was.id)}`);
       entry = null;
       await setEntry(book, null);
+      onChange?.(null);
       draw();
       // Undo puts it back as it was: its shelf, rating, date and note.
       say(`Removed from ${myShelf()}.`, async () => {
@@ -246,6 +248,7 @@ export function statusSheet(book, entry, opener) {
           const { book: back } = await api('POST', '/api/me/books', { ...bodyOf(book), ...keep });
           entry = back;
           await setEntry(book, entry);
+          onChange?.(entry);
           draw();
           say(`Back on ${myShelf()}, in ${stateWord(back.shelf)}.`);
         } catch (err) {

@@ -1895,7 +1895,7 @@
   }
 }
 
-/* Want to read opened in full, for long lists (Seph, Nov 29): a filter, a sort and Covers or List. */
+/* Want to read opened in full, for long lists: a filter, a sort and Covers or List. */
 .lib-cr-tools-b {
   display: flex;
   flex-wrap: wrap;
