@@ -279,6 +279,10 @@ const KNOWN_SEARCH = {
   'butterfly-season-korsgaard': 'only-979-isbn',
   'hiroshima-8-15-tanimoto': 'only-979-isbn',
   'hot-type-jarvis': 'only-979-isbn',
+  // Dec 2 release intake (Theo, Dec 7; argmax #252): only a 979 ISBN in print so far.
+  'bait-dog-boy-rollins': 'only-979-isbn',
+  'disasters-by-design-hillhouse': 'only-979-isbn',
+  'lost-art-of-people-watching-moran': 'only-979-isbn',
 };
 
 const ed = (isbn, extra = {}) => ({ key: `ol:OL${isbn.slice(-4)}M`, isbn13: [isbn], language: 'eng', format: 'Paperback', date: '2000', ...extra });
