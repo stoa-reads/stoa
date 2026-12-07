@@ -181,6 +181,8 @@
 # The Economist's 2026 list (Theo, Dec 5): Napoleon and His Marshals joins Andrew Roberts' other books, so his second
 # address moves to the one page.
 /author/andrew-roberts-q4758403 /author/andrew-roberts 301
+# Dec 2 release intake (Theo, Dec 7; argmax #252): the "and Erika Smull" byline was fixed to Erika Smull.
+/author/and-erika-smull /author/erika-smull 301
 
 # MOVES static
 

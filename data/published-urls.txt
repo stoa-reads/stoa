@@ -22180,3 +22180,16 @@
 /book/wine-burk
 /list/the-economist
 /author/david-m-sacks
+/author/erika-smull
+/author/grady-hillhouse
+/author/james-trefil
+/author/paulo-dos-santos
+/author/richard-poplak
+/author/teresa-ghilarducci
+/author/william-milberg
+/book/bait-dog-boy-rollins
+/book/beyond-markets-ghilarducci
+/book/disasters-by-design-hillhouse
+/book/lost-art-of-people-watching-moran
+/book/midas-men-poplak
+/book/nothing-matters-trefil
