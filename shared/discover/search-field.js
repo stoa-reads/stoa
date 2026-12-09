@@ -197,7 +197,9 @@ export function wirePanel(doc, d, { load, warm, history = null, tries = null, af
   icon?.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    if (wide()) doc.querySelector('.hd .sf input')?.focus();
+    // A wide window under 1024 px has the icon instead of the header's field (site-header.css): full-screen search there.
+    const field = doc.querySelector('.hd .sf input');
+    if (wide() && field?.offsetParent) field.focus();
     else openFull((new URLSearchParams(win.location.search).get('q') || '').trim(), null, true);
   });
 

@@ -62,12 +62,14 @@ test('the join door\'s switch: the question muted, the action the link (Juno), n
   assert.ok(read('scripts/sign-in.mjs').includes('hidden>New to Stoa? <a href="?" data-swap>Join the club</a></p>'));
 });
 
-test('signed out, Clubs leads the header and the phone menu as Find a club (/explore); signed in, the Clubs menu', async () => {
+test('signed out, Clubs is Find a club (/explore) in the header and the phone menu; signed in, the Clubs menu', async () => {
   const { siteHeader } = await import('../shared/discover/site-header.mjs');
   const h = siteHeader({ current: '', app: '' });
-  assert.match(h, /<nav class="hd-nav" aria-label="Main"><a href="\/explore" data-signed-out-only>Clubs<\/a><span class="hd-dm hd-cm" data-signed-in-only><a href="\/clubs">Clubs<\/a>/);
+  // The header runs in the bottom bar's order: Discover, Browse, Clubs (Juno, Dec 9 audit).
+  assert.match(h, /<nav class="hd-nav" aria-label="Main"><span class="hd-dm"><a href="\/discover">Discover<\/a>[\s\S]*?<\/span><a href="\/browse">Browse<\/a><a href="\/explore" data-signed-out-only>Clubs<\/a><span class="hd-dm hd-cm" data-signed-in-only><a href="\/clubs">Clubs<\/a>/);
   assert.match(h, /<a class="pm-a" href="\/explore" data-signed-out-only>Clubs<\/a>\s*<a class="pm-a" href="\/discover">Discover<\/a>/);
+  // Flex gaps, so the hidden twin takes none.
   const css = read('shared/discover/menu.css');
-  assert.ok(css.includes('.hd-nav a[data-signed-out-only]+.hd-cm{margin-left:0}'));
-  assert.ok(css.includes(':root:not([data-signed-in]) .hd-cm+.hd-dm{margin-left:28px}'));
+  assert.ok(css.includes('@media (min-width:900px){.hd-nav{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap}}'));
+  assert.doesNotMatch(css, /\.hd-cm ?\+ ?\.hd-dm/);
 });

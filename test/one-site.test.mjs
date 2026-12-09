@@ -361,10 +361,11 @@ test('in the mode: the default /api/brand.css keeps the app’s public caching; 
 test('signed in and in the mode, Clubs leads the header and the phone menu (after My Shelf or Sign in, Juno Nov 29), as in the app; never outside the mode (Juno); signed out, Clubs is Find a club (/explore, Juno P1 #1)', async () => {
   const home = read('site/index.html');
   // The rollback build (gallery off) keeps the first site's header, which has no Clubs.
-  if (GALLERY_SITE) assert.match(home, /<nav class="hd-nav" aria-label="Main"><a href="\/explore" data-signed-out-only>Clubs<\/a><span class="hd-dm hd-cm" data-signed-in-only><a href="\/clubs">Clubs<\/a><button class="hd-dm-b" type="button" aria-expanded="false" aria-controls="cm" aria-label="Your clubs" data-one-only>[\s\S]*?<\/button><div class="dm cm" id="cm" hidden><\/div><\/span><span class="hd-dm">/);
+  // The wide nav runs in the bottom bar's order, Discover, Browse, Clubs (Juno, Dec 9 audit).
+  if (GALLERY_SITE) assert.match(home, /<nav class="hd-nav" aria-label="Main"><span class="hd-dm"><a href="\/discover">Discover<\/a>[\s\S]*?<a href="\/browse">Browse<\/a><a href="\/explore" data-signed-out-only>Clubs<\/a><span class="hd-dm hd-cm" data-signed-in-only><a href="\/clubs">Clubs<\/a><button class="hd-dm-b" type="button" aria-expanded="false" aria-controls="cm" aria-label="Your clubs" data-one-only>[\s\S]*?<\/button><div class="dm cm" id="cm" hidden><\/div><\/span>/);
   if (GALLERY_SITE) assert.match(home, /<nav class="pm-nav" aria-label="Menu">\n          <a class="pm-a" href="\/me\/shelf" data-signed-in-only>My Shelf<\/a>\n          <a class="pm-a" href="[^"]*" data-session-signin data-signed-out-only>Sign in<\/a>\n          <div class="pm-cl" data-signed-in-only><a class="pm-a" href="\/clubs">Clubs<\/a><button class="pm-cb" type="button" aria-expanded="false" aria-controls="pmc" aria-label="Your clubs" data-one-only><\/button><\/div><div class="pm-cm cm" id="pmc" hidden><\/div>\n          <a class="pm-a" href="\/explore" data-signed-out-only>Clubs<\/a>\n          <a class="pm-a" href="\/discover"(?: aria-current="page")?>Discover<\/a>/);
   for (const css of ['site/css/reading-room.css', 'site/css/shell.css']) assert.match(read(css), /:root:not\(\[data-one\]\) \[data-one-only\]\{display:none !important\}/, css);
-  assert.match(read('site/css/menu.css'), /\.hd-nav a\+\.hd-dm\{margin-left:28px\}/);
+  assert.match(read('site/css/menu.css'), /@media \(min-width:900px\)\{\.hd-nav\{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap\}\}/);
   // The mode marks every /api answer; outside it, none.
   const on = await worker.fetch(get('/api/me'), env('on'));
   assert.equal(on.headers.get(ONE_SITE_MARK), '1');

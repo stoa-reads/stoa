@@ -27,8 +27,8 @@ test('the header: Browse is its own link after Discover, on wide screens and in 
 test('the header marks Browse on Browse, and Discover (not Browse) on Discover, People and Best of', () => {
   assert.deepEqual(current(siteHeader({ current: 'browse' })), ['Browse /browse', 'Browse /browse']);
   // /discover, /people and /best pass 'list': Discover on a wide screen and the phone's top-bar Discover, as before.
-  assert.deepEqual(current(siteHeader({ current: 'list' })), ['Discover /discover', 'Discover /', 'Discover /discover']);
-  assert.deepEqual(current(siteHeader({ current: 'under' })), ['Discover /', 'Discover /discover']);
+  assert.deepEqual(current(siteHeader({ current: 'list' })), ['Discover /discover', 'Discover /discover', 'Discover /discover']);
+  assert.deepEqual(current(siteHeader({ current: 'under' })), ['Discover /discover', 'Discover /discover']);
   assert.equal(barTab(siteHeader({ current: 'browse' })), 'Browse /browse');
   for (const c of ['list', 'under']) assert.equal(barTab(siteHeader({ current: c })), 'Discover /discover', c);
   for (const c of ['browse', 'list', 'discover', 'nf']) assert.match(siteHeader({ current: c }), /<header class="hd hd-noq">/, c);
