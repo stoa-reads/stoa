@@ -3071,6 +3071,9 @@ h2.find-any {
 }
 
 .porch-aside > section {
+  /* A grid item's min-content would otherwise be its widest row, so a round's cover row stretched the card past the
+     288 px column on desktop (Vera, #11); with 0 the row scrolls inside the card, as on a phone. */
+  min-width: 0;
   padding: var(--s5) 0;
   background: none;
   border: 0;

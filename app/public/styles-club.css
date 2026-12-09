@@ -2404,6 +2404,7 @@ display: grid;
 gap: 0;
 }
 .porch-aside > section {
+min-width: 0;
 padding: var(--s5) 0;
 background: none;
 border: 0;
