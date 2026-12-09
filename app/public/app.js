@@ -1814,36 +1814,45 @@ async function settingsPage(me) {
   // (sprint-6 speed-app: 4.9 s to the heading on a throttled phone). It's asked for here, with the page's other
   // reads, rather than with every first load (the first-load budget, test/first-load.test.js).
   const card = import('./reading-page.js');
+  const layout = import('./settings-layout.js');
   // The devices list's read starts with the others, not after the page is drawn (goal 6).
   const devices = api('GET', '/api/me/sessions');
   devices.catch(() => {});
-  const [club, reader, { readingPageSection }] = await Promise.all([
+  const [club, reader, { readingPageSection }, sl] = await Promise.all([
     organizer ? api('GET', '/api/club').catch(() => null) : null,
     card.then((m) => m.readingPageReader()),
     card,
+    layout,
   ]);
   const others = club ? club.members.filter((m) => m.id !== me.member.id) : [];
   const lastOrganizer = organizer && others.length > 0 && !others.some((m) => m.role === 'organizer') ? others : null;
   // UX-042: a club's only member deletes the club first, in Club settings.
   const alone = Boolean(organizer && club && others.length === 0);
+  // settings-layout.js (Juno, Dec 9).
+  const body = h(
+    'div',
+    { class: 'sl-body' },
+    sl.profileSection(me),
+    // Your reading page moved here from My books (SPEC-LIBRARY §10.4); My books links to it.
+    readingPageSection(me, reader),
+    sl.tasteSection(),
+    accountSection(me, lastOrganizer, alone, sl),
+  );
+  const nav = h('div', { class: 'sl-nav' });
   render(
     h(
       'section',
-      { class: 'narrow settings-page' },
+      { class: 'narrow settings-page sl' },
       h('p', { class: 'eyebrow' }, 'Your account'),
       h('h1', {}, 'Settings'),
-      // UX-044: the club's own settings live on their own page, under the club's About; this one is yours.
-      h(
-        'p',
-        { class: 'club-settings-link' },
-        h('a', { href: '/taste', 'data-link': true }, 'Your taste'),
-        h('span', { class: 'hint' }, 'Rate what you’ve read, the subjects you like, the ranking’s dials, and a reset.'),
-      ),
-      // Your reading page moved here from My books (SPEC-LIBRARY §10.4); My books links to it.
-      readingPageSection(me, reader),
-      accountSection(me, lastOrganizer, alone),
+      h('div', { class: 'sl-grid' }, nav, body),
     ),
   );
+  const list = () => nav.replaceChildren(sl.sectionList(body));
+  list();
+  const watch = new MutationObserver(list);
+  watch.observe(body, { childList: true, subtree: true });
+  setTimeout(() => watch.disconnect(), 4000);
   loadDevices(devices);
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
@@ -2326,14 +2335,14 @@ function countBooksCard(m, clubName) {
   );
 }
 
-function accountSection(me, lastOrganizer, alone) {
+function accountSection(me, lastOrganizer, alone, sl) {
   const m = me.member;
   return h(
     'section',
     // Each part is its own h2 under the page's h1 (R3-68), so the old hidden "Your account" heading went.
     { class: 'account', 'aria-label': 'Your account' },
-    emailCard(m),
-    passwordCard(m),
+    emailCard(m, Boolean(me.club)),
+    sl.passwordCard(m, { route, loadDevices, newPasswordField }),
     me.club ? emailUpdatesCard(m, me.club.name) : null,
     me.club && m.countable ? countBooksCard(m, me.club.name) : null,
     (config.providers || []).some((p) => PROVIDER_NAMES[p])
@@ -2436,7 +2445,7 @@ function deleteAccount() {
   return h('p', { class: 'delete-account-link' }, h('a', { href: '/settings/delete', 'data-link': true }, 'Delete my account'));
 }
 
-function emailCard(m) {
+function emailCard(m, inClub) {
   const pending = m.pendingEmail
     ? h(
         'p',
@@ -2495,9 +2504,13 @@ function emailCard(m) {
       field(
         'Email address',
         h('input', { name: 'email', type: 'email', autocomplete: 'email', value: m.email || '' }),
-        config.email
-          ? 'Only organizers see it. Used for sign-in links and reminders. A new address works once you confirm it.'
-          : 'Only organizers see it. Your organizer can use it to find you.',
+        inClub
+          ? config.email
+            ? 'Only organizers see it. Used for sign-in links and reminders. A new address works once you confirm it.'
+            : 'Only organizers see it. Your organizer can use it to find you.'
+          : config.email
+            ? 'Only you see it. Used for sign-in links. A new address works once you confirm it.'
+            : 'Only you see it.',
       ),
       unconfirmed,
       pending,
@@ -2513,68 +2526,6 @@ function emailCard(m) {
 }
 
 /** Set, change or remove your password. Changing one asks for the current one, unless you just signed in. */
-function passwordCard(m) {
-  const has = m.hasPassword;
-  const current = has
-    ? field(
-        'Current password',
-        h('input', { name: 'currentPassword', type: 'password', autocomplete: 'current-password', maxlength: 200 }),
-        'Forgot it? Sign out, sign in another way, and you can set a new one here without it for 15 minutes.',
-      )
-    : null;
-  return form(
-    { class: 'card password-card', 'aria-labelledby': 'password-title' },
-    [
-      h('h2', { id: 'password-title' }, 'Password'),
-      h(
-        'p',
-        { class: 'hint' },
-        has
-          ? 'You can sign in with your email and password.'
-          : m.email
-            ? 'Optional. Sign in with your email and a password instead of an emailed link.'
-            : 'Add your email above first: you sign in with your email and password.',
-      ),
-      h('input', { type: 'email', name: 'username', autocomplete: 'username', value: m.email || '', hidden: true }),
-      current,
-      m.email || has ? newPasswordField(has ? 'New password' : 'Password', 'At least 8 characters.') : null,
-      h(
-        'div',
-        { class: 'actions' },
-        m.email || has ? h('button', { type: 'submit', class: 'secondary' }, has ? 'Change password' : 'Set password') : null,
-        has
-          ? h(
-              'button',
-              {
-                type: 'button',
-                class: 'link-button',
-                onclick: async (e) => {
-                  const el = e.target.closest('form');
-                  const status = el.querySelector('.form-status');
-                  try {
-                    await api('DELETE', '/api/me/password', { currentPassword: el.currentPassword?.value || undefined });
-                    route();
-                  } catch (err) {
-                    status.textContent = err.message;
-                    status.classList.add('error');
-                  }
-                },
-              },
-              'Stop using a password',
-            )
-          : null,
-      ),
-    ],
-    async ({ password, currentPassword }, status) => {
-      if (!password) throw new Error('Type the new password');
-      await api('POST', '/api/me/password', { password, currentPassword: currentPassword || undefined });
-      status.textContent = has ? 'Password changed. Your other devices are signed out.' : 'Password set.';
-      if (!has) setTimeout(route, 1200);
-      else loadDevices();
-    },
-  );
-}
-
 function anotherDevice() {
   const out = h('div', { class: 'login-code', 'aria-live': 'polite' });
   return h(
@@ -2584,6 +2535,7 @@ function anotherDevice() {
       'button',
       {
         type: 'button',
+        class: 'secondary',
         onclick: async () => {
           try {
             const { code } = await api('POST', '/api/me/login-code');

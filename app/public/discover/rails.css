@@ -122,3 +122,7 @@
   :where(.dh-rails) .rank:not(.soc-list):not(.one) li{grid-template-columns:32px 80px minmax(0,1fr)}
   :where(.dh-rails) .rank:not(.soc-list):not(.one) .sv-ri{grid-column:3;flex-direction:row;gap:0 16px;margin-top:4px}
 }
+/* UX audit Dec 9 (Juno): on a wide screen a row's last, part-shown tile fades out at the right edge while there's more
+   to see (row-arrows.js sets data-more), so it reads as more to come instead of a cut-off card; on a phone the peek
+   alone says swipe. At the end of the row the fade goes and the last tile shows whole. */
+@media (min-width:900px){:where(.dh-rails) :is(.rail,.path)[data-more]{-webkit-mask-image:linear-gradient(90deg,black calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,black calc(100% - 64px),transparent)}}

@@ -59,10 +59,10 @@ test('Settings draws the reading-page card with the page, from a reader read bef
   // From its own small module (reading-page.js), not reading.js, so Settings doesn't wait for My Shelf (speed-app).
   assert.match(
     page,
-    /const \[club, reader, \{ readingPageSection \}\] = await Promise\.all\(\[[\s\S]*?card\.then\(\(m\) => m\.readingPageReader\(\)\),\s*card,\s*\]\);/,
+    /const \[club, reader, \{ readingPageSection \}, sl\] = await Promise\.all\(\[[\s\S]*?card\.then\(\(m\) => m\.readingPageReader\(\)\),\s*card,\s*layout,\s*\]\);/,
   );
   assert.doesNotMatch(page, /readingMod\(\)/);
-  assert.match(page, /readingPageSection\(me, reader\),\s*accountSection\(/);
+  assert.match(page, /readingPageSection\(me, reader\),\s*sl\.tasteSection\(\),\s*accountSection\(/);
   assert.match(page, /const card = import\('\.\/reading-page\.js'\);/);
   assert.ok(page.indexOf('readingPageReader()') < page.indexOf('render('), 'read before the page is drawn');
   const section = reading.slice(reading.indexOf('export const readingPageReader'), reading.indexOf('/** Your reading page: who'));

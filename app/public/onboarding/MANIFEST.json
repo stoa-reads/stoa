@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "ec8e48af2031916e2f44585f00c75d1c6e0d7284",
+  "commit": "20cbc72828293e073b7e816fe11c559e333c6b3d",
   "files": {
     "onboarding.js": {
       "from": "shared/onboarding/onboarding.js",
