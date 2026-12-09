@@ -30,7 +30,7 @@ jobs:
   shards:
     name: tests ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40 # build ~10 min + ~14 min of tests per shard (Dec 9 weights); 30 cut shard 2 off on slow runners
     strategy:
       fail-fast: false
       matrix:
