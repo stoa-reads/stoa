@@ -41,7 +41,10 @@ Answers are JSON with `cache-control: private, no-store` and `x-stoa-api: v1`. E
 | `GET /books/:id`                          | `catalog:read` | `{ book: { id, title, authors, year, url } }`                                                     |
 | `GET /books?ids=a,b`                      | `catalog:read` | up to 50 of the same                                                                              |
 
-Status codes: 401 `invalid_key`, 403 `missing_scope`, 404 `not_found`, 405 (not GET), 429 (limit).
+Status codes: 401 `invalid_key`, 403 `missing_scope`, 404 `not_found`, 405 (not GET), 429 `rate_limited` with a
+`Retry-After` header in seconds.
+
+`cover` on a shelf book is a full https address at Open Library or Google Books, or `null` when there is none.
 
 ### What a key sees
 

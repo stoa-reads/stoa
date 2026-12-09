@@ -24,9 +24,9 @@ import { requireAccount } from './club.js';
 import { readerIdFor } from './reading.js';
 import { recentlyConfirmed } from './account-delete.js';
 import { catalogBook, MAX_IDS } from './catalog.js';
-import { coverPath } from './covers.js';
+import { isCoverUrl, sourceFor } from './covers.js';
 import { amazonSettings, amazonUrl } from './amazon.js';
-import { clientIp, hit, DAY, MINUTE } from './limits.js';
+import { clientIp, hit, retryAfterSeconds, DAY, MINUTE } from './limits.js';
 import { siteUrl } from './signup.js';
 import { HttpError, ValidationError, readJson, text } from './validate.js';
 
@@ -56,7 +56,15 @@ export async function handleDevApi(request, db, { json, env = {}, now: clock = D
   if (!isKeys && !isV1) return null;
   if (!devApiEnabled(env)) return json({ error: 'Not found' }, 404);
   const now = clock();
-  return isKeys ? keys(request, db, { json, now, path }) : v1(request, db, { json, env, now, url, path });
+  if (isKeys) return keys(request, db, { json, now, path });
+  try {
+    return await v1(request, db, { json, env, now, url, path });
+  } catch (e) {
+    // A refused request says when to come back (Vera, Dec 9): Retry-After in seconds, as HTTP clients expect.
+    if (e instanceof HttpError && e.status === 429)
+      return json({ error: e.message, code: 'rate_limited' }, 429, { ...HEADERS, 'retry-after': String(e.retryAfter ?? 60) });
+    throw e;
+  }
 }
 
 // ---- Keys ---------------------------------------------------------------------------------------------------------
@@ -166,7 +174,15 @@ async function authorize(request, db, { json, now }) {
   // One row per request (Forge on #724): the day limit counts the same rows over 24 hours (the sweep keeps a day).
   const counted = await sha256(`limit:api:${row.id}`);
   const today = await db.first('SELECT COUNT(*) AS n FROM rate_limits WHERE key = ? AND created_at > ?', [counted, now - DAY]);
-  if (today.n >= PER_DAY) throw new HttpError(429, 'This key has used its requests for today.');
+  if (today.n >= PER_DAY) {
+    const refused = new HttpError(429, 'This key has used its requests for today.');
+    const oldest = await db.first('SELECT MIN(created_at) AS t FROM rate_limits WHERE key = ? AND created_at > ?', [
+      counted,
+      now - DAY,
+    ]);
+    refused.retryAfter = retryAfterSeconds(oldest?.t, DAY, now);
+    throw refused;
+  }
   await hit(
     db,
     [{ key: `api:${row.id}`, max: PER_MINUTE, windowMs: MINUTE, message: 'Too many requests. Try again in a minute.' }],
@@ -196,7 +212,9 @@ export function shelfBook(b, amazon) {
     authors,
     year: b.year ?? null,
     isbn: b.isbn ?? null,
-    cover: coverPath('mine', b),
+    // The cover straight from Open Library or Google Books, a full address: Stoa's own /api/covers path is relative
+    // and answers only same-origin, so it 404s or is refused in a developer's code (Vera, Dec 9). None: null.
+    cover: b.cover_url && isCoverUrl(b.cover_url) ? sourceFor(b.cover_url, 'M') : null,
     shelf: b.shelf,
     finishedOn: b.finished_on ?? null,
     favourite: Boolean(b.favourite),
