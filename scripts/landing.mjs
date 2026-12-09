@@ -1,6 +1,6 @@
 // The signed-out landing page (Dec 2 2026): with Stoa invite-only, someone who isn't signed in gets this
 // at / instead of the member's Home. It says what Stoa is and how it works, teases Today's book and the Book of the Month,
-// and points to Sign in and to the invite they may have. Every other page stays readable signed out (the pick on the
+// and offers Sign up (/start: the invite link or code a member sent) beside Sign in (Seph, Dec 9). Every other page stays readable signed out (the pick on the
 // decision card, 14:33 UTC Dec 2): book, list, people and genre pages still open from search and shared links.
 //
 // One page per Today's book candidate, site/_welcome/NN.txt, in the same order as site/_home/NN.txt, so the Worker serves
@@ -57,6 +57,15 @@ const GETS = [
   ['Ten invites', 'Stoa is invite-only for now. Every member can bring in ten people.'],
 ];
 
+/**
+ * The two ways in, the same pair at the top and the end: Sign up (the invite flow at /start, which takes the link or
+ * code a member sent) and Sign in, the word the header, the bar and every sign-in page use.
+ */
+const GO = `
+          <a class="wl-btn" href="/start">Sign up</a>
+          <a class="wl-btn wl-btn-2" href="/login">Sign in</a>
+        `;
+
 /** The page's <main>, for one Today's book. `botm` is { row, month } or null; `count` is the books Stoa knows. */
 export function landingMain({ today, botm, count }) {
   const parts = TEASER_PARTS();
@@ -68,11 +77,8 @@ export function landingMain({ today, botm, count }) {
       <section class="wl-hero" aria-labelledby="wl-h1">
         <h1 id="wl-h1" class="wl-h1">The best nonfiction, ranked in the open.</h1>
         <p class="wl-lede">Stoa ranks the books that founders, operators, investors and scientists actually recommend, shows you who recommends each one and why, and gives you the people to read them with.</p>
-        <div class="wl-go">
-          <a class="wl-btn" href="/login">Sign in</a>
-          <a class="wl-btn wl-btn-2" href="/discover">Look around</a>
-        </div>
-        <p class="wl-note">${INVITE_LINE}</p>
+        <div class="wl-go">${GO}</div>
+        <p class="wl-note">${INVITE_LINE} Or <a href="/discover">look around first</a>.</p>
       </section>
 ${cards.length ? `      <div class="wl-teaser">
         ${cards.join('\n        ')}
@@ -92,8 +98,8 @@ ${GETS.map(([t, p]) => `          <li><h3>${esc(t)}</h3><p>${esc(p)}</p></li>`).
       </section>
       <section class="wl-end" aria-labelledby="wl-end-h">
         <h2 id="wl-end-h" class="wl-h2">Stoa is invite-only for now</h2>
-        <p>${count ? `${count.toLocaleString('en-US')} books, and ` : ''}a small group of readers who want the best of them. Members each have ten invites: if someone sent you one, open their link to join. Already a member?</p>
-        <div class="wl-go"><a class="wl-btn" href="/login">Sign in</a></div>
+        <p>${count ? `${count.toLocaleString('en-US')} books, and ` : ''}a small group of readers who want the best of them. Members each have ten invites: if someone sent you one, sign up with it.</p>
+        <div class="wl-go">${GO}</div>
       </section>
     </main>
 `;

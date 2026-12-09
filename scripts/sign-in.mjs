@@ -102,8 +102,13 @@ ${siteHeader({ current: '', app: '', page: 'login' })}
           </header>
           <div class="kept" data-kept hidden><ul></ul><p></p></div>
           <div class="invite-only" data-invite-only hidden>
-            <p>For now, a member’s invite is the way in. Every member can invite ten people: if someone sent you a link, open it to make your account.</p>
-            <p><a class="button" href="/sign-in" data-swap>Sign in</a></p>
+            <p>For now, a member’s invite is the way in. Every member can invite ten people: paste the link they sent you, or its code, to make your account.</p>
+            <form class="invite-go" action="/start" method="get" novalidate hidden>
+              <div class="field"><label for="iv-code">Invite link or code</label><input id="iv-code" name="invite" required autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" enterkeyhint="go" maxlength="300" /></div>
+              <p class="form-status" role="status" aria-live="polite"></p>
+              <button type="submit">Continue</button>
+            </form>
+            <p class="invite-have">Already a member? <a href="/sign-in" data-swap>Sign in</a></p>
             <p class="auth-explore"><a href="/discover">Look around Stoa</a></p>
           </div>
           ${google('create')}

@@ -140,6 +140,21 @@ export const inviteGoogleHref = (code) => `/api/auth/google/start?${new URLSearc
 /** Invite-only Stoa with no invite on the page: the sign-up says so (the Worker marks the body). */
 export const inviteOnlyOf = (doc) => doc.body?.dataset.inviteOnly === '1';
 
+/**
+ * Sign up on invite-only Stoa (/start, Seph Dec 9): where a pasted invite goes. A member's invite link
+ * (…/invite/<code>) or its bare 12-character code opens the invite page; a club's invite link (…/join/<code>)
+ * opens the club's, as a club invite is a way in too. Anything else is null, so the field says so instead.
+ */
+export function inviteHref(typed) {
+  const text = String(typed ?? '').trim();
+  const stoa = /(?:^|\/)invite\/([A-Za-z0-9]{12})\/?(?:[?#].*)?$/.exec(text);
+  if (stoa) return `/invite/${stoa[1]}`;
+  const club = /(?:^|\/)join\/([A-Za-z0-9]{1,40})\/?(?:[?#].*)?$/.exec(text);
+  if (club) return `/join/${club[1]}`;
+  return /^[A-Za-z0-9]{12}$/.test(text) ? `/invite/${text}` : null;
+}
+export const INVITE_BAD = 'That doesn’t look like an invite. Paste the whole link a member sent you, or its 12-character code.';
+
 export const OFFLINE = 'We couldn’t reach Stoa. Check your connection and try again.';
 
 // ---- The page -------------------------------------------------------------------------------------------------
@@ -222,6 +237,27 @@ function start(doc, win) {
       newHere.hidden = true;
       invited.hidden = false;
     }
+    // Sign up with the invite a member sent: its link or code opens the invite page, which makes the account.
+    const go = pane.querySelector('form.invite-go');
+    if (go) {
+      go.hidden = false;
+      const field = go.querySelector('input');
+      const status = go.querySelector('.form-status');
+      field.addEventListener('input', () => {
+        status.textContent = '';
+        status.classList.remove('error');
+        field.removeAttribute('aria-invalid');
+      });
+      go.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const href = inviteHref(field.value);
+        if (href) return win.location.assign(href);
+        status.textContent = INVITE_BAD;
+        status.classList.add('error');
+        field.setAttribute('aria-invalid', 'true');
+        field.focus();
+      });
+    }
   }
   // The link to the other mode keeps ?to=.
   const swap = (m) => {
@@ -242,7 +278,7 @@ function start(doc, win) {
       e.preventDefault();
       win.history.pushState(null, '', a.getAttribute('href'));
       swap(modeHere());
-      if (desktop) panes[mode].querySelector('input[type="email"], input[name="name"]')?.focus();
+      if (desktop) panes[mode].querySelector('form:not([hidden]) input[type="email"], form:not([hidden]) input[name="name"], form.invite-go:not([hidden]) input')?.focus();
     });
   win.addEventListener('popstate', () => swap(modeHere()));
 
@@ -373,7 +409,7 @@ function start(doc, win) {
 
   // Create an account. A new one signs in here with the app's one-time link token, in this tab; an email that has an
   // account already gets the same "Check your email" step, with a sign-in link and code (§3 state 3).
-  const create = panes.create.querySelector('form');
+  const create = panes.create.querySelector('form.signin-password');
   run(create, join ? 'Joining' : 'Creating account', async (data, form) => {
     if (!data.password) delete data.password;
     if (join) {
@@ -439,7 +475,7 @@ function start(doc, win) {
   }
 
   // The email field takes focus on desktop only; on phones the keyboard stays down (§3 state 1).
-  if (desktop) panes[mode].querySelector('input[type="email"], input[name="name"]')?.focus();
+  if (desktop) panes[mode].querySelector('form:not([hidden]) input[type="email"], form:not([hidden]) input[name="name"], form.invite-go:not([hidden]) input')?.focus();
 
   // Signed in already (§3 state 6): only with the stoa_state hint, confirmed by the first /api call.
   if (/(?:^|; )stoa_state=in(?:;|$)/.test(doc.cookie))
