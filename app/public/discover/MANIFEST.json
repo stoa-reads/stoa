@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "a1e6b35a50a539815f8873ecf32ba1c4e15a5284",
+  "commit": "6cb8c2c543c1429bb15408a700d6261c0a214fbe",
   "files": {
     "subjects.mjs": {
       "from": "shared/discover/subjects.mjs",
