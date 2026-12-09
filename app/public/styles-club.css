@@ -2404,6 +2404,7 @@ display: grid;
 gap: 0;
 }
 .porch-aside > section {
+min-width: 0;
 padding: var(--s5) 0;
 background: none;
 border: 0;
@@ -8338,6 +8339,17 @@ align-items: start;
 }
 .round-read-list .muted {
 margin: 0;
+}
+.round-read-list .read-it-laurels {
+display: inline-flex;
+margin-top: var(--s1);
+}
+.round-read-list .read-it-laurels .ob-glyph svg {
+width: 18px;
+height: 18px;
+}
+.round-read-list .round-actions .link-button {
+justify-content: flex-start;
 }
 .round-words {
 margin: var(--s2) 0 0;

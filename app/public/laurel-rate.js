@@ -9,10 +9,13 @@ import { ratingWords, stars as laurelPicker } from './onboarding/stars.js';
  * jumps on a pick: it says the rating in words, or holds the slot empty when there is none (Juno on #655).
  * `onPick(value, { keyboard })` gets the laurels, or null when the shown laurel is tapped again.
  */
-export function laurelRate(title, current, onPick) {
+export function laurelRate(title, current, opts, onPick) {
+  // Older callers pass (title, current, onPick). `prefix` replaces "Now" ("Your rating: Liked it", rounds.js).
+  if (typeof opts === 'function') [opts, onPick] = [{}, opts];
+  const { prefix = 'Now' } = opts || {};
   const half = current > 0 && !Number.isInteger(current);
   const now = h('p', { class: 'laurel-now muted small' });
-  const say = (v) => (now.textContent = v ? `Now:\u00A0${ratingWords(v)}` : '\u00A0');
+  const say = (v) => (now.textContent = v ? `${prefix}:\u00A0${ratingWords(v)}` : prefix === 'Now' ? '\u00A0' : prefix);
   say(current);
   let pointer = false;
   const row = laurelPicker(title, half ? 0 : current || 0, (next) => {

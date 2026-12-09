@@ -18,7 +18,12 @@ test('a stored half checks no laurel; the Now line keeps its slot and says the r
   const src = read('laurel-rate.js');
   assert.match(src, /const half = current > 0 && !Number\.isInteger\(current\);/);
   assert.match(src, /laurelPicker\(title, half \? 0 : current \|\| 0,/);
-  assert.match(src, /const say = \(v\) => \(now\.textContent = v \? `Now:\\u00A0\$\{ratingWords\(v\)\}` : '\\u00A0'\);/);
+  // "Now" unless a caller names it ("Your rating", rounds.js); with no rating the slot holds a space, or that name.
+  assert.match(src, /const \{ prefix = 'Now' \} = opts \|\| \{\};/);
+  assert.match(
+    src,
+    /now\.textContent = v \? `\$\{prefix\}:\\u00A0\$\{ratingWords\(v\)\}` : prefix === 'Now' \? '\\u00A0' : prefix/,
+  );
   assert.match(src, /\(next\) => \{\s*say\(next\);/);
   assert.ok(!src.includes('.remove()'), 'the line is never taken out');
   assert.ok(!src.includes('laurelGlyphs'), 'no rounded-up laurels on the Now line');
