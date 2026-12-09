@@ -2464,9 +2464,14 @@ export function library(site) {
               : [],
           )
         : null,
-      goalCard(),
-      // Year in review (Nov 29): December 1 to January 15, under the goal; the member's own, shared only as an image they send.
-      data ? yearCard({ books: books(), goals: data.goals, subjectOf: (b) => site.subjectOf?.(b) || null, closeOthers: closeSheet }) : null,
+      // The goal and Year in review side by side on a wide screen, one over the other on a phone (UX audit Dec 9).
+      h(
+        'div',
+        { class: 'lib-cards' },
+        goalCard(),
+        // Year in review (Nov 29): December 1 to January 15, under the goal; the member's own, shared only as an image they send.
+        data ? yearCard({ books: books(), goals: data.goals, subjectOf: (b) => site.subjectOf?.(b) || null, closeOthers: closeSheet }) : null,
+      ),
       ...(rows() ? [coverRow('reading'), coverRow('want')] : [readingShelf(), nextUp()]),
       readSection(),
       dnfSection(),

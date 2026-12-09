@@ -28,7 +28,15 @@ test('each part is headed by an h2 on --h-sub in the display face', () => {
     "h('h2', { id: 'signin-with-title' }",
   ])
     // Sign in with is off the first load (sign-in-with.js), headed the same way.
-    assert.ok((app + readFileSync(new URL('../public/sign-in-with.js', import.meta.url), 'utf8')).includes(head), head);
+    // Password is off the first load too (settings-layout.js, Dec 9).
+    assert.ok(
+      (
+        app +
+        readFileSync(new URL('../public/sign-in-with.js', import.meta.url), 'utf8') +
+        readFileSync(new URL('../public/settings-layout.js', import.meta.url), 'utf8')
+      ).includes(head),
+      head,
+    );
   assert.doesNotMatch(app, /id: 'account-title', class: 'sr-only'/);
 });
 

@@ -545,8 +545,10 @@ function slipTargets(ix, q) {
   const out = [];
   for (const w of open) {
     if (out.length === SLIP_WORDS) break;
-    const mine = [...slipStarts(w, q.length === 1)].map(ix.shardOf).filter((k) => ix.shardSet.has(k) && !own.has(k) && !extra.has(k));
-    if (extra.size + new Set(mine).size > (q.length === 1 ? SLIP_SHARDS_ONE : SLIP_SHARDS)) continue; // too many for this word: try the next
+    // The caps count two-letter families, not files: a family split into three-letter shards (SPLIT_CAP) costs
+    // a guess one small file, so finer shards never cost a word its slip.
+    const mine = [...slipStarts(w, q.length === 1)].map(ix.shardOf).filter((k) => ix.shardSet.has(k) && !own.has(k)).map((k) => k.slice(0, 2));
+    if (new Set([...extra, ...mine]).size > (q.length === 1 ? SLIP_SHARDS_ONE : SLIP_SHARDS)) continue; // too many for this word: try the next
     mine.forEach((k) => extra.add(k));
     out.push(w);
   }

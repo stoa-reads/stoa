@@ -139,7 +139,11 @@ export function placeWords(places = []) {
 }
 
 export const CHUNK = 32; // rows per search/r/<n>.json
-export const SPLIT_CAP = 24 * 1024; // a two-letter shard bigger than this (gz) splits into three-letter ones
+// A two-letter shard bigger than this (gz) splits into three-letter ones. 4 KB, not 24: a one-word slip
+// ("eocnomics") may load up to 40 shards for the letter that could go first, and at twice batch 1 those
+// two-letter shards summed to 150.3 KB with the core and rows, over Forge's 150. Split, it loads only the
+// three-letter shard each guess needs: 114.5 KB worst, core +1.1 KB (test/shards.test.mjs).
+export const SPLIT_CAP = 4 * 1024;
 const ARTICLE = /^(the|a|an)$/;
 
 /**

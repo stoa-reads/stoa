@@ -338,6 +338,10 @@ a:focus-visible>.cv-box{transform:translateY(-2px)}
   :where(.dh-rails) .rank:not(.soc-list):not(.one) li{grid-template-columns:32px 80px minmax(0,1fr)}
   :where(.dh-rails) .rank:not(.soc-list):not(.one) .sv-ri{grid-column:3;flex-direction:row;gap:0 16px;margin-top:4px}
 }
+/* UX audit Dec 9 (Juno): on a wide screen a row's last, part-shown tile fades out at the right edge while there's more
+   to see (row-arrows.js sets data-more), so it reads as more to come instead of a cut-off card; on a phone the peek
+   alone says swipe. At the end of the row the fade goes and the last tile shows whole. */
+@media (min-width:900px){:where(.dh-rails) :is(.rail,.path)[data-more]{-webkit-mask-image:linear-gradient(90deg,black calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,black calc(100% - 64px),transparent)}}
 /* shared:discover-rails end */
 /* The Society preview (N1-1): the same row without the numeral, one column, under a Newsreader h2. */
 .soc .soc-ed{margin:48px 0 8px}
@@ -880,7 +884,7 @@ html:not(.d-view) [data-discover] .qs,html:not(.d-view) [data-discover] .qs-subs
 :root{--laurel:#3e6b3a;--laurel-off:.3}@media (prefers-color-scheme:dark){:root{--laurel:#8fbf86;--laurel-off:.4}}
 :root{--ob-laurel:var(--laurel);--ob-ink:var(--ink);--ob-mut:var(--mut);--ob-line:var(--rule);--ob-rule:var(--rule);--ob-bg:var(--bg);--ob-surface:var(--bg);--ob-hover:var(--soft);--ob-accent:var(--acc);--ob-on-accent:var(--acc-ink);--ob-link:var(--link);--ob-error:var(--ink);--ob-font:'Public Sans','Public Sans Fallback',system-ui,sans-serif;--ob-display:Newsreader,serif;--ob-radius:var(--r-control);--ob-col:40rem}
 /* The shared library module (shared/library/, SPEC-LIBRARY L4): My books at /me/books. Its stylesheet reads only --lib-* properties, mapped here to .com's tokens so they follow dark mode. */
-:root{--lib-ink:var(--ink);--lib-mut:var(--mut);--lib-line:var(--rule);--lib-bg:var(--bg);--lib-surface:var(--bg);--lib-sunk:var(--soft);--lib-accent:var(--acc);--lib-on-accent:var(--acc-ink);--lib-error:var(--ink);--lib-font:'Public Sans','Public Sans Fallback',system-ui,sans-serif;--lib-display:Newsreader,'Newsreader Fallback','Newsreader Fallback Noto',serif;--lib-radius:var(--r-control);--lib-cover-radius:2px;--lib-sheet-radius:var(--r-card);--lib-lift:var(--shadow);--lib-lift-border:transparent;--lib-scrim:rgba(0,0,0,.45);--lib-on-cover:#fff;--lib-backdrop:rgba(0,0,0,.4);--lib-bottom:16px;--lib-sticky-top:0px;--lib-gap:.75rem;--lib-stone:#dcdfe3;--lib-stone-edge:#c4c8ce}
+:root{--lib-ink:var(--ink);--lib-mut:var(--mut);--lib-line:var(--rule);--lib-bg:var(--bg);--lib-surface:var(--bg);--lib-sunk:var(--soft);--lib-accent:var(--acc);--lib-on-accent:var(--acc-ink);--lib-fill:var(--fill);--lib-on-fill:var(--on-fill);--lib-error:var(--ink);--lib-font:'Public Sans','Public Sans Fallback',system-ui,sans-serif;--lib-display:Newsreader,'Newsreader Fallback','Newsreader Fallback Noto',serif;--lib-radius:var(--r-control);--lib-cover-radius:2px;--lib-sheet-radius:var(--r-card);--lib-lift:var(--shadow);--lib-lift-border:transparent;--lib-scrim:rgba(0,0,0,.45);--lib-on-cover:#fff;--lib-backdrop:rgba(0,0,0,.4);--lib-bottom:16px;--lib-sticky-top:0px;--lib-gap:.75rem;--lib-stone:#dcdfe3;--lib-stone-edge:#c4c8ce}
 @media (prefers-color-scheme:dark){:root{--lib-lift:none;--lib-lift-border:var(--rule);--lib-glyph-off:#3d4046;--lib-stone:#2b2e34;--lib-stone-edge:#3d4046}}
 .lib-cv>.cv-box{width:100%;height:100%;box-shadow:none}
 /* In My books every typeset cover keeps its title, whatever its size (Juno on #361): the wall's and the rail's at their step. Thumbs beside their own title (Next up, the sheets) are tone only (M1, library.css). */

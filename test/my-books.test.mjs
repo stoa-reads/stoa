@@ -292,7 +292,8 @@ test('UX audit row 6: with the shelf on, Reading now and Want to read are rows o
   const lib = read('shared/library/library.js');
   // One switch in the page: the cover rows, or the list's Reading now and Want to read, unchanged.
   assert.match(lib, /const rows = \(\) => hasV3 && !asList;/);
-  assert.match(lib, /goalCard\(\),\n(?:      \/\/ Year in review[^\n]*\n      data \? yearCard\([^\n]*\n)?      \.\.\.\(rows\(\) \? \[coverRow\('reading'\), coverRow\('want'\)\] : \[readingShelf\(\), nextUp\(\)\]\),\n      readSection\(\),/);
+  // The goal and Year in review cards share one .lib-cards box (side by side from 900px, Dec 9 UX audit).
+  assert.match(lib, /\{ class: 'lib-cards' \},\n        goalCard\(\),\n(?:        \/\/ Year in review[^\n]*\n        data \? yearCard\([^\n]*\n)?      \),\n      \.\.\.\(rows\(\) \? \[coverRow\('reading'\), coverRow\('want'\)\] : \[readingShelf\(\), nextUp\(\)\]\),\n      readSection\(\),/);
   assert.doesNotMatch(lib, /function topShelf|site\.shelf3Top\(|\.lib-top/);
   const row = lib.slice(lib.indexOf('function coverRow(shelf)'), lib.indexOf('// A width that changes the number of columns'));
   // The same books in the same order as before: newest start first, and Want to read in the reader's own order.

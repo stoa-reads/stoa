@@ -4,16 +4,21 @@
 .tst {
   /* A screen tall from the first paint, so the footer never shows and then gets pushed down (CLS). */
   min-height: 100svh;
-  max-width: 70rem;
-  margin: 0 auto;
+  /* The page's own width, as every page's (UX audit Dec 9): a narrower centred column put Your taste 40 px inside the
+     header's left edge on a wide screen. */
+  max-width: none;
+  margin: 0;
   padding: 1rem 0 2rem;
   color: var(--lib-ink);
   font-family: var(--lib-font);
 }
 
+/* The page title's scale, as My Shelf, Settings and Discover draw theirs: 32 px on a phone, 44 px at 1366 (UX audit
+   Dec 9; it was 28 px everywhere). */
 .tst-h1 {
   margin: 0 0 1.5rem;
-  font: 500 1.75rem / 2.125rem var(--lib-display);
+  font: 500 clamp(2rem, 1.7rem + 1.3vw, 2.75rem) / 1.1 var(--lib-display);
+  letter-spacing: -0.01em;
 }
 
 .tst-sr {
