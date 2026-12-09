@@ -782,8 +782,21 @@ main {
   font: 400 16px / 24px var(--font-ui);
   color: var(--color-ink);
 }
-.invite-only .button {
+.invite-only .button,
+.invite-go button {
   width: 100%;
+}
+/* Sign up with an invite: the field reads left to right like every other form; the status sits by it. */
+.invite-go {
+  margin: 0 0 var(--s4);
+  text-align: left;
+}
+.invite-go .field + .form-status:not(:empty) {
+  margin: calc(-1 * var(--s2)) 0 var(--s3);
+}
+.invite-only .invite-have {
+  font-size: var(--t-ui);
+  color: var(--color-ink-soft);
 }
 .invite-only .auth-explore {
   margin: 0;

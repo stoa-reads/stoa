@@ -31,12 +31,17 @@ const I_CARET =
  */
 export function siteHeader({ current = 'discover', app = '', page = '', signin = true, tab = TAB_OF[current] || '' } = {}) {
   const here = (k) => (current === k || (k === 'discover' && (current === 'list' || current === 'under')) ? ' aria-current="page"' : '');
+  // Invite-only Stoa: a member's ten invites are one tap from the account rows, not only Settings' first card (Seph, Dec 9).
+  const inv = inviteOnlyOn() ? `<a href="${app}/settings#invites"%s>Invite friends</a>` : '';
+  // Developer keys for the Stoa SDK (Settings' keys card, DEV_API) sit under Account too (Seph, Dec 9). The link lands on
+  // the card's heading, never its field, so a phone's keyboard stays down on arrival (app.js focuses a hash target's input).
+  const keys = `<a href="${app}/settings#keys-h"%s>Developer keys</a>`;
   const account = signin
     ? `<a class="hd-a" href="/api/session/start?to=%2F" data-session-signin data-signed-out-only>Sign in</a>
         <a class="hd-join" href="/start" data-signed-out-only>Create free account</a>
         <a class="hd-a" href="/me/shelf" data-signed-in-only${here('mybooks')}>My Shelf</a>
         <a class="hd-a hd-taste" href="/taste" data-signed-in-only${here('taste')}>Your taste</a>
-        <span class="hd-dm hd-am" data-signed-in-only><button class="hd-a hd-am-b" type="button" aria-expanded="false" aria-controls="am">Account<span class="hd-dm-b" aria-hidden="true">${I_CARET}</span></button><div class="dm am" id="am" hidden><a href="${app}/settings">Settings</a><button type="button" data-signout>Sign out</button></div></span>`
+        <span class="hd-dm hd-am" data-signed-in-only><button class="hd-a hd-am-b" type="button" aria-expanded="false" aria-controls="am">Account<span class="hd-dm-b" aria-hidden="true">${I_CARET}</span></button><div class="dm am" id="am" hidden>${inv.replace('%s', '')}${keys.replace('%s', '')}<a href="${app}/settings">Settings</a><button type="button" data-signout>Sign out</button></div></span>`
     : `<a class="hd-a" href="${app}/login">Sign in</a>
         <a class="hd-join" href="/start">Create free account</a>`;
   // The phone menu's account rows (§3): My Shelf or Sign in as a main row; Create free account, Settings and Sign out
@@ -51,7 +56,7 @@ export function siteHeader({ current = 'discover', app = '', page = '', signin =
 `;
   const pmAccount = signin
     ? `<a class="pm-a" href="/taste" data-signed-in-only${here('taste')}>Your taste</a>
-          <div class="pm-ft"><a class="pm-join" href="/start" data-signed-out-only>Create free account</a><a href="${app}/settings" data-signed-in-only>Settings</a><button type="button" data-signout data-signed-in-only>Sign out</button></div>`
+          <div class="pm-ft"><a class="pm-join" href="/start" data-signed-out-only>Create free account</a>${inv.replace('%s', ' data-signed-in-only')}${keys.replace('%s', ' data-signed-in-only')}<a href="${app}/settings" data-signed-in-only>Settings</a><button type="button" data-signout data-signed-in-only>Sign out</button></div>`
     : `<div class="pm-ft"><a href="/start">Create free account</a></div>`;
   // A featured Best of (discover-parts setFeature) is a top-level link before Today's book, and a phone menu row.
   const f = getFeature();

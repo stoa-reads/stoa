@@ -152,11 +152,15 @@ test('invite-only on: the light sign-up is marked, so it says an invite is neede
   assert.match(html, /<div class="invite-only" data-invite-only hidden>/);
 });
 
-test('the landing page: what Stoa is, Sign in, the two teasers, nothing personal', () => {
+test('the landing page: what Stoa is, Sign up and Sign in, the two teasers, nothing personal', () => {
   const today = { id: 'a', title: 'The <Book>', by: 'A. Writer', path: '/book/a', cover: '123', proof: 'Picked by many' };
   const html = landingMain({ today, botm: { row: { ...today, title: 'Month' }, month: '2026-12' }, count: 9086 });
   assert.match(html, /<h1 id="wl-h1" class="wl-h1">/);
   assert.match(html, /href="\/login">Sign in</);
+  // Sign up beside Sign in, at the top and at the end (Seph, Dec 9): Sign up is the invite flow at /start.
+  assert.equal((html.match(/<a class="wl-btn" href="\/start">Sign up<\/a>\s*<a class="wl-btn wl-btn-2" href="\/login">Sign in<\/a>/g) || []).length, 2);
+  assert.doesNotMatch(html, /Log in|Login/);
+  assert.match(html, /<a href="\/discover">look around first<\/a>/);
   assert.match(html, />Today’s book<\/h2>/);
   assert.match(html, /Stoa’s book of the month for December/);
   assert.match(html, /The &lt;Book&gt;/);
@@ -183,10 +187,17 @@ test('invite-only build: no Create free account in the header or phone menu, Sig
     const html = siteHeader({ current: '' });
     assert.doesNotMatch(html, /Create free account/);
     assert.match(html, />Sign in</);
+    // A member's invites are one tap away: the Account menu and the phone menu, signed in only (Seph, Dec 9).
+    assert.match(html, /<div class="dm am" id="am" hidden><a href="\/settings#invites">Invite friends<\/a><a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a>/);
+    assert.match(html, /<div class="pm-ft">[\s\S]*<a href="\/settings#invites" data-signed-in-only>Invite friends<\/a><a href="\/settings#keys-h" data-signed-in-only>Developer keys<\/a><a href="\/settings" data-signed-in-only>Settings<\/a>/);
   } finally {
     setInviteOnly(false);
   }
   assert.match(siteHeader({ current: '' }), /Create free account/);
+  assert.doesNotMatch(siteHeader({ current: '' }), /Invite friends/);
+  // Developer keys sits under Account whatever the invite switch, on the card's heading (no field focus on arrival).
+  assert.match(siteHeader({ current: '' }), /<div class="dm am" id="am" hidden><a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a>/);
+  assert.ok(readFileSync(new URL('../app/public/dev-keys.js', import.meta.url), 'utf8').includes("h('h2', { id: 'keys-h' }, 'Developer keys')"));
 });
 
 test('invite-only build: the sign-up prompts become Sign in with one shared invite line (Juno, Dec 2)', async () => {
@@ -194,7 +205,8 @@ test('invite-only build: the sign-up prompts become Sign in with one shared invi
   const { inviteOnlyBuild } = await import('../scripts/invite-flag.mjs');
   assert.equal(INVITE_LINE, 'Have an invite? Open the link you were sent to join.');
   assert.match(SIGN_IN, new RegExp(`<p class="auth-switch inline" data-invite-only hidden>${INVITE_NEW_HERE.replace(/[?.]/g, '\\$&')}</p>`));
-  assert.ok(landingMain({ today: null, botm: null, count: 1 }).includes(INVITE_LINE));
+  // The landing's note says invite-only; its Sign up is where the invite goes (Juno on #10).
+  assert.ok(landingMain({ today: null, botm: null, count: 1 }).includes('<p class="wl-note">Stoa is invite-only for now. Or <a href="/discover">look around first</a>.</p>'));
   const shelf = read('me/shelf/index.html');
   if (inviteOnlyBuild()) {
     assert.ok(shelf.includes(`<p class="lib-line lib-have lib-invite">${INVITE_LINE}</p>`));
@@ -207,4 +219,19 @@ test('invite-only /start: the tab title follows the card heading, never "Create 
   const client = readFileSync(new URL('../scripts/sign-in/client.mjs', import.meta.url), 'utf8');
   assert.match(client, /const created = !paired && inviteOnlyOf\(doc\) \? 'Stoa is invite-only' :/);
   assert.match(client, /doc\.title = m === 'create' \? `\$\{created\}, StoaReads`/);
+});
+
+test('Sign up on invite-only /start: a pasted invite link or code opens its invite page (Seph, Dec 9)', async () => {
+  const { inviteHref, INVITE_BAD } = await import('../scripts/sign-in/client.mjs');
+  assert.equal(inviteHref('https://stoareads.com/invite/AbCdEf123456'), '/invite/AbCdEf123456');
+  assert.equal(inviteHref('  stoareads.com/invite/AbCdEf123456/?x=1 '), '/invite/AbCdEf123456');
+  assert.equal(inviteHref('AbCdEf123456'), '/invite/AbCdEf123456');
+  assert.equal(inviteHref('https://stoareads.com/join/Club42'), '/join/Club42');
+  for (const bad of ['', 'hello', 'AbCdEf12345', 'https://evil.example/invite/short', 'javascript:alert(1)', '/invite/AbCdEf123456/../x'])
+    assert.equal(inviteHref(bad), null, bad);
+  assert.match(INVITE_BAD, /12-character code/);
+  // The field is in the invite-only panel, hidden until the page knows it is invite-only; Sign in stays under it.
+  assert.match(SIGN_IN, /<div class="invite-only" data-invite-only hidden>[\s\S]*<form class="invite-go" method="post" action="\/si\/held\?new=1" novalidate hidden>[\s\S]*<label for="iv-code">Invite link or code<\/label>[\s\S]*Already a member\? <a href="\/sign-in" data-swap>Sign in<\/a>/);
+  // The create form is still the one the sign-up wiring takes, never the invite field's form.
+  assert.match(readFileSync(new URL('../scripts/sign-in/client.mjs', import.meta.url), 'utf8'), /const create = panes\.create\.querySelector\('form\.signin-password'\);/);
 });

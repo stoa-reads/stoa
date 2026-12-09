@@ -36,7 +36,7 @@ test('the shared render is pure: no DOM, no fetch, imports only discover-parts',
 
 test('app: Settings and the plain Sign in follow the host origin', () => {
   const h = siteHeader({ app: '' });
-  assert.match(h, /<div class="dm am" id="am" hidden><a href="\/settings">Settings<\/a><button type="button" data-signout>Sign out<\/button><\/div>/);
+  assert.match(h, /<div class="dm am" id="am" hidden><a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a><button type="button" data-signout>Sign out<\/button><\/div>/);
   assert.match(h, /<a href="\/settings" data-signed-in-only>Settings<\/a>/);
   assert.doesNotMatch(h, /stoareads\.app/);
 });
