@@ -212,7 +212,8 @@ test('the header has one menu, Discover (DIRECTION §1), and the footer is the t
   assert.deepEqual([...footer.matchAll(/<a href="[^"]+">([^<]+)<\/a>/g)].map((m) => m[1]), ['Book of the month', 'About', ...((await import('../scripts/grade.mjs')).gradesOn() ? ['How Stoa grades'] : []), 'Help', 'Privacy', 'Terms', 'Contact']); // How Stoa grades once grades show (site-footer.mjs); SPEC-SHELL §4, plus Help (UX-14, Juno); the Society is parked and linked from nowhere
   assert.match(footer, /<p class="ft-tag">Where great minds meet\.<\/p>/);
   // Leaving the top level: the Account menu holds it above Settings first.
-  assert.match(header, /<div class="dm am" id="am" hidden><a href="[^"]*\/settings">Settings<\/a>/);
+  // Invite friends and Developer keys (Seph, Dec 9) may come first; each is a part of Settings.
+  assert.match(header, /<div class="dm am" id="am" hidden>(?:<a href="[^"]*\/settings#[a-z-]+">[^<]+<\/a>)*<a href="[^"]*\/settings">Settings<\/a>/);
 });
 
 test('every link on Discover goes to a page the build writes', () => {
@@ -222,7 +223,7 @@ test('every link on Discover goes to a page the build writes', () => {
     // Pages the build writes, or hand-written ones in site/ (/start).
     return p === '' || Boolean(files[`site${p}/index.html`] || files[`site${p}`]) || existsSync(new URL(`../site${p}/index.html`, import.meta.url));
   };
-  const internal = [...on.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).filter((h) => !/^\/(fonts|css|img|favicon|api)\b/.test(h) && !h.startsWith('//') && !['/clubs', '/help', '/explore', '/clubs/new', '/settings', '/today'].includes(h.split('?')[0]) && !/^\/(save|read|finished)\//.test(h)); // the app's, in the one-site mode (worker/one-site.js): /clubs, /help, Read with others' /explore and /clubs/new (P1 #1), and each book's /save/, /read/ and /finished/ (F7)
+  const internal = [...on.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).filter((h) => !/^\/(fonts|css|img|favicon|api)\b/.test(h) && !h.startsWith('//') && !['/clubs', '/help', '/explore', '/clubs/new', '/settings', '/today'].includes(h.split(/[?#]/)[0]) && !/^\/(save|read|finished)\//.test(h)); // the app's, in the one-site mode (worker/one-site.js): /clubs, /help, Read with others' /explore and /clubs/new (P1 #1), and each book's /save/, /read/ and /finished/ (F7)
   const missing = [...new Set(internal)].filter((h) => !exists(h));
   assert.deepEqual(missing, []);
 });
@@ -290,7 +291,7 @@ test('reduced motion turns off the only two motions, and there is no pill radius
 test('signed in on a wide screen: My books and Your taste one click, Settings and Sign out under one Account menu (UX-13, Juno)', async () => {
   const { readingRoomHeader } = await import('../scripts/reading-room.mjs');
   const h = readingRoomHeader({ signin: true });
-  assert.match(h, /<a class="hd-a" href="\/me\/shelf" data-signed-in-only>My Shelf<\/a>\s*<a class="hd-a hd-taste" href="\/taste" data-signed-in-only>Your taste<\/a>\s*<span class="hd-dm hd-am" data-signed-in-only><button class="hd-a hd-am-b" type="button" aria-expanded="false" aria-controls="am">Account<span class="hd-dm-b" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><\/button><div class="dm am" id="am" hidden><a href="\/settings">Settings<\/a><button type="button" data-signout>Sign out<\/button><\/div><\/span>/);
+  assert.match(h, /<a class="hd-a" href="\/me\/shelf" data-signed-in-only>My Shelf<\/a>\s*<a class="hd-a hd-taste" href="\/taste" data-signed-in-only>Your taste<\/a>\s*<span class="hd-dm hd-am" data-signed-in-only><button class="hd-a hd-am-b" type="button" aria-expanded="false" aria-controls="am">Account<span class="hd-dm-b" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><\/button><div class="dm am" id="am" hidden>(?:<a href="\/settings#invites">Invite friends<\/a>)?<a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a><button type="button" data-signout>Sign out<\/button><\/div><\/span>/);
   // Sign out is in the header (the Account menu) and the phone menu, never both hidden; the old peer links are gone.
   assert.doesNotMatch(h, /hd-acct|hd-wide|>Account<\/a>/);
   assert.equal((h.match(/data-signout/g) || []).length, 2);

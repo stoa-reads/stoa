@@ -30,7 +30,7 @@
 .wl-steps h3,.wl-grid h3{margin:0 0 8px;font-size:21px;line-height:1.25}
 .wl-steps p,.wl-grid p{margin:0;font-size:16px;line-height:25px;color:var(--ink)}
 .wl-more{margin:28px 0 0;font-size:15px}
-.wl-more a,.wl-end a:not(.wl-btn){color:var(--link)}
+.wl-more a,.wl-note a,.wl-end a:not(.wl-btn){color:var(--link)}
 .wl-grid{list-style:none;margin:0;padding:0;display:grid;gap:24px}
 @media (min-width:640px){.wl-grid{grid-template-columns:1fr 1fr}}
 @media (min-width:1000px){.wl-grid{grid-template-columns:repeat(3,1fr);gap:32px 40px}}
