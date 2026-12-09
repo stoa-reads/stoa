@@ -61,8 +61,9 @@ html.pm-open,html.pm-open body{overflow:hidden}
 /* The nav's gaps are flex gaps, so a hidden signed-in or signed-out twin takes none, whatever the order (Discover,
    Browse, Clubs, then Best of and Today's book, as the phone's tabs run; Juno, Dec 9 audit). A chevron's 44 px box
    already gives the next link room, so that link sits 6 px closer: after Discover always, after Clubs where its
-   chevron shows (signed in, in the mode). Between 900 and 1279 px the gaps tighten. */
-.hd-nav{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap}
+   chevron shows (signed in, in the mode). Between 900 and 1279 px the gaps tighten. Under 900 the nav is hidden
+   (site-header.css), so it is a flex row only from 900. */
+@media (min-width:900px){.hd-nav{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap}}
 .hd-nav>.hd-dm:first-child+a,:root[data-one][data-signed-in] .hd-nav>.hd-cm+*{margin-left:-6px}
 @media (min-width:900px) and (max-width:1279.98px){.hd .hd-in{gap:16px}.hd-nav{column-gap:20px}}
 .dm.cm{width:320px;max-width:calc(100vw - 32px);padding:16px 20px 12px}

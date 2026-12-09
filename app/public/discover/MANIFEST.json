@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "98154d21a2a297e260df23cfc352a3a95678d7a8",
+  "commit": "b8f63040022bbc0bc8b51872c559fb10a076d4f5",
   "files": {
     "subjects.mjs": {
       "from": "shared/discover/subjects.mjs",
@@ -16,7 +16,7 @@
     },
     "menu.css": {
       "from": "shared/discover/menu.css",
-      "sha256": "55efdd558e1d40d940f8985e30b14eb0332ebc453572dc7a772522ae4272169e"
+      "sha256": "af8380203a1723aab1460853128353d073e0be49245d3ce86b36b5ab793a9ce0"
     },
     "rails.css": {
       "from": "shared/discover/rails.css",
