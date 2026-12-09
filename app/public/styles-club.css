@@ -4219,6 +4219,10 @@ color: var(--color-ink-soft);
 .lobby form .field:last-of-type {
 margin-bottom: var(--s4);
 }
+.lobby-head + .lobby-next {
+grid-template-columns: minmax(0, 1fr);
+max-width: 40rem;
+}
 .your-clubs {
 margin: var(--s5) 0 0;
 padding: 0;

@@ -6021,6 +6021,13 @@ button.on-panel-button:hover {
   padding: 0;
 }
 
+/* No club yet (UX audit Dec 9, Juno): the three ways in are one list under the lede at every width, as on a phone,
+   not three narrow columns with the page's right half empty. */
+.lobby-head + .lobby-next {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 40rem;
+}
+
 .lobby-next-link {
   display: flex;
   gap: var(--s3);
