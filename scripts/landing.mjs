@@ -1,6 +1,6 @@
 // The signed-out landing page (Dec 2 2026): with Stoa invite-only, someone who isn't signed in gets this
 // at / instead of the member's Home. It says what Stoa is and how it works, teases Today's book and the Book of the Month,
-// and offers Sign up (/start: the invite link or code a member sent) beside Sign in (Seph, Dec 9). Every other page stays readable signed out (the pick on the
+// and offers Sign up (/start: the invite link or code a member sent) beside Sign in (Dec 9). Every other page stays readable signed out (the pick on the
 // decision card, 14:33 UTC Dec 2): book, list, people and genre pages still open from search and shared links.
 //
 // One page per Today's book candidate, site/_welcome/NN.txt, in the same order as site/_home/NN.txt, so the Worker serves
