@@ -6654,6 +6654,10 @@ button.row-act {
 .keys-card h2 {
   font-size: var(--t-item);
 }
+/* The Account menu's Invite friends and Developer keys land on these headings: room above, not flush to the edge. */
+.keys-card h2[id] {
+  scroll-margin-top: var(--s8);
+}
 
 .keys-list {
   list-style: none;
