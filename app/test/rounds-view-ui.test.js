@@ -56,7 +56,9 @@ test('Home asks once, after the club meets, and only for a pick the club can see
     r,
     /canShare\(r\) && !mine\.promptDone && !mine\.shareback \? sharebackForm\(r, \{ onDone: draw, notNow: true \}\) : null,/,
   );
-  assert.match(r, /field\(`What would you tell the club about \$\{round\.mine\.book\.title\}\?`, body\)/);
+  // The label is short (Juno, #11); the textarea's accessible name still names the book.
+  assert.match(r, /field\('What would you tell the club\?', body\)/);
+  assert.match(r, /'aria-label': `What would you tell the club about \$\{round\.mine\.book\.title\}\?`/);
   assert.match(r, /'Not now'/);
   assert.match(r, /\{ promptDone: true \}/);
   assert.match(r, /maxlength: SHAREBACK_MAX/);
@@ -100,7 +102,8 @@ test('Our shelf groups each round under its date, picks shown only, each opening
 
 test('a hidden pick keeps its own words on the gathering page, for that member only (Vera, #425)', () => {
   const src = readFileSync(new URL('../public/rounds.js', import.meta.url), 'utf8');
-  assert.match(src, /r\.mine\?\.shareback && !r\.sharebacks\.some\(\(s\) => s\.mine\)/);
+  // Words or laurels (Seph, Dec 9): either keeps the member's own entry on the page.
+  assert.match(src, /\(r\.mine\.shareback \|\| r\.mine\.rating != null\) && !r\.sharebacks\.some\(\(s\) => s\.mine\)/);
   assert.match(src, /name: 'You', body: r\.mine\.shareback, mine: true, onlyYou: true/);
   assert.match(src, /'Only you can see this\. Show your pick to share it with the club\.'/);
   // Edit needs the pick shown (server rule), so only Delete is offered for it.

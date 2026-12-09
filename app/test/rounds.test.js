@@ -399,6 +399,9 @@ test('§5: a marker sent through every route, error paths included, reaches no l
     await org('POST', `/api/club/rounds/${id}/end`, {});
     await ana('PUT', `/api/club/rounds/${id}/shareback`, { body: MARK });
     await ana('PUT', `/api/club/rounds/${id}/shareback`, { body: `${MARK}${'x'.repeat(700)}` });
+    await ana('PUT', `/api/club/rounds/${id}/rating`, { rating: MARK });
+    await ana('PUT', `/api/club/rounds/${id}/rating`, { rating: 4, [MARK]: MARK });
+    await ana('DELETE', `/api/club/rounds/${id}/rating`);
     await ana('GET', '/api/club/round?gathering=x');
     await ana('DELETE', `/api/club/rounds/${id}/shareback`);
     await ana('DELETE', `/api/club/rounds/${id}/pick`);
