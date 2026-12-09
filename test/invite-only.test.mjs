@@ -202,7 +202,8 @@ test('invite-only build: the sign-up prompts become Sign in with one shared invi
   const { inviteOnlyBuild } = await import('../scripts/invite-flag.mjs');
   assert.equal(INVITE_LINE, 'Have an invite? Open the link you were sent to join.');
   assert.match(SIGN_IN, new RegExp(`<p class="auth-switch inline" data-invite-only hidden>${INVITE_NEW_HERE.replace(/[?.]/g, '\\$&')}</p>`));
-  assert.ok(landingMain({ today: null, botm: null, count: 1 }).includes(INVITE_LINE));
+  // The landing's note says invite-only; its Sign up is where the invite goes (Juno on #10).
+  assert.ok(landingMain({ today: null, botm: null, count: 1 }).includes('<p class="wl-note">Stoa is invite-only for now. Or <a href="/discover">look around first</a>.</p>'));
   const shelf = read('me/shelf/index.html');
   if (inviteOnlyBuild()) {
     assert.ok(shelf.includes(`<p class="lib-line lib-have lib-invite">${INVITE_LINE}</p>`));

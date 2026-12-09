@@ -11,7 +11,6 @@ import { readingRoomHead, readingRoomHeader, readingRoomFooter, todayCard, botmC
 
 export { LANDING_DIR } from '../worker/invite.js';
 import { LANDING_DIR } from '../worker/invite.js';
-import { INVITE_LINE } from '../shared/discover/discover-parts.mjs';
 export const LANDING_CSS = '/css/landing.css';
 
 const esc = (s) =>
@@ -78,7 +77,7 @@ export function landingMain({ today, botm, count }) {
         <h1 id="wl-h1" class="wl-h1">The best nonfiction, ranked in the open.</h1>
         <p class="wl-lede">Stoa ranks the books that founders, operators, investors and scientists actually recommend, shows you who recommends each one and why, and gives you the people to read them with.</p>
         <div class="wl-go">${GO}</div>
-        <p class="wl-note">${INVITE_LINE} Or <a href="/discover">look around first</a>.</p>
+        <p class="wl-note">Stoa is invite-only for now. Or <a href="/discover">look around first</a>.</p>
       </section>
 ${cards.length ? `      <div class="wl-teaser">
         ${cards.join('\n        ')}
