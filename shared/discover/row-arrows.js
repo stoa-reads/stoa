@@ -39,7 +39,7 @@ export function addArrows(head, row, win = globalThis) {
     next.disabled = row.scrollLeft >= max - 1;
     // While there's more to the right, the row's edge fades on a wide screen (rails.css), so the part-shown tile reads
     // as more to come and not as a tile cut off (UX audit Dec 9).
-    row.toggleAttribute('data-more', max > 1 && row.scrollLeft < max - 1);
+    row.toggleAttribute?.('data-more', max > 1 && row.scrollLeft < max - 1);
   };
   const still = () => win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   // A press moves by the whole tiles that fit (tile plus gap), so it lands with a tile's start on the left edge (Juno).
