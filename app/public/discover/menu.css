@@ -64,7 +64,7 @@ html.pm-open,html.pm-open body{overflow:hidden}
    chevron shows (signed in, in the mode). Between 900 and 1279 px the gaps tighten. Under 900 the nav is hidden
    (site-header.css), so it is a flex row only from 900. */
 @media (min-width:900px){.hd-nav{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap}}
-.hd-nav>.hd-dm:first-child+a,:root[data-one][data-signed-in] .hd-nav>.hd-cm+*{margin-left:-6px}
+.hd-nav>.hd-dm:first-child+a,:root[data-one][data-signed-in] .hd-nav>.hd-cm+*{margin-left:-14px}
 @media (min-width:900px) and (max-width:1279.98px){.hd .hd-in{gap:16px}.hd-nav{column-gap:20px}}
 .dm.cm{width:320px;max-width:calc(100vw - 32px);padding:16px 20px 12px}
 /* The Account menu (UX-13, Juno): Settings, then Sign out below a hairline, in a small panel whose right edge is the
