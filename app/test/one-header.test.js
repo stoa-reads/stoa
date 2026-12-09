@@ -34,7 +34,8 @@ test('render match: the synced render draws byte for byte the fixture .com compa
 
 test('the header arguments: no app link, sign-in always offered, the current page marked', () => {
   assert.deepEqual(oneHeaderArgs('/settings'), { current: '', app: '', page: '', signin: true, tab: '' });
-  assert.deepEqual(oneHeaderArgs('/clubs/AbC123'), { current: '', app: '', page: '', signin: true, tab: 'clubs' });
+  // Clubs is marked in the header on its pages too, as in the bottom bar (Dec 9 audit).
+  assert.deepEqual(oneHeaderArgs('/clubs/AbC123'), { current: 'clubs', app: '', page: '', signin: true, tab: 'clubs' });
   assert.equal(oneHeaderArgs('/login').page, 'login');
   assert.equal(oneHeaderArgs('/login/link').page, 'login');
   assert.equal(oneHeaderArgs('/login/x').page, '');

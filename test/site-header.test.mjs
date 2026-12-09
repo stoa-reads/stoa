@@ -36,7 +36,7 @@ test('the shared render is pure: no DOM, no fetch, imports only discover-parts',
 
 test('app: Settings and the plain Sign in follow the host origin', () => {
   const h = siteHeader({ app: '' });
-  assert.match(h, /<div class="dm am" id="am" hidden><a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a><button type="button" data-signout>Sign out<\/button><\/div>/);
+  assert.match(h, /<div class="dm am" id="am" hidden><a class="am-taste" href="\/taste">Your taste<\/a><a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a><button type="button" data-signout>Sign out<\/button><\/div>/);
   assert.match(h, /<a href="\/settings" data-signed-in-only>Settings<\/a>/);
   assert.doesNotMatch(h, /stoareads\.app/);
 });
@@ -80,13 +80,29 @@ test('the header behaviour and base styles are shared too, and served from the s
   assert.doesNotMatch(site, /wireClubsMenu\(|\$\('\.hd-m'\)/);
 });
 
-test('the gap after the logo is the header gap whatever the first nav item (App builder, Nov 13)', async () => {
+test('the nav\'s gaps are flex gaps, so the gap after the logo is the header gap whatever shows first (App builder, Nov 13; Juno, Dec 9)', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../shared/discover/menu.css', import.meta.url), 'utf8');
-  // Clubs' margin rules apply only while Clubs shows (signed in); signed out, Discover is first and takes none.
-  assert.doesNotMatch(css, /(^|[,}\s])\.hd-dm ?\+ ?\.hd-dm\{/);
-  assert.doesNotMatch(css, /:root:not\(\[data-one\]\) \.hd-cm\+\.hd-dm/);
-  assert.match(css, /\[data-signed-in\] \.hd-cm \+ \.hd-dm\{margin-left:22px\}/);
+  assert.match(css, /\.hd-nav\{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap\}/);
+  assert.match(css, /\.hd-nav>\.hd-dm:first-child\+a,:root\[data-one\]\[data-signed-in\] \.hd-nav>\.hd-cm\+\*\{margin-left:-6px\}/);
+  assert.doesNotMatch(css, /\.hd-dm ?\+ ?a\{margin|\.hd-nav a ?\+ ?(a|\.hd-dm)\{margin/);
+});
+
+test('Dec 9 audit: Discover goes to /discover as the phone tab does; Clubs is marked on its pages; 900 to 1279 px steps down without wrapping', async () => {
+  const { readFileSync } = await import('node:fs');
+  const h = siteHeader({ current: 'under' });
+  assert.match(h, /<span class="hd-dm"><a href="\/discover" aria-current="page">Discover<\/a>/);
+  assert.doesNotMatch(siteHeader({ current: 'discover' }), /<span class="hd-dm"><a href="\/discover" aria-current/); // Home is the logo's, as the bar's Home tab
+  const c = siteHeader({ current: 'clubs' });
+  assert.match(c, /<a href="\/explore" data-signed-out-only aria-current="page">Clubs<\/a>/);
+  assert.match(c, /<a href="\/clubs" aria-current="page">Clubs<\/a>/);
+  assert.match(h, /<a class="dm-open dm-td" href="\/today">Today’s book<\/a><\/div><\/span>/);
+  assert.match(h, /<a class="hd-td" href="\/today">Today’s book<\/a><\/nav>/);
+  const css = readFileSync(new URL('../shared/discover/site-header.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(min-width:900px\) and \(max-width:1279\.98px\)\{\n  \.hd-nav>\.hd-td,\.hd \.hd-in>\.hd-taste\{display:none\}\n  \.hd \.dm \.dm-td,\.am \.am-taste\{display:flex\}/);
+  assert.match(css, /@media \(min-width:900px\) and \(max-width:1023\.98px\)\{\n  \.hd \.hd-q\{display:none\}/);
+  const sf = readFileSync(new URL('../shared/discover/search-field.js', import.meta.url), 'utf8');
+  assert.match(sf, /if \(wide\(\) && field\?\.offsetParent\) field\.focus\(\);/);
 });
 
 test('an open panel stays 16 px inside the window: moved left off the right edge, never past the left (Vera A P1)', async () => {

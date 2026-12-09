@@ -178,7 +178,8 @@ test('the header has one menu, Discover (DIRECTION §1), and the footer is the t
   assert.match(read('site/site-header.js'), /showModal\(\)/);
   assert.doesNotMatch(dm, /\d+ books|trending|popular/i, 'no counts, no trending lists');
   assert.match(read('site/site-header.js'), /key === 'Escape'/);
-  assert.match(header, /<a href="\/" aria-current="page">Discover<\/a>/);
+  // Home is the logo's place (the bar's Home tab): the wide Discover goes to /discover and is not marked here (Dec 9 audit).
+  assert.match(header, /<span class="hd-dm"><a href="\/discover">Discover<\/a>/);
   // One search field everywhere (SPEC-SEARCH-BAR §2): no Search button at rest, a clear and an arrow once there is text.
   assert.match(header, /<form class="hd-q sf sf-hd" role="search" action="\/browse" method="get"><svg[^>]*>.*?<\/svg><label class="vh" for="hq">Search books<\/label><input id="hq" name="q" type="search" maxlength="100" placeholder="Search books, authors or topics" data-placeholders="Search books, authors or topics\|Books, authors or topics\|Search books" autocomplete="off" enterkeyhint="search" \/><kbd class="sf-k" aria-hidden="true">\/<\/kbd><button class="sf-x" type="reset" aria-label="Clear search">.*?<\/button><button class="sf-go" type="submit" aria-label="Search">.*?<\/button><\/form>/);
   // The search sheet (SPEC-SEARCH-BAR §3): the icon opens it; before typing, Recent, Try, Browse, Ways in; the lists Go to names ride hidden.
@@ -213,7 +214,7 @@ test('the header has one menu, Discover (DIRECTION §1), and the footer is the t
   assert.match(footer, /<p class="ft-tag">Where great minds meet\.<\/p>/);
   // Leaving the top level: the Account menu holds it above Settings first.
   // Invite friends and Developer keys (Seph, Dec 9) may come first; each is a part of Settings.
-  assert.match(header, /<div class="dm am" id="am" hidden>(?:<a href="[^"]*\/settings#[a-z-]+">[^<]+<\/a>)*<a href="[^"]*\/settings">Settings<\/a>/);
+  assert.match(header, /<div class="dm am" id="am" hidden><a class="am-taste" href="\/taste">Your taste<\/a>(?:<a href="[^"]*\/settings#[a-z-]+">[^<]+<\/a>)*<a href="[^"]*\/settings">Settings<\/a>/);
 });
 
 test('every link on Discover goes to a page the build writes', () => {
@@ -291,7 +292,7 @@ test('reduced motion turns off the only two motions, and there is no pill radius
 test('signed in on a wide screen: My books and Your taste one click, Settings and Sign out under one Account menu (UX-13, Juno)', async () => {
   const { readingRoomHeader } = await import('../scripts/reading-room.mjs');
   const h = readingRoomHeader({ signin: true });
-  assert.match(h, /<a class="hd-a" href="\/me\/shelf" data-signed-in-only>My Shelf<\/a>\s*<a class="hd-a hd-taste" href="\/taste" data-signed-in-only>Your taste<\/a>\s*<span class="hd-dm hd-am" data-signed-in-only><button class="hd-a hd-am-b" type="button" aria-expanded="false" aria-controls="am">Account<span class="hd-dm-b" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><\/button><div class="dm am" id="am" hidden>(?:<a href="\/settings#invites">Invite friends<\/a>)?<a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a><button type="button" data-signout>Sign out<\/button><\/div><\/span>/);
+  assert.match(h, /<a class="hd-a" href="\/me\/shelf" data-signed-in-only>My Shelf<\/a>\s*<a class="hd-a hd-taste" href="\/taste" data-signed-in-only>Your taste<\/a>\s*<span class="hd-dm hd-am" data-signed-in-only><button class="hd-a hd-am-b" type="button" aria-expanded="false" aria-controls="am">Account<span class="hd-dm-b" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><\/button><div class="dm am" id="am" hidden><a class="am-taste" href="\/taste">Your taste<\/a>(?:<a href="\/settings#invites">Invite friends<\/a>)?<a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a><button type="button" data-signout>Sign out<\/button><\/div><\/span>/);
   // Sign out is in the header (the Account menu) and the phone menu, never both hidden; the old peer links are gone.
   assert.doesNotMatch(h, /hd-acct|hd-wide|>Account<\/a>/);
   assert.equal((h.match(/data-signout/g) || []).length, 2);

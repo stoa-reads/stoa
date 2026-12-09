@@ -16,7 +16,7 @@ const I_CARET =
   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /**
- * The header (SPEC §4, IA §1): logo, Clubs (signed in, your clubs; signed out, Find a club at /explore: Juno, P1 #1), Discover with its panel, Today's book, search, the account
+ * The header (SPEC §4, IA §1): logo, then Discover with its panel (to /discover, as the phone's tab), Browse, Clubs (signed in, your clubs; signed out, Find a club at /explore: Juno, P1 #1), a featured Best of and Today's book, in the bottom bar's order (Juno, Dec 9 audit); search, the account
  * links and the phone menu, with the search sheet. Today's book (/today, the UTC day's book) takes The Stoa Society's
  * place: the Society is parked, linked from nowhere, and may come back as a newsletter. `current` marks the page's own link ('discover', 'browse', 'society',
  * 'mybooks', 'taste' or ''). Browse is its own link from Dec 2 (so Discover and Browse each do one job): 'browse' marks
@@ -41,7 +41,7 @@ export function siteHeader({ current = 'discover', app = '', page = '', signin =
         <a class="hd-join" href="/start" data-signed-out-only>Create free account</a>
         <a class="hd-a" href="/me/shelf" data-signed-in-only${here('mybooks')}>My Shelf</a>
         <a class="hd-a hd-taste" href="/taste" data-signed-in-only${here('taste')}>Your taste</a>
-        <span class="hd-dm hd-am" data-signed-in-only><button class="hd-a hd-am-b" type="button" aria-expanded="false" aria-controls="am">Account<span class="hd-dm-b" aria-hidden="true">${I_CARET}</span></button><div class="dm am" id="am" hidden>${inv.replace('%s', '')}${keys.replace('%s', '')}<a href="${app}/settings">Settings</a><button type="button" data-signout>Sign out</button></div></span>`
+        <span class="hd-dm hd-am" data-signed-in-only><button class="hd-a hd-am-b" type="button" aria-expanded="false" aria-controls="am">Account<span class="hd-dm-b" aria-hidden="true">${I_CARET}</span></button><div class="dm am" id="am" hidden><a class="am-taste" href="/taste">Your taste</a>${inv.replace('%s', '')}${keys.replace('%s', '')}<a href="${app}/settings">Settings</a><button type="button" data-signout>Sign out</button></div></span>`
     : `<a class="hd-a" href="${app}/login">Sign in</a>
         <a class="hd-join" href="/start">Create free account</a>`;
   // The phone menu's account rows (§3): My Shelf or Sign in as a main row; Create free account, Settings and Sign out
@@ -66,7 +66,7 @@ export function siteHeader({ current = 'discover', app = '', page = '', signin =
       <div class="hd-in">
         <a class="logo" href="/" aria-label="StoaReads">${WORDMARK}</a>
         <a class="hd-dz" href="/discover"${current === 'list' ? ' aria-current="page"' : ''}>Discover</a>
-        <nav class="hd-nav" aria-label="Main">${signin ? `<a href="/explore" data-signed-out-only>Clubs</a><span class="hd-dm hd-cm" data-signed-in-only><a href="/clubs">Clubs</a><button class="hd-dm-b" type="button" aria-expanded="false" aria-controls="cm" aria-label="Your clubs" data-one-only>${I_CARET}</button><div class="dm cm" id="cm" hidden></div></span>` : ''}<span class="hd-dm"><a href="/"${here('discover')}>Discover</a><button class="hd-dm-b" type="button" aria-expanded="false" aria-controls="dm" aria-label="Discover menu">${I_CARET}</button><div class="dm" id="dm" hidden>${discoverMenu('dm')}</div></span><a href="/browse"${here('browse')}>Browse</a>${fNav}<a href="/today">Today’s book</a></nav>
+        <nav class="hd-nav" aria-label="Main"><span class="hd-dm"><a href="/discover"${current === 'list' || current === 'under' ? ' aria-current="page"' : ''}>Discover</a><button class="hd-dm-b" type="button" aria-expanded="false" aria-controls="dm" aria-label="Discover menu">${I_CARET}</button><div class="dm" id="dm" hidden>${discoverMenu('dm')}<a class="dm-open dm-td" href="/today">Today’s book</a></div></span><a href="/browse"${here('browse')}>Browse</a>${signin ? `<a href="/explore" data-signed-out-only${here('clubs')}>Clubs</a><span class="hd-dm hd-cm" data-signed-in-only><a href="/clubs"${here('clubs')}>Clubs</a><button class="hd-dm-b" type="button" aria-expanded="false" aria-controls="cm" aria-label="Your clubs" data-one-only>${I_CARET}</button><div class="dm cm" id="cm" hidden></div></span>` : ''}${fNav}<a class="hd-td" href="/today">Today’s book</a></nav>
         <form class="hd-q sf sf-hd" role="search" action="/browse" method="get">${searchField({ id: 'hq', icon: I_SEARCH })}</form>
         ${account}
         <a class="hd-s" href="/browse" aria-label="Search books" aria-controls="ss">${I_SEARCH}</a>
@@ -107,7 +107,7 @@ const TB_ICONS = {
   person: ['M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0', 'M5 20c1-4 4-6 7-6s6 2 7 6'],
 };
 /** The tab a header `current` marks when the host names none: My Shelf, Browse (its own place from Dec 2), and Discover for everything under it. */
-export const TAB_OF = { mybooks: 'shelf', browse: 'browse', list: 'discover', under: 'discover' };
+export const TAB_OF = { mybooks: 'shelf', browse: 'browse', list: 'discover', under: 'discover', clubs: 'clubs' };
 
 /**
  * The bar's markup. `tab` is the current place: 'home', 'discover', 'browse' (the full catalog, /browse), 'clubs',

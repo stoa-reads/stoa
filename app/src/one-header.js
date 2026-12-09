@@ -45,14 +45,17 @@ export function oneHeaderArgs(path, { inviteOnly = false } = {}) {
   // on (withOneHeader), as on .com's own pages, so `page` stays '' on every other page and the bottom bar stays: 'start'
   // here once dropped the bar from every app page, clubs included. /login takes 'join': no Sign in either.
   const page = own === 'login' && inviteOnly ? 'join' : own;
-  const current = /^\/me\/(books|shelf)(\/|$)/.test(path) ? 'mybooks' : /^\/taste\/?$/.test(path) ? 'taste' : '';
-  // The bottom bar's current place: Clubs on a club's pages and the clubs list, My Shelf on yours.
-  const tab =
-    current === 'mybooks'
-      ? 'shelf'
-      : /^\/(clubs?|explore|gatherings|shelf|books|votes|rankings|members)(\/|$)/.test(path)
+  // Clubs is the current place on a club's pages and the clubs list, in the header as in the bottom bar (Dec 9 audit).
+  const clubs = /^\/(clubs?|explore|gatherings|shelf|books|votes|rankings|members)(\/|$)/.test(path);
+  const current = /^\/me\/(books|shelf)(\/|$)/.test(path)
+    ? 'mybooks'
+    : /^\/taste\/?$/.test(path)
+      ? 'taste'
+      : clubs
         ? 'clubs'
         : '';
+  // The bottom bar's current place: Clubs on a club's pages and the clubs list, My Shelf on yours.
+  const tab = current === 'mybooks' ? 'shelf' : clubs ? 'clubs' : '';
   // '' : Settings (still "Account" until Phase 2) is this site's own /settings.
   return { current, app: '', page, signin: true, tab };
 }

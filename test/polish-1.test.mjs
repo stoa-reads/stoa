@@ -32,14 +32,16 @@ test('PL2: Home sections share one gap, 64 then 48 on a phone, with no rule', ()
 test('PL3: every page under Discover marks Discover; the Society and the 404 do not', () => {
   for (const n of ['site/book/x/index.html', 'site/subject/business/index.html', 'site/collection/long-reads/index.html', 'site/author/a/index.html', 'site/list/a/index.html', 'site/best/2026/index.html']) assert.ok(underDiscover(n), n);
   for (const n of ['site/about/index.html', 'site/start/index.html', 'site/society/index.html']) assert.ok(!underDiscover(n), n);
-  const mark = (current) => siteHeader({ current, app: '' }).includes('<a href="/" aria-current="page">Discover</a>');
-  for (const c of ['discover', 'list', 'under']) assert.ok(mark(c), c);
+  // The wide Discover goes to /discover, as the phone's Discover tab does; Home is the logo's (the bar's Home tab), so
+  // Home marks neither (Juno, Dec 9 audit).
+  const mark = (current) => siteHeader({ current, app: '' }).includes('<a href="/discover" aria-current="page">Discover</a><button class="hd-dm-b"');
+  for (const c of ['list', 'under']) assert.ok(mark(c), c);
   // Browse is its own link from Dec 2: /browse marks Browse, not Discover.
-  for (const c of ['browse', 'nf', 'society', 'page', '']) assert.ok(!mark(c), c);
+  for (const c of ['discover', 'browse', 'nf', 'society', 'page', '']) assert.ok(!mark(c), c);
   assert.match(siteHeader({ current: 'under', app: '' }), /<a class="pm-a" href="\/discover" aria-current="page">Discover<\/a>/);
   assert.doesNotMatch(siteHeader({ current: 'under', app: '' }), /class="hd hd-noq"/);
   if (GALLERY && existsSync(new URL('../site/subject/business/index.html', import.meta.url)))
-    assert.match(read('site/subject/business/index.html'), /<a href="\/" aria-current="page">Discover<\/a>/);
+    assert.match(read('site/subject/business/index.html'), /<a href="\/discover" aria-current="page">Discover<\/a><button class="hd-dm-b"/);
 });
 
 test('PL4: on a phone the Try hints are one 44 px line that scrolls, bleeding to the edge like the rails (Juno on #569)', () => {
