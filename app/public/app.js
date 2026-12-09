@@ -95,6 +95,7 @@ const tasteMod = once(() => import('./taste.js'));
 const deleteMod = once(() => import('./delete-account.js'));
 // The club's photo or logo controls (C1): Club settings and the organizer's tile badge only.
 const clubImageMod = once(() => import('./club-image.js'));
+const readFormatMod = once(() => import('./read-format.js'));
 // Kept out: organizers only (first-load budget).
 const keptOutMod = once(() => import('./kept-out.js'));
 const signInWithMod = once(() => import('./sign-in-with.js'));
@@ -1158,9 +1159,10 @@ async function porch(session) {
     // "Your own pick" (SPEC-CLUBS Part B): while a round is open, it takes the Next book card's place.
     parts.then(({ roundsHere, loadRound }) => (roundsHere(config) ? loadRound() : null)),
   ]);
-  const { setupCard, firstGatheringLine, nextGatheringCard, roundCard } = await parts;
+  const { setupCard, firstGatheringLine, nextGatheringCard, roundCard, noRoundLine } = await parts;
   // The current read first, then later picks in the order they were chosen (I-03).
   const upNext = upNextInOrder(books, currentId);
+  const noRound = noRoundLine(club, me, config);
   const openVotes = votes.filter((v) => v.status !== 'closed');
   const nominated = books.filter((b) => b.status === 'nominated').length;
   const label = labels();
@@ -1271,8 +1273,8 @@ async function porch(session) {
                       ),
                     ),
                   )
-                : settingUp && !setup.steps.book
-                  ? h('p', { class: 'muted' }, 'Nothing picked yet.')
+                : (settingUp && !setup.steps.book) || noRound
+                  ? noRound || h('p', { class: 'muted' }, 'Nothing picked yet.')
                   : club.pickMode === 'organizer'
                     ? h(
                         'p',
@@ -1849,7 +1851,7 @@ async function settingsPage(me) {
 /** Organizers: the club's name, welcome note, look and export, apart from their own settings (UX-044). */
 async function clubSettingsPage(me) {
   if (me.member?.role !== 'organizer') return navigate('/settings');
-  const [theClub, nextBook, look, club, lobby, image] = await Promise.all([
+  const [theClub, nextBook, look, club, lobby, image, readFormat] = await Promise.all([
     clubSection(),
     nextBookSection(),
     // The club's look is edited only on its own address (Seph, Nov 11): stoareads.com's Club settings leaves it out.
@@ -1857,6 +1859,7 @@ async function clubSettingsPage(me) {
     api('GET', '/api/club'),
     lobbyMod(),
     hosted() ? clubImageMod().catch(() => null) : null,
+    config.home ? null : readFormatMod().catch(() => null),
   ]);
   render(
     h(
@@ -1879,6 +1882,7 @@ async function clubSettingsPage(me) {
       image ? image.clubImageSection(club.club) : null,
       // Public or private: only on a hosted Stoa's own address, where Explore lists public clubs.
       config.site && !config.home ? whoCanJoinSection(club.club, lobby) : null,
+      readFormat ? readFormat.readFormatSection(club.club) : null,
       nextBook,
       look,
       // Only for a club that can ever count: never Books & Bourbon (cltbb.com) or a QA club (club-count-rules.js).

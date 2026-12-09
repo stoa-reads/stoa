@@ -12,7 +12,7 @@
 // Passwords (optional: sign in, forgot, reset, set your own) are in password.js.
 // Your devices, email changes and recovery are in account.js. Rate limits are in limits.js.
 //   GET    /api/club                        the club and its members
-//   PATCH  /api/club                        organizer: { name?, tagline?, timezone?, welcome?, pickMode?, visibility? }
+//   PATCH  /api/club                        organizer: { name?, tagline?, timezone?, welcome?, pickMode?, readFormat?, visibility? }
 //   PUT    /api/club/setup                  organizer: { hidden } hides or shows the Porch's setup steps
 //   GET    /api/club/export                 organizer: everything the club has, as JSON
 //   POST   /api/club/invite                 organizer: a new invite link (the old one stops working)
@@ -166,6 +166,9 @@ export const PICK_MODES = ['vote', 'organizer'];
 /** How the club chooses its next book: members 'vote', or members pitch and an 'organizer' picks. */
 export const pickMode = (club) => (club?.pick_mode === 'organizer' ? 'organizer' : 'vote');
 
+/** How the club reads: 'one' book together, or 'own', each member their own book (rounds.js). */
+export const readFormat = (club) => (club?.read_format === 'own' ? 'own' : 'one');
+
 export function publicClub(club, viewer) {
   if (!club) return null;
   return {
@@ -175,6 +178,7 @@ export function publicClub(club, viewer) {
     timezone: club.timezone,
     welcome: club.welcome ?? null,
     pickMode: pickMode(club),
+    readFormat: readFormat(club),
     // 'public' clubs are listed on Explore for anyone to find and join; 'private' ones need the invite.
     visibility: visibility(club),
     ...(viewer?.role === 'organizer'
@@ -884,11 +888,17 @@ export async function handleClub(request, db, { json, env = {}, now: clock = Dat
       timezone: 'timezone' in body ? timezone(body.timezone) : club.timezone,
       welcome: 'welcome' in body ? text(body.welcome, 'Welcome note', { max: 2000 }) || null : club.welcome,
       pick_mode: club.pick_mode ?? null,
+      read_format: club.read_format ?? null,
       visibility: club.visibility ?? null,
     };
     if ('pickMode' in body) {
       if (!PICK_MODES.includes(body.pickMode)) throw new ValidationError('Pick mode must be vote or organizer');
       next.pick_mode = body.pickMode === 'organizer' ? 'organizer' : null;
+    }
+    // Only 'own' or null (one book) is stored or taken (Forge, Dec 9); NULL reads as one book, so a rollback is safe.
+    if ('readFormat' in body) {
+      if (body.readFormat !== null && body.readFormat !== 'own') throw new ValidationError('Read format must be own or null');
+      next.read_format = body.readFormat;
     }
     // Explore lists public clubs on a hosted Stoa only; a self-hosted Stoa has nowhere to list them.
     if ('visibility' in body) {
@@ -898,8 +908,8 @@ export async function handleClub(request, db, { json, env = {}, now: clock = Dat
       next.visibility = visibilityValue(body.visibility);
     }
     await db.run(
-      'UPDATE clubs SET name = ?, tagline = ?, timezone = ?, welcome = ?, pick_mode = ?, visibility = ? WHERE id = ?',
-      [next.name, next.tagline, next.timezone, next.welcome, next.pick_mode, next.visibility, club.id],
+      'UPDATE clubs SET name = ?, tagline = ?, timezone = ?, welcome = ?, pick_mode = ?, read_format = ?, visibility = ? WHERE id = ?',
+      [next.name, next.tagline, next.timezone, next.welcome, next.pick_mode, next.read_format, next.visibility, club.id],
     );
     return json({ club: publicClub({ ...club, ...next }, me) });
   }
@@ -1194,6 +1204,7 @@ async function exportClub(db, clubId, now, meId) {
       timezone: club.timezone,
       welcome: club.welcome ?? null,
       pickMode: pickMode(club),
+      readFormat: readFormat(club),
       visibility: visibility(club),
       createdAt: iso(club.created_at),
     },

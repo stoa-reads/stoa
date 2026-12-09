@@ -100,7 +100,8 @@ test('Our shelf groups each round under its date, picks shown only, each opening
 
 test('a hidden pick keeps its own words on the gathering page, for that member only (Vera, #425)', () => {
   const src = readFileSync(new URL('../public/rounds.js', import.meta.url), 'utf8');
-  assert.match(src, /r\.mine\?\.shareback && !r\.sharebacks\.some\(\(s\) => s\.mine\)/);
+  // Words or laurels (Seph, Dec 9): either keeps the member's own entry on the page.
+  assert.match(src, /\(r\.mine\.shareback \|\| r\.mine\.rating != null\) && !r\.sharebacks\.some\(\(s\) => s\.mine\)/);
   assert.match(src, /name: 'You', body: r\.mine\.shareback, mine: true, onlyYou: true/);
   assert.match(src, /'Only you can see this\. Show your pick to share it with the club\.'/);
   // Edit needs the pick shown (server rule), so only Delete is offered for it.

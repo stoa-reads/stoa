@@ -4,7 +4,8 @@
 import { clearOfToast } from './toast-clear.js';
 import { h, api, form, field, authorList } from './ui.js';
 import { bookFinder, cover, byline, firstPicks, botmSuggestion } from './shelf.js';
-import { fold } from './talk.js';
+import { fold, clubLaurels } from './talk.js';
+import { laurelRate } from './laurel-rate.js';
 import { paths } from './mobile.js';
 import { audit2Held, audit3Held } from './door-hold.js';
 
@@ -177,6 +178,46 @@ export async function loadShelfRounds() {
 /** Most a share-back can say, as the server counts it (src/rounds.js SHAREBACK_MAX). */
 export const SHAREBACK_MAX = 600;
 
+/**
+ * A member's laurels for their own pick (Seph, Dec 9: "still a way to rank and review"). Offered once the club has met,
+ * or whenever they've already rated. Who sees it is the server's call: the club, beside a shown pick, after the meeting.
+ */
+export const canRate = (r) => Boolean(r?.mine && !r.mine.skipped && (r.shareOpen || r.mine.rating != null));
+
+/** "How was {title}?" and the shared laurel picker. A tap saves; tapping the shown laurel again takes the rating off. */
+export function ownRating(r, { hint = true, ask = true } = {}) {
+  const title = r.mine.book.title;
+  const note = h('p', { class: 'form-status', role: 'status', 'aria-live': 'polite' });
+  const { el, row } = laurelRate(title, r.mine.rating || 0, async (value) => {
+    note.textContent = '';
+    try {
+      const next = value
+        ? (await api('PUT', `/api/club/rounds/${r.id}/rating`, { rating: value })).round
+        : (await api('DELETE', `/api/club/rounds/${r.id}/rating`)).round;
+      r.mine.rating = next?.mine?.rating ?? null;
+    } catch (err) {
+      note.textContent = err.message;
+    }
+  });
+  const seen = !r.mine.shown
+    ? 'Only you see your rating. Show your pick to share it.'
+    : r.shareOpen
+      ? 'Your club sees your rating.'
+      : 'Your club sees your rating once you’ve met.';
+  row.setAttribute('aria-description', `Your rating for ${title}. ${seen}`);
+  return h(
+    'div',
+    { class: 'round-rating' },
+    // On What we read the title is just above, so it says "Your rating" there.
+    ask
+      ? h('p', { class: 'round-rating-q' }, h('strong', {}, `How was ${title}?`))
+      : h('p', { class: 'muted small' }, 'Your rating'),
+    el,
+    hint ? h('p', { class: 'hint' }, seen) : null,
+    note,
+  );
+}
+
 /** The member can share what they read: the club has met, and their pick is one the club can see (B6). */
 export const canShare = (r) => Boolean(r?.shareOpen && r.mine && !r.mine.skipped && r.mine.shown);
 
@@ -224,7 +265,7 @@ export function whatWeRead(round, { onShared } = {}) {
   const draw = (r, { editing = false, deleting = false } = {}) => {
     // A member whose pick is hidden still sees, edits and deletes their own words; only they can see them (Vera, #425).
     const ownHidden =
-      r.mine?.shareback && !r.sharebacks.some((s) => s.mine)
+      r.mine && !r.mine.skipped && (r.mine.shareback || r.mine.rating != null) && !r.sharebacks.some((s) => s.mine)
         ? [{ book: r.mine.book, name: 'You', body: r.mine.shareback, mine: true, onlyYou: true }]
         : [];
     const items = [...r.sharebacks, ...ownHidden].map((s) => {
@@ -232,9 +273,15 @@ export function whatWeRead(round, { onShared } = {}) {
       const words =
         own && editing
           ? sharebackForm(r, { value: s.body, onDone: (next) => draw(next), onCancel: () => draw(r) })
-          : h('p', { class: 'round-words' }, s.body);
+          : s.body
+            ? h('p', { class: 'round-words' }, s.body)
+            : null;
+      // Each reader's laurels for their own book; the member changes theirs right here.
+      const laurels = own
+        ? ownRating(r, { hint: false, ask: false })
+        : clubLaurels(s.rating, `${s.name} rated it ${s.rating} out of 5 laurels`);
       const actions =
-        own && !editing
+        own && !editing && s.body
           ? deleting
             ? // The question on its own line, then Keep before Delete, so the safe choice comes first (Juno, #425).
               h(
@@ -278,19 +325,25 @@ export function whatWeRead(round, { onShared } = {}) {
           s.onlyYou
             ? h('p', { class: 'round-only-you muted' }, 'Only you can see this. Show your pick to share it with the club.')
             : null,
+          laurels,
           words,
           actions,
         ),
       );
     });
+    const ranked = r.sharebacks.some((s) => s.rating != null);
     // A first share redraws the whole page when asked, so What's next marks it done (lifecycle #14).
     const asking =
       canShare(r) && !r.mine.shareback ? sharebackForm(r, { onDone: (next) => (onShared ? onShared() : draw(next)) }) : null;
+    // Not rated and nothing said yet: the laurels come first, above the words.
+    const rateFirst = asking && r.mine.rating == null && !ownHidden.length ? ownRating(r) : null;
     if (!items.length && !asking) return box.replaceChildren();
     box.replaceChildren(
       ...[
         h('h2', { id: 'read-h' }, 'What we read'),
+        ranked ? h('p', { class: 'muted section-purpose' }, 'Ranked by how each of us rated our own book.') : null,
         items.length ? h('ul', { class: 'round-read-list' }, items) : null,
+        rateFirst,
         asking,
       ].filter(Boolean),
     );
@@ -324,6 +377,22 @@ export const roundHeading = (theme) =>
     : theme
       ? [h('p', { class: 'eyebrow' }, 'This round: your own pick'), h('h2', { class: 'round-theme' }, theme)]
       : [h('p', { class: 'eyebrow' }, 'This round'), h('h2', {}, 'Your own pick')];
+
+/**
+ * Home's Next book card in a club set to "Each reads their own" (Seph, Dec 9) with no round open: the next round, not
+ * a vote, is what's missing. Organizers get the way to start it.
+ */
+export const noRoundLine = (club, me, config) =>
+  club.readFormat === 'own' &&
+  !config.home &&
+  h(
+    'p',
+    { class: 'muted' },
+    'No round open. ',
+    me.role === 'organizer'
+      ? h('a', { href: '/shelf/pick?format=own', 'data-link': true, class: 'button secondary small' }, 'Start the next round')
+      : 'An organizer starts the next one, and everyone picks their own book.',
+  );
 
 /** The round on Home, for the asking member (B4, B5). Draws itself again after each change. */
 export function roundCard(round, { timeZone, organizer = false }) {
@@ -385,6 +454,8 @@ export function roundCard(round, { timeZone, organizer = false }) {
                   ? h('p', { class: 'muted round-show-why' }, 'Show your pick so you can tell the club about it after.')
                   : null,
               ),
+        // Laurels for your own book once the club has met, or as soon as you've rated it (Seph, Dec 9).
+        canRate(r) ? ownRating(r) : null,
         // After the club meets: one prompt, gone after Share or Not now (B6).
         canShare(r) && !mine.promptDone && !mine.shareback ? sharebackForm(r, { onDone: draw, notNow: true }) : null,
         canShare(r) && mine.shareback

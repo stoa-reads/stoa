@@ -64,8 +64,10 @@ test('the first load stays under its brotli budget', () => {
   // once Settings' card and the device shelf left it. Lower this as each step
   // lands; never raise it without a measured reason. 80.25 KB with .com's bottom bar: mobile.js marks its
   // current place on router moves, +115 B brotli over a first load that sat 12 B under 80 KB. 80.31 KB when Your clubs
-  // to a club stopped leaving the old page under the club's row (R3-107, Dec 3): setHeader clears it, +66 B.
-  assert.ok(bytes < 80.31 * 1024, `first load is ${Math.round(bytes / 1024)} KB brotli`);
+  // to a club stopped leaving the old page under the club's row (R3-107, Dec 3): setHeader clears it, +66 B. 80.37 KB
+  // for "Each reads their own" (Seph, Dec 9): Club settings' lazy loader and Home's no-round line, +54 B; the section
+  // and the line themselves load later (read-format.js, rounds.js).
+  assert.ok(bytes < 80.37 * 1024, `first load is ${Math.round(bytes / 1024)} KB brotli`);
 });
 
 test('collectionAddress lives in routes.js, and collections-page.js still offers it', () => {
