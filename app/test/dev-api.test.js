@@ -197,13 +197,21 @@ test('each key is limited per minute, and wrong keys are limited by address', as
   const ana = await signUp(person, { name: 'Ana', email: 'ana@x.org' });
   const secret = (await ana('POST', '/api/me/keys', { name: 'k' })).body.secret;
   for (let i = 0; i < PER_MINUTE; i++) assert.equal((await api('/api/v1/me', secret)).status, 200);
-  assert.equal((await api('/api/v1/me', secret)).status, 429);
+  const slow = await api('/api/v1/me', secret);
+  assert.equal(slow.status, 429);
+  // It says when to come back, in seconds (Vera, Dec 9), and names the reason in code.
+  const after = Number(slow.headers.get('retry-after'));
+  assert.ok(after >= 1 && after <= 60, `retry-after ${after}`);
+  assert.equal(slow.body.code, 'rate_limited');
   tick(61 * 1000);
   assert.equal((await api('/api/v1/me', secret)).status, 200);
 
   const ip = { 'cf-connecting-ip': '203.0.113.9' };
   for (let i = 0; i < 20; i++) assert.equal((await api('/api/v1/me', `stoa_sk_${'x'.repeat(32)}`, { headers: ip })).status, 401);
-  assert.equal((await api('/api/v1/me', `stoa_sk_${'x'.repeat(32)}`, { headers: ip })).status, 429);
+  const guessed = await api('/api/v1/me', `stoa_sk_${'x'.repeat(32)}`, { headers: ip });
+  assert.equal(guessed.status, 429);
+  const wait = Number(guessed.headers.get('retry-after'));
+  assert.ok(wait >= 1 && wait <= 600, `retry-after ${wait}`);
 });
 
 test('keys stop while the account waits to be erased', async () => {
@@ -248,4 +256,22 @@ test('the day limit counts the same rows as the minute limit: one write per requ
   const spent = await api('/api/v1/me', secret);
   assert.equal(spent.status, 429);
   assert.match(spent.body.error, /today/);
+  const day = Number(spent.headers.get('retry-after'));
+  assert.ok(day > 60 && day <= 24 * 60 * 60, `retry-after ${day}`);
+});
+
+test('shelf covers are full addresses a developer can load, never Stoa’s relative cover path (Vera, Dec 9)', async () => {
+  const { person, api, db } = world();
+  const ana = await signUp(person, { name: 'Ana', email: 'ana@x.org' });
+  await ana('POST', '/api/me/books', { title: 'With Cover', authors: ['A'], shelf: 'want' });
+  await ana('POST', '/api/me/books', { title: 'No Cover', authors: ['B'], shelf: 'want' });
+  await db.run("UPDATE reader_books SET cover_url = ? WHERE title = 'With Cover'", [
+    'https://covers.openlibrary.org/b/id/12345-L.jpg',
+  ]);
+  const secret = (await ana('POST', '/api/me/keys', { name: 'k' })).body.secret;
+  const books = (await api('/api/v1/me/shelf', secret)).body.books;
+  const cover = books.find((b) => b.title === 'With Cover').cover;
+  assert.match(cover, /^https:\/\/covers\.openlibrary\.org\/b\/id\/12345-M\.jpg/);
+  assert.equal(books.find((b) => b.title === 'No Cover').cover, null);
+  for (const b of books) assert.ok(b.cover === null || /^https:\/\//.test(b.cover), b.cover);
 });
