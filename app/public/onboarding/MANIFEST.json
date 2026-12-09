@@ -20,7 +20,7 @@
     },
     "rate-books.json": {
       "from": "site/onboarding/rate-books.json",
-      "sha256": "20e7b43b8f7fd07b326d39ed9b0ff9fa2326539e54320dfd15eeeaa811c39502"
+      "sha256": "f237f4afab377e1410887658585443a786daae74d85eabb45c4b88e6b8232f16"
     }
   }
 }
