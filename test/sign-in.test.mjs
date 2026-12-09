@@ -128,13 +128,13 @@ test('Forge’s budget: at most 150 KB compressed and 8 requests before the form
 });
 
 test('every field is labelled with the right autocomplete; the code field takes the 8-character code', () => {
-  for (const [id, ac] of [['si-email', 'username'], ['si-password', 'current-password'], ['ca-name', 'name'], ['ca-email', 'email'], ['ca-password', 'new-password'], ['si-other', 'one-time-code'], ['cs-code', 'one-time-code']]) {
+  for (const [id, ac] of [['si-email', 'username'], ['si-password', 'current-password'], ['ca-name', 'name'], ['ca-email', 'email'], ['ca-password', 'new-password'], ['si-other', 'one-time-code'], ['cs-code', 'one-time-code'], ['iv-code', 'off']]) {
     assert.match(html, new RegExp(`<label for="${id}">`), id);
     assert.match(html, new RegExp(`<input id="${id}"[^>]*autocomplete="${ac}"`), id);
   }
   assert.match(html, /<input id="cs-code"[^>]*inputmode="text" autocapitalize="characters"/);
   const main = html.slice(html.indexOf('<main id="main">'), html.indexOf('</main>'));
-  assert.equal(main.match(/role="status" aria-live="polite"/g).length, 4, 'one status line per form');
+  assert.equal(main.match(/role="status" aria-live="polite"/g).length, 5, 'one status line per form (the invite field on invite-only /start is the fifth)');
   // Juno: the sign-in error sits under the password, before Sign in.
   assert.match(html, /forgot-link">Forgot password\?<\/button><\/div>\s*<p class="form-status"[^>]*><\/p>\s*<button type="submit" disabled>Sign in<\/button>/);
   // Nothing auto-focuses in the HTML (phones keep the keyboard down; the module focuses on desktop only).
