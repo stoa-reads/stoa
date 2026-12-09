@@ -51,10 +51,18 @@ test('every lazy page that imports discover.js loads through discoverMod; the ot
   const dynamic = [...app.matchAll(/import\('\.\/([\w-]+\.js)'\)/g)].map((m) => m[1]);
   // discover-shell.js: Discover's header doors, loaded once the first page has drawn (first-visit weight, (b)).
   // device-shelf.js and reading-page.js: off the first load, asked for where they're used; neither reaches discover.js.
-  for (const f of ['device-shelf.js', 'reading-page.js']) assert.ok(!reachesDiscover(f), f);
+  // settings-layout.js: Settings' sections and list (Juno, Dec 9), asked for with the page.
+  for (const f of ['device-shelf.js', 'reading-page.js', 'settings-layout.js']) assert.ok(!reachesDiscover(f), f);
   assert.deepEqual(
     dynamic.sort(),
-    ['discover-shell.js', 'discover.js', 'device-shelf.js', 'reading-page.js', ...loaders.map((l) => l.file)].sort(),
+    [
+      'discover-shell.js',
+      'discover.js',
+      'device-shelf.js',
+      'reading-page.js',
+      'settings-layout.js',
+      ...loaders.map((l) => l.file),
+    ].sort(),
   );
 });
 

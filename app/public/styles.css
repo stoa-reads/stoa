@@ -12250,6 +12250,8 @@ button.book-menu-item:focus-visible {
   --lib-sunk: var(--hover);
   --lib-accent: var(--color-brand);
   --lib-on-accent: var(--color-on-brand);
+  --lib-fill: var(--color-brand);
+  --lib-on-fill: var(--color-on-brand);
   --lib-error: var(--color-danger);
   --lib-font: var(--font-ui);
   --lib-display: var(--font-display);
@@ -16260,4 +16262,144 @@ html:not(.door-held) .sf-card strong {
 .room-where + .room-questions,
 .room-questions + .room-ranking {
   margin-top: var(--s6);
+}
+
+/* Settings, laid out (Juno, UX audit Dec 9, P1 #4; settings-layout.js). A list of the page's sections sits beside it
+   from 900 px, sticky under the header, and the sections take the rest at a reading measure; under 900 px the list is a
+   row of jump links over the first section. Every section, Invite friends and Developer keys included, is the same
+   part of one document: an h2 under a rule, no white box. "Delete my account" closes the page under its own rule. */
+:root .settings-page.sl {
+  max-width: var(--w-page);
+}
+.sl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+.sl-body {
+  min-width: 0;
+  max-width: var(--w-read);
+}
+.sl-toc ul {
+  display: flex;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0 0 var(--s2);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sl-toc ul::-webkit-scrollbar {
+  display: none;
+}
+.sl-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-control);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 500 var(--t-label) / 1.2 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sl-toc a:hover {
+  border-color: var(--color-ink-soft);
+}
+@media (min-width: 900px) {
+  .sl-grid {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--s7);
+    align-items: start;
+  }
+  .sl-nav {
+    position: sticky;
+    top: var(--s9);
+  }
+  .sl-toc ul {
+    flex-direction: column;
+    gap: 0;
+    padding: var(--s5) 0 0;
+    border-top: 1px solid var(--rule);
+    overflow: visible;
+  }
+  .sl-toc a {
+    min-height: 2.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-ink-soft);
+    font-weight: 400;
+  }
+  .sl-toc a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+}
+:root .settings-page.sl .sl-body h2 {
+  scroll-margin-top: var(--s9);
+}
+/* Invite friends and Developer keys drop their box and sit on the page like the rest. */
+:root .settings-page.sl :is(.keys-card, .settings-section) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+  margin: 0;
+  padding: var(--s6) 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root .settings-page.sl :is(.keys-card, .settings-section) > * {
+  grid-column: 1;
+  grid-row: auto;
+}
+:root .settings-page.sl :is(.keys-card, .settings-section) > h2 {
+  margin: 0 0 var(--s2);
+  font: 500 var(--h-sub) / var(--lh-section) var(--font-display);
+  letter-spacing: var(--track-snug);
+}
+:root .settings-page.sl :is(.keys-card, .settings-section) > :is(.button, button):not(.link-button) {
+  justify-self: stretch;
+  margin-top: var(--s3);
+}
+/* A new invite's or key's button runs full width under 600 px too, as every other closing button on Settings does. */
+:root .settings-page.sl .keys-card .keys-new > button[type='submit'] {
+  width: 100%;
+}
+@media (min-width: 600px) {
+  :root .settings-page.sl :is(.keys-card, .settings-section) > :is(.button, button):not(.link-button) {
+    justify-self: start;
+  }
+  :root .settings-page.sl .keys-card .keys-new > button[type='submit'] {
+    width: auto;
+  }
+}
+/* The first section starts the document: a rule over it, as on every part below. */
+:root .settings-page.sl .sl-body > :first-child {
+  border-top: 1px solid var(--rule);
+}
+.sl-who {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.sl-who-text {
+  min-width: 0;
+}
+.sl-who-text p {
+  margin: 0;
+}
+.sl-name {
+  font: 600 var(--t-item) / 1.3 var(--font-ui);
+  color: var(--color-ink);
+}
+:root .settings-page.sl .delete-account-link {
+  margin: 0;
+  padding: var(--s5) 0 0;
+  border-top: 1px solid var(--rule);
 }

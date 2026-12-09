@@ -2181,8 +2181,10 @@
   min-height: 2.75rem;
   padding: 0 1.125rem;
   font: 600 0.9375rem / 1 var(--lib-font);
-  color: var(--lib-on-accent);
-  background: var(--lib-accent);
+  /* The site's one fill where it has one (stoareads.com's #2F44B5, as Sign in and Want to read), so Set a goal is the
+     same blue as every main button (UX audit Dec 9); a club's own look keeps its accent. */
+  color: var(--lib-on-fill, var(--lib-on-accent));
+  background: var(--lib-fill, var(--lib-accent));
   border: 0;
   border-radius: var(--lib-radius);
   cursor: pointer;
@@ -2429,3 +2431,30 @@
 
 /* A header control held in place while its section is empty (library.js hold()). */
 .lib-hold{visibility:hidden}
+
+/* UX audit Dec 9 (Juno): the goal and Year in review sit in one row from 900 px, each half the page, where they stood
+   in a 42rem column with the right half empty; one over the other below. The title gets air above the notice under it. */
+.lib-cards {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+.lib-cards > :is(.lib-goal, .lib-yr) {
+  max-width: none;
+  margin: 0;
+}
+.lib-cards:empty {
+  display: none;
+}
+@media (min-width: 900px) {
+  .lib-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .lib-cards > :only-child {
+    grid-column: span 1;
+  }
+}
+.lib-notice {
+  margin-top: 1rem;
+}

@@ -1,14 +1,14 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "ec8e48af2031916e2f44585f00c75d1c6e0d7284",
+  "commit": "20cbc72828293e073b7e816fe11c559e333c6b3d",
   "files": {
     "library.js": {
       "from": "shared/library/library.js",
-      "sha256": "792e1bcaf6879b244e5f49c9ba94c6f986b5357963ffcdea14081dcb36981479"
+      "sha256": "1f25b05083bdc9ad0961c6edf2ae87f5e906425a87c7a0277841c3525f9f9e2d"
     },
     "library.css": {
       "from": "shared/library/library.css",
-      "sha256": "41b3703815599212c936e2bab775072ae8fa923e4937617456096c1acc3d7102"
+      "sha256": "009f06d8a06e2f2f501f4b58f0f2bf0678dbe852b236a381fe4121752a310297"
     },
     "club-suggest.js": {
       "from": "shared/library/club-suggest.js",

@@ -240,7 +240,7 @@ test('the app hands My books to the module, keeps every old path, and moves the 
   assert.match(reading, /forYouHref: config\.forYou \? '\/for-you' : null/);
   assert.doesNotMatch(reading + lib, /Show me picks|books\/next|to Claude/);
   const app = pub('app.js');
-  assert.match(app, /readingPageSection\(me, reader\),\s*accountSection/);
+  assert.match(app, /readingPageSection\(me, reader\),\s*sl\.tasteSection\(\),\s*accountSection/);
   assert.match(pub('index.html'), /<link rel="stylesheet" href="\/library\/library\.css" \/>/);
   const sw = pub('sw.js');
   for (const f of ['/library/library.js', '/library/library.css']) assert.ok(sw.includes(`'${f}'`), f);
