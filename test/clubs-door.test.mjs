@@ -70,6 +70,6 @@ test('signed out, Clubs is Find a club (/explore) in the header and the phone me
   assert.match(h, /<a class="pm-a" href="\/explore" data-signed-out-only>Clubs<\/a>\s*<a class="pm-a" href="\/discover">Discover<\/a>/);
   // Flex gaps, so the hidden twin takes none.
   const css = read('shared/discover/menu.css');
-  assert.ok(css.includes('.hd-nav{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap}'));
+  assert.ok(css.includes('@media (min-width:900px){.hd-nav{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap}}'));
   assert.doesNotMatch(css, /\.hd-cm ?\+ ?\.hd-dm/);
 });

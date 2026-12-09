@@ -83,7 +83,7 @@ test('the header behaviour and base styles are shared too, and served from the s
 test('the nav\'s gaps are flex gaps, so the gap after the logo is the header gap whatever shows first (App builder, Nov 13; Juno, Dec 9)', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../shared/discover/menu.css', import.meta.url), 'utf8');
-  assert.match(css, /\.hd-nav\{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap\}/);
+  assert.match(css, /@media \(min-width:900px\)\{\.hd-nav\{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap\}\}/);
   assert.match(css, /\.hd-nav>\.hd-dm:first-child\+a,:root\[data-one\]\[data-signed-in\] \.hd-nav>\.hd-cm\+\*\{margin-left:-6px\}/);
   assert.doesNotMatch(css, /\.hd-dm ?\+ ?a\{margin|\.hd-nav a ?\+ ?(a|\.hd-dm)\{margin/);
 });
