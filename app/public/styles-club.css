@@ -7101,6 +7101,8 @@ transition: none;
 --lib-sunk: var(--hover);
 --lib-accent: var(--color-brand);
 --lib-on-accent: var(--color-on-brand);
+--lib-fill: var(--color-brand);
+--lib-on-fill: var(--color-on-brand);
 --lib-error: var(--color-danger);
 --lib-font: var(--font-ui);
 --lib-display: var(--font-display);

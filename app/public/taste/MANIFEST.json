@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "ec8e48af2031916e2f44585f00c75d1c6e0d7284",
+  "commit": "73fbf0aee8148a1d197dfb2b8cb3c493351679ec",
   "files": {
     "taste.js": {
       "from": "shared/taste/taste.js",
@@ -8,7 +8,7 @@
     },
     "taste.css": {
       "from": "shared/taste/taste.css",
-      "sha256": "34a4cab7283201d73a5c496f61a98ededd55ab25abf10c4475f00f63982bd839"
+      "sha256": "e0af9615efb68ef8d22794b52c790b7e55ff4f9720b1c9ee4c4d12a5df430a97"
     }
   }
 }

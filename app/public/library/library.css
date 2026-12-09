@@ -2183,8 +2183,8 @@
   font: 600 0.9375rem / 1 var(--lib-font);
   /* The site's one fill where it has one (stoareads.com's #2F44B5, as Sign in and Want to read), so Set a goal is the
      same blue as every main button (UX audit Dec 9); a club's own look keeps its accent. */
-  color: var(--on-fill, var(--lib-on-accent));
-  background: var(--fill, var(--lib-accent));
+  color: var(--lib-on-fill, var(--lib-on-accent));
+  background: var(--lib-fill, var(--lib-accent));
   border: 0;
   border-radius: var(--lib-radius);
   cursor: pointer;
