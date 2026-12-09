@@ -241,6 +241,8 @@ function start(doc, win) {
     const go = pane.querySelector('form.invite-go');
     if (go) {
       go.hidden = false;
+      // Ships disabled and posts nowhere useful (/si/held), so nothing typed is sent before this module runs.
+      go.querySelector('button[type="submit"]').disabled = false;
       const field = go.querySelector('input');
       const status = go.querySelector('.form-status');
       field.addEventListener('input', () => {

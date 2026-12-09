@@ -231,7 +231,7 @@ test('Sign up on invite-only /start: a pasted invite link or code opens its invi
     assert.equal(inviteHref(bad), null, bad);
   assert.match(INVITE_BAD, /12-character code/);
   // The field is in the invite-only panel, hidden until the page knows it is invite-only; Sign in stays under it.
-  assert.match(SIGN_IN, /<div class="invite-only" data-invite-only hidden>[\s\S]*<form class="invite-go" action="\/start" method="get" novalidate hidden>[\s\S]*<label for="iv-code">Invite link or code<\/label>[\s\S]*Already a member\? <a href="\/sign-in" data-swap>Sign in<\/a>/);
+  assert.match(SIGN_IN, /<div class="invite-only" data-invite-only hidden>[\s\S]*<form class="invite-go" method="post" action="\/si\/held\?new=1" novalidate hidden>[\s\S]*<label for="iv-code">Invite link or code<\/label>[\s\S]*Already a member\? <a href="\/sign-in" data-swap>Sign in<\/a>/);
   // The create form is still the one the sign-up wiring takes, never the invite field's form.
   assert.match(readFileSync(new URL('../scripts/sign-in/client.mjs', import.meta.url), 'utf8'), /const create = panes\.create\.querySelector\('form\.signin-password'\);/);
 });
