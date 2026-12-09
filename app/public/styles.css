@@ -3071,6 +3071,9 @@ h2.find-any {
 }
 
 .porch-aside > section {
+  /* A grid item's min-content would otherwise be its widest row, so a round's cover row stretched the card past the
+     288 px column on desktop (Vera, #11); with 0 the row scrolls inside the card, as on a phone. */
+  min-width: 0;
   padding: var(--s5) 0;
   background: none;
   border: 0;
@@ -14236,6 +14239,19 @@ body:has(main > .cover-credit:not([hidden])) .site-footer {
 }
 .round-read-list .muted {
   margin: 0;
+}
+/* What we read is ranked by these, so the read-only laurels are a reading size, not 14 px (Juno, #11). */
+.round-read-list .read-it-laurels {
+  display: inline-flex;
+  margin-top: var(--s1);
+}
+.round-read-list .read-it-laurels .ob-glyph svg {
+  width: 18px;
+  height: 18px;
+}
+/* Edit and Delete start at the content edge; the 44 px target grows right and down, not left (Juno, #11). */
+.round-read-list .round-actions .link-button {
+  justify-content: flex-start;
 }
 .round-words {
   margin: var(--s2) 0 0;

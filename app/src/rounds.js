@@ -12,6 +12,8 @@
 //   GET    /api/club/round?gathering=:gid  member: the club's latest round for that gathering, open or ended, or null
 //   PUT    /api/club/rounds/:id/shareback  member: { body } what they'd tell the club, once the club has met (B6)
 //   DELETE /api/club/rounds/:id/shareback  member: their share-back, really deleted
+//   PUT    /api/club/rounds/:id/rating     member: { rating: 1-5 } their laurels for their own pick (Seph, Dec 9)
+//   DELETE /api/club/rounds/:id/rating     member: takes their rating off
 //
 // Who sees what is decided here, in roundView, and nowhere else. A pick shows to the club only while its member has
 // switched it on; a hidden pick is absent (no row, no name, no gap) and only raises the count. No route takes a member
@@ -35,6 +37,9 @@ export const ROUND_AFTER = 7 * DAY;
 export const ROUND_WRITES = 30;
 /** A share-back is the member's own words, at most this many code points (B6). */
 export const SHAREBACK_MAX = 600;
+/** Whole laurels a member gives their own pick, as on My Shelf. */
+export const RATING_MIN = 1;
+export const RATING_MAX = 5;
 /** How many past rounds "Our shelf" lists (B7). */
 export const SHELF_ROUNDS = 24;
 
@@ -231,7 +236,7 @@ export async function shelfRounds(db, clubId, now) {
  */
 export async function roundView(db, me, { round, gathering }, now = Date.now()) {
   const rows = await db.all(
-    `SELECT p.member_id, p.skipped, p.shown, p.work_id, p.title, p.authors, p.cover_url, p.prompt_done, m.name
+    `SELECT p.member_id, p.skipped, p.shown, p.work_id, p.title, p.authors, p.cover_url, p.prompt_done, p.rating, m.name
        FROM round_picks p JOIN members m ON m.id = p.member_id
       WHERE p.round_id = ? AND p.club_id = ? AND m.club_id = ? AND NOT ${pendingMemberSql('m.id')}`,
     [round.id, round.club_id, round.club_id],
@@ -254,6 +259,9 @@ export async function roundView(db, me, { round, gathering }, now = Date.now()) 
     [round.id, round.club_id],
   );
   const ownWords = said.find((s) => s.member_id === me.id) || null;
+  const met = shareOpen(round, gathering, now);
+  // A rating shows to the club beside a shown pick once the club has met, as words do; before that, only to its member.
+  const ratingOf = (r) => (met && r.rating != null ? r.rating : null);
   const sharebacks = said
     .filter((s) => shown.has(s.member_id))
     .map((s) => {
@@ -262,10 +270,26 @@ export async function roundView(db, me, { round, gathering }, now = Date.now()) 
         book: bookOut(r, covers),
         name: firstName(r.name),
         body: s.body,
+        rating: ratingOf(r),
         mine: s.member_id === me.id,
         edited: s.edited_at != null,
       };
     });
+  // Rated with no words yet: still on "What we read", so the club's ranking has every rated pick.
+  const worded = new Set(said.map((s) => s.member_id));
+  for (const r of shown.values()) {
+    if (worded.has(r.member_id) || ratingOf(r) == null) continue;
+    sharebacks.push({
+      book: bookOut(r, covers),
+      name: firstName(r.name),
+      body: null,
+      rating: r.rating,
+      mine: r.member_id === me.id,
+      edited: false,
+    });
+  }
+  // Ranked by each reader's laurels, highest first; unrated words keep their order after (stable sort).
+  sharebacks.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
   const picks = tilesOf(rows, covers);
   return {
     id: round.id,
@@ -281,10 +305,11 @@ export async function roundView(db, me, { round, gathering }, now = Date.now()) 
             promptDone: Boolean(own.prompt_done),
             book: bookOut(own, covers),
             shareback: ownWords ? ownWords.body : null,
+            rating: own.rating ?? null,
           }
       : null,
     picks,
-    shareOpen: shareOpen(round, gathering, now),
+    shareOpen: met,
     sharebacks,
   };
 }
@@ -345,7 +370,8 @@ export async function putPick(db, me, round, body, now) {
      ON CONFLICT(round_id, member_id) DO UPDATE SET skipped = excluded.skipped,
        shown = CASE WHEN excluded.skipped = 0 AND ? THEN round_picks.shown ELSE 0 END,
        work_id = excluded.work_id, title = excluded.title, authors = excluded.authors, cover_url = excluded.cover_url,
-       prompt_done = CASE WHEN ? THEN round_picks.prompt_done ELSE 0 END, updated_at = excluded.updated_at`,
+       prompt_done = CASE WHEN ? THEN round_picks.prompt_done ELSE 0 END,
+       rating = CASE WHEN ? THEN round_picks.rating ELSE NULL END, updated_at = excluded.updated_at`,
     [
       round.id,
       round.club_id,
@@ -360,6 +386,8 @@ export async function putPick(db, me, round, body, now) {
       // A different book (or sitting out) is hidden again until the member switches it on (Forge, #416).
       sameBook ? 1 : 0,
       sameBook ? 1 : 0,
+      // A rating is of the book it was given to: a different book (or sitting out) takes it away.
+      sameBook ? 1 : 0,
     ],
   ]);
   await db.batch(writes);
@@ -371,6 +399,7 @@ const ROUTES = [
   ['end', /^\/api\/club\/rounds\/([^/]+)\/end$/],
   ['pick', /^\/api\/club\/rounds\/([^/]+)\/pick$/],
   ['shareback', /^\/api\/club\/rounds\/([^/]+)\/shareback$/],
+  ['rating', /^\/api\/club\/rounds\/([^/]+)\/rating$/],
 ];
 
 export async function handleRounds(request, db, { json, now: clock = Date.now }) {
@@ -498,6 +527,31 @@ async function route(request, db, { json, now, name, id }) {
         [round.id, round.club_id, me.id, words, now, now],
       ],
       ['UPDATE round_picks SET prompt_done = 1, updated_at = ? WHERE round_id = ? AND member_id = ?', [now, round.id, me.id]],
+    ]);
+    return json({ round: await roundView(db, me, found, now) }, 200, PRIVATE);
+  }
+
+  if (name === 'rating') {
+    if (!['PUT', 'DELETE'].includes(method)) throw new HttpError(405, 'Use PUT or DELETE');
+    const me = await requireMember(db, request, now);
+    // Like words, a rating can be given, changed or taken off at any time, the round ended or not.
+    const found = await scopedRound(db, me, id, now);
+    const { round } = found;
+    const body = method === 'DELETE' ? {} : await readJson(request);
+    await hit(db, [{ key: `round-writes:${me.id}`, max: ROUND_WRITES, windowMs: HOUR }], now);
+    let rating = null;
+    if (method === 'PUT') {
+      rating = body.rating;
+      if (!Number.isInteger(rating) || rating < RATING_MIN || rating > RATING_MAX)
+        throw new ValidationError(`Rating must be a whole number from ${RATING_MIN} to ${RATING_MAX}`);
+    }
+    const mine = await db.first('SELECT skipped FROM round_picks WHERE round_id = ? AND member_id = ?', [round.id, me.id]);
+    if (!mine || mine.skipped) throw new HttpError(409, 'Pick your book first');
+    await db.run('UPDATE round_picks SET rating = ?, updated_at = ? WHERE round_id = ? AND member_id = ?', [
+      rating,
+      now,
+      round.id,
+      me.id,
     ]);
     return json({ round: await roundView(db, me, found, now) }, 200, PRIVATE);
   }

@@ -95,6 +95,7 @@ const tasteMod = once(() => import('./taste.js'));
 const deleteMod = once(() => import('./delete-account.js'));
 // The club's photo or logo controls (C1): Club settings and the organizer's tile badge only.
 const clubImageMod = once(() => import('./club-image.js'));
+const readFormatMod = once(() => import('./read-format.js'));
 // Kept out: organizers only (first-load budget).
 const keptOutMod = once(() => import('./kept-out.js'));
 const signInWithMod = once(() => import('./sign-in-with.js'));
@@ -1158,7 +1159,7 @@ async function porch(session) {
     // "Your own pick" (SPEC-CLUBS Part B): while a round is open, it takes the Next book card's place.
     parts.then(({ roundsHere, loadRound }) => (roundsHere(config) ? loadRound() : null)),
   ]);
-  const { setupCard, firstGatheringLine, nextGatheringCard, roundCard } = await parts;
+  const { setupCard, firstGatheringLine, nextGatheringCard, roundCard, noRoundCard } = await parts;
   // The current read first, then later picks in the order they were chosen (I-03).
   const upNext = upNextInOrder(books, currentId);
   const openVotes = votes.filter((v) => v.status !== 'closed');
@@ -1243,72 +1244,73 @@ async function porch(session) {
         ),
         round
           ? roundCard(round, { timeZone: club.timezone, organizer: me.role === 'organizer' })
-          : h(
-              'section',
-              { class: 'card up-next' },
-              // S-A13: the same word as the "Reading …" line above, so one book isn't called two things.
-              h('h2', {}, upNext.length === 1 ? 'Reading' : 'Next book'),
-              upNext.length
-                ? h(
-                    'ul',
-                    { class: 'mini-books' },
-                    upNext.map((b, i) =>
-                      h(
-                        'li',
-                        {},
+          : (!upNext.length && noRoundCard(club, me)) ||
+              h(
+                'section',
+                { class: 'card up-next' },
+                // S-A13: the same word as the "Reading …" line above, so one book isn't called two things.
+                h('h2', {}, upNext.length === 1 ? 'Reading' : 'Next book'),
+                upNext.length
+                  ? h(
+                      'ul',
+                      { class: 'mini-books' },
+                      upNext.map((b, i) =>
                         h(
-                          'a',
-                          { href: `/books/${b.id}`, 'data-link': true },
-                          cover(b, 'M'),
+                          'li',
+                          {},
                           h(
-                            'span',
-                            {},
-                            i === 0 && upNext.length > 1 ? h('span', { class: 'eyebrow' }, 'Reading now') : null,
-                            h('strong', {}, b.title),
-                            h('span', { class: 'muted' }, byline(b)),
+                            'a',
+                            { href: `/books/${b.id}`, 'data-link': true },
+                            cover(b, 'M'),
+                            h(
+                              'span',
+                              {},
+                              i === 0 && upNext.length > 1 ? h('span', { class: 'eyebrow' }, 'Reading now') : null,
+                              h('strong', {}, b.title),
+                              h('span', { class: 'muted' }, byline(b)),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  )
-                : settingUp && !setup.steps.book
-                  ? h('p', { class: 'muted' }, 'Nothing picked yet.')
-                  : club.pickMode === 'organizer'
-                    ? h(
-                        'p',
-                        { class: 'muted' },
-                        'Nothing picked yet. ',
-                        me.role === 'organizer'
-                          ? [h('a', { href: '/shelf/pick', 'data-link': true }, 'Pick the next book'), '.']
-                          : verbD('An organizer picks it from the suggestions.', 'An organizer picks it from the pitches.'),
-                      )
-                    : h(
-                        'p',
-                        { class: 'muted' },
-                        nominated
-                          ? verbD(
-                              `${nominated} ${nominated === 1 ? 'book' : 'books'} suggested so far. `,
-                              `${nominated} ${nominated === 1 ? 'book is' : 'books are'} nominated. `,
-                            )
-                          : 'Nothing picked yet. ',
-                        h(
-                          'a',
-                          // Nothing suggested yet: a button to the suggest sheet (lifecycle #1, Juno).
-                          {
-                            href: nominated ? '/shelf' : '/shelf/nominate',
-                            'data-link': true,
-                            class: nominated ? null : 'button secondary small',
-                          },
+                    )
+                  : settingUp && !setup.steps.book
+                    ? h('p', { class: 'muted' }, 'Nothing picked yet.')
+                    : club.pickMode === 'organizer'
+                      ? h(
+                          'p',
+                          { class: 'muted' },
+                          'Nothing picked yet. ',
+                          me.role === 'organizer'
+                            ? [h('a', { href: '/shelf/pick', 'data-link': true }, 'Pick the next book'), '.']
+                            : verbD('An organizer picks it from the suggestions.', 'An organizer picks it from the pitches.'),
+                        )
+                      : h(
+                          'p',
+                          { class: 'muted' },
                           nominated
                             ? verbD(
-                                `See ${nominated === 1 ? 'it' : 'them'} on the ${label.shelf.toLowerCase()}`,
-                                `Choose one on the ${label.shelf.toLowerCase()}`,
+                                `${nominated} ${nominated === 1 ? 'book' : 'books'} suggested so far. `,
+                                `${nominated} ${nominated === 1 ? 'book is' : 'books are'} nominated. `,
                               )
-                            : verbD('Suggest a book', 'Nominate a book'),
+                            : 'Nothing picked yet. ',
+                          h(
+                            'a',
+                            // Nothing suggested yet: a button to the suggest sheet (lifecycle #1, Juno).
+                            {
+                              href: nominated ? '/shelf' : '/shelf/nominate',
+                              'data-link': true,
+                              class: nominated ? null : 'button secondary small',
+                            },
+                            nominated
+                              ? verbD(
+                                  `See ${nominated === 1 ? 'it' : 'them'} on the ${label.shelf.toLowerCase()}`,
+                                  `Choose one on the ${label.shelf.toLowerCase()}`,
+                                )
+                              : verbD('Suggest a book', 'Nominate a book'),
+                          ),
+                          nominated ? '.' : null,
                         ),
-                        nominated ? '.' : null,
-                      ),
-            ),
+              ),
         // P1 #6: no separate Discover link here. The Next book slot above is the action, and Discover is in the nav.
         membersCard(me, members),
       ),
@@ -1858,7 +1860,7 @@ async function settingsPage(me) {
 /** Organizers: the club's name, welcome note, look and export, apart from their own settings (UX-044). */
 async function clubSettingsPage(me) {
   if (me.member?.role !== 'organizer') return navigate('/settings');
-  const [theClub, nextBook, look, club, lobby, image] = await Promise.all([
+  const [theClub, nextBook, look, club, lobby, image, readFormat] = await Promise.all([
     clubSection(),
     nextBookSection(),
     // The club's look is edited only on its own address (Seph, Nov 11): stoareads.com's Club settings leaves it out.
@@ -1866,6 +1868,7 @@ async function clubSettingsPage(me) {
     api('GET', '/api/club'),
     lobbyMod(),
     hosted() ? clubImageMod().catch(() => null) : null,
+    readFormatMod().catch(() => null),
   ]);
   render(
     h(
@@ -1888,6 +1891,7 @@ async function clubSettingsPage(me) {
       image ? image.clubImageSection(club.club) : null,
       // Public or private: only on a hosted Stoa's own address, where Explore lists public clubs.
       config.site && !config.home ? whoCanJoinSection(club.club, lobby) : null,
+      readFormat ? readFormat.readFormatSection(club.club) : null,
       nextBook,
       look,
       // Only for a club that can ever count: never Books & Bourbon (cltbb.com) or a QA club (club-count-rules.js).
