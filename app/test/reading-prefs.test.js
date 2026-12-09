@@ -25,7 +25,11 @@ test('Your taste is reachable from Settings, the old address comes to it, it wor
     /if \(path === '\/taste'\) \{[\s\S]{0,160}const ahead = api\('GET', '\/api\/me\/taste'\);[\s\S]{0,80}return await \(await tasteMod\(\)\)\.yourTastePage\(me, \{ render, navigate, config, ahead \}\)/,
   );
   assert.match(app, /path === '\/settings\/reading'\) \{\s*history\.replaceState\(null, '', '\/taste'\);\s*return route\(\);/);
-  assert.match(app, /h\('a', \{ href: '\/taste', 'data-link': true \}, 'Your taste'\)/);
+  // A section of Settings since Dec 9 (settings-layout.js), where a bare link was.
+  assert.match(
+    read('settings-layout.js'),
+    /h\('a', \{ href: '\/taste', 'data-link': true, class: 'button secondary' \}, 'Open Your taste'\)/,
+  );
   assert.doesNotMatch(app, /href: '\/settings\/reading'/);
   for (const f of ['/taste.js', '/taste/taste.js', '/taste/taste.css'])
     assert.match(read('sw.js'), new RegExp(`'${f.replace(/\./g, '\\.')}'`));
