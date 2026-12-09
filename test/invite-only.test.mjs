@@ -188,13 +188,16 @@ test('invite-only build: no Create free account in the header or phone menu, Sig
     assert.doesNotMatch(html, /Create free account/);
     assert.match(html, />Sign in</);
     // A member's invites are one tap away: the Account menu and the phone menu, signed in only (Seph, Dec 9).
-    assert.match(html, /<div class="dm am" id="am" hidden><a href="\/settings#invites">Invite friends<\/a><a href="\/settings">Settings<\/a>/);
-    assert.match(html, /<div class="pm-ft">[\s\S]*<a href="\/settings#invites" data-signed-in-only>Invite friends<\/a><a href="\/settings" data-signed-in-only>Settings<\/a>/);
+    assert.match(html, /<div class="dm am" id="am" hidden><a href="\/settings#invites">Invite friends<\/a><a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a>/);
+    assert.match(html, /<div class="pm-ft">[\s\S]*<a href="\/settings#invites" data-signed-in-only>Invite friends<\/a><a href="\/settings#keys-h" data-signed-in-only>Developer keys<\/a><a href="\/settings" data-signed-in-only>Settings<\/a>/);
   } finally {
     setInviteOnly(false);
   }
   assert.match(siteHeader({ current: '' }), /Create free account/);
   assert.doesNotMatch(siteHeader({ current: '' }), /Invite friends/);
+  // Developer keys sits under Account whatever the invite switch, on the card's heading (no field focus on arrival).
+  assert.match(siteHeader({ current: '' }), /<div class="dm am" id="am" hidden><a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a>/);
+  assert.ok(readFileSync(new URL('../app/public/dev-keys.js', import.meta.url), 'utf8').includes("h('h2', { id: 'keys-h' }, 'Developer keys')"));
 });
 
 test('invite-only build: the sign-up prompts become Sign in with one shared invite line (Juno, Dec 2)', async () => {
