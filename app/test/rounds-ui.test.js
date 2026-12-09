@@ -37,10 +37,7 @@ test('One book is chosen first, so picking one book stays 2 taps (tap gate)', ()
   assert.match(rounds, /option\('own', 'Your own pick', 'Everyone picks their own, then shares\.', initial === 'own'\)/);
   // Home's "Start the next round" (?format=own) opens it on Your own pick (Juno, lifecycle #13), and so does a club
   // set to "Each reads their own" (Seph, Dec 9); every other club still opens on One book.
-  assert.match(
-    shelf,
-    /askedFormat === 'own' \|\| \(askedFormat !== 'one' && !config\.home && me\.club\?\.readFormat === 'own'\)/,
-  );
+  assert.match(shelf, /askedFormat === 'own' \|\| \(askedFormat !== 'one' && me\.club\?\.readFormat === 'own'\)/);
   assert.match(shelf, /h\('div', \{ class: 'round-own', hidden: true \}/);
 });
 

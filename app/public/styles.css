@@ -14231,6 +14231,19 @@ body:has(main > .cover-credit:not([hidden])) .site-footer {
 .round-read-list .muted {
   margin: 0;
 }
+/* What we read is ranked by these, so the read-only laurels are a reading size, not 14 px (Juno, #11). */
+.round-read-list .read-it-laurels {
+  display: inline-flex;
+  margin-top: var(--s1);
+}
+.round-read-list .read-it-laurels .ob-glyph svg {
+  width: 18px;
+  height: 18px;
+}
+/* Edit and Delete start at the content edge; the 44 px target grows right and down, not left (Juno, #11). */
+.round-read-list .round-actions .link-button {
+  justify-content: flex-start;
+}
 .round-words {
   margin: var(--s2) 0 0;
   white-space: pre-wrap;

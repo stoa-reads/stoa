@@ -18,6 +18,8 @@ export function readFormatSection(club) {
     'section',
     { class: 'settings-section read-format', id: 'read-format' },
     h('h2', {}, 'How your club reads'),
+    // The section's lede, above the choices, so it isn't read as part of the second one (Juno, #11).
+    h('p', { class: 'muted section-purpose' }, 'Your club’s usual way. Any round can still go the other way.'),
     form(
       {},
       [
@@ -32,7 +34,6 @@ export function readFormatSection(club) {
             'Everyone picks a book, then the club meets to talk about them. Each member rates theirs.',
           ),
         ),
-        h('p', { class: 'hint' }, 'Your club’s usual way. Any round can still go the other way.'),
       ],
       async (data, status) => {
         const { club: saved } = await api('PATCH', '/api/club', { readFormat: data.readFormat === 'own' ? 'own' : null });

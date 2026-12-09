@@ -948,8 +948,7 @@ export async function nominatePage(me, { render, navigate, config }, { pick = fa
   // "Start the next round" on Home opens this sheet with Your own pick already chosen (Juno, lifecycle #13).
   // A club set to "Each reads their own" (Seph, Dec 9) opens on it too; ?format=one still asks for One book.
   const askedFormat = new URLSearchParams(location.search).get('format');
-  const startOwn =
-    Boolean(rounds) && (askedFormat === 'own' || (askedFormat !== 'one' && !config.home && me.club?.readFormat === 'own'));
+  const startOwn = Boolean(rounds) && (askedFormat === 'own' || (askedFormat !== 'one' && me.club?.readFormat === 'own'));
   const showFormat = (value) => {
     oneBook.hidden = value !== 'one';
     ownRound.hidden = value !== 'own';

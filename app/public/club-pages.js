@@ -3,7 +3,7 @@
 // and its imports with the shell (src/share.js CLUB_PRELOADS), so a club's first paint waits for nothing more.
 export { gatheringsPage, newGatheringPage, gatheringPage, nextGatheringCard } from './gatherings.js';
 export { shelfPage, nominatePage, bookPage, votePage } from './shelf.js';
-export { loadRound, noRoundLine, roundCard, roundPickPage, roundsHere } from './rounds.js';
+export { loadRound, noRoundCard, roundCard, roundPickPage, roundsHere } from './rounds.js';
 export { threadSection } from './talk.js';
 export { roomHome } from './room.js';
 export { setupCard } from './setup.js';

@@ -188,7 +188,8 @@ export const canRate = (r) => Boolean(r?.mine && !r.mine.skipped && (r.shareOpen
 export function ownRating(r, { hint = true, ask = true } = {}) {
   const title = r.mine.book.title;
   const note = h('p', { class: 'form-status', role: 'status', 'aria-live': 'polite' });
-  const { el, row } = laurelRate(title, r.mine.rating || 0, async (value) => {
+  // Your own row on What we read says "Your rating: Liked it" on one line (Juno, #11).
+  const { el, row } = laurelRate(title, r.mine.rating || 0, ask ? {} : { prefix: 'Your rating' }, async (value) => {
     note.textContent = '';
     try {
       const next = value
@@ -208,10 +209,8 @@ export function ownRating(r, { hint = true, ask = true } = {}) {
   return h(
     'div',
     { class: 'round-rating' },
-    // On What we read the title is just above, so it says "Your rating" there.
-    ask
-      ? h('p', { class: 'round-rating-q' }, h('strong', {}, `How was ${title}?`))
-      : h('p', { class: 'muted small' }, 'Your rating'),
+    // The cover just above names the book, so the question doesn't (Juno, #11); the picker's description still does.
+    ask ? h('p', { class: 'round-rating-q' }, h('strong', {}, 'How was it?')) : null,
     el,
     hint ? h('p', { class: 'hint' }, seen) : null,
     note,
@@ -222,11 +221,21 @@ export function ownRating(r, { hint = true, ask = true } = {}) {
 export const canShare = (r) => Boolean(r?.shareOpen && r.mine && !r.mine.skipped && r.mine.shown);
 
 /**
- * "What would you tell the club about {title}?" (B6): the member's own words, up to 600 characters, then Share.
+ * "What would you tell the club?" (B6): the member's own words, up to 600 characters, then Share.
  * Home adds "Not now"; editing adds "Cancel". Each hands the round as the server now has it to `onDone`.
  */
 export function sharebackForm(round, { onDone, notNow = false, onCancel, value = '' }) {
-  const body = h('textarea', { name: 'body', rows: 4, maxlength: SHAREBACK_MAX, required: true }, value);
+  const body = h(
+    'textarea',
+    {
+      name: 'body',
+      rows: 4,
+      maxlength: SHAREBACK_MAX,
+      required: true,
+      'aria-label': `What would you tell the club about ${round.mine.book.title}?`,
+    },
+    value,
+  );
   const count = h('span', { class: 'muted small note-count', 'aria-live': 'polite' }, `${value.length} of ${SHAREBACK_MAX}`);
   body.addEventListener('input', () => (count.textContent = `${body.value.length} of ${SHAREBACK_MAX}`));
   const later = notNow
@@ -244,7 +253,8 @@ export function sharebackForm(round, { onDone, notNow = false, onCancel, value =
   return form(
     { class: 'round-shareback' },
     [
-      field(`What would you tell the club about ${round.mine.book.title}?`, body),
+      // The book is named just above, so the label doesn't repeat a long title (Juno, #11); its accessible name does.
+      field('What would you tell the club?', body),
       h(
         'div',
         { class: 'composer-row' },
@@ -379,19 +389,23 @@ export const roundHeading = (theme) =>
       : [h('p', { class: 'eyebrow' }, 'This round'), h('h2', {}, 'Your own pick')];
 
 /**
- * Home's Next book card in a club set to "Each reads their own" (Seph, Dec 9) with no round open: the next round, not
- * a vote, is what's missing. Organizers get the way to start it.
+ * Home's card in a club set to "Each reads their own" (Seph, Dec 9) with nothing up next and no round open: "Next round"
+ * (Juno), since there's no single next book, and the way to start it for organizers. False for a one-book club.
  */
-export const noRoundLine = (club, me, config) =>
+export const noRoundCard = (club, me) =>
   club.readFormat === 'own' &&
-  !config.home &&
   h(
-    'p',
-    { class: 'muted' },
-    'No round open. ',
-    me.role === 'organizer'
-      ? h('a', { href: '/shelf/pick?format=own', 'data-link': true, class: 'button secondary small' }, 'Start the next round')
-      : 'An organizer starts the next one, and everyone picks their own book.',
+    'section',
+    { class: 'card up-next' },
+    h('h2', {}, 'Next round'),
+    h(
+      'p',
+      { class: 'muted' },
+      'No round open. ',
+      me.role === 'organizer'
+        ? h('a', { href: '/shelf/pick?format=own', 'data-link': true, class: 'button secondary small' }, 'Start the next round')
+        : 'An organizer starts the next one, and everyone picks their own book.',
+    ),
   );
 
 /** The round on Home, for the asking member (B4, B5). Draws itself again after each change. */

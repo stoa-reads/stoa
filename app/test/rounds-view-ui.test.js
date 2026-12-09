@@ -56,7 +56,9 @@ test('Home asks once, after the club meets, and only for a pick the club can see
     r,
     /canShare\(r\) && !mine\.promptDone && !mine\.shareback \? sharebackForm\(r, \{ onDone: draw, notNow: true \}\) : null,/,
   );
-  assert.match(r, /field\(`What would you tell the club about \$\{round\.mine\.book\.title\}\?`, body\)/);
+  // The label is short (Juno, #11); the textarea's accessible name still names the book.
+  assert.match(r, /field\('What would you tell the club\?', body\)/);
+  assert.match(r, /'aria-label': `What would you tell the club about \$\{round\.mine\.book\.title\}\?`/);
   assert.match(r, /'Not now'/);
   assert.match(r, /\{ promptDone: true \}/);
   assert.match(r, /maxlength: SHAREBACK_MAX/);
