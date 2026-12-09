@@ -16,6 +16,10 @@ export function clientIp(request) {
   );
 }
 
+/** Whole seconds until an attempt made at `oldest` leaves a `windowMs` window: at least 1, at most the window. */
+export const retryAfterSeconds = (oldest, windowMs, now) =>
+  Math.min(Math.ceil(windowMs / 1000), Math.max(1, Math.ceil(((Number(oldest) || now) + windowMs - now) / 1000)));
+
 /**
  * Counts an attempt under each limit's key, or throws a 429 when any already had `max` attempts in its
  * last `windowMs`. All are checked before any is counted, so a refused attempt doesn't count.
@@ -30,7 +34,14 @@ export async function hit(db, limits, now) {
     ]);
     if (recent.n >= limit.max) {
       const wait = limit.windowMs >= HOUR ? 'in an hour' : 'in a few minutes';
-      throw new HttpError(429, limit.message || `Too many tries. Please try again ${wait}.`);
+      const refused = new HttpError(429, limit.message || `Too many tries. Please try again ${wait}.`);
+      // Seconds until the oldest attempt in the window ages out, for a Retry-After header where one is sent.
+      const oldest = await db.first('SELECT MIN(created_at) AS t FROM rate_limits WHERE key = ? AND created_at > ?', [
+        hashed,
+        now - limit.windowMs,
+      ]);
+      refused.retryAfter = retryAfterSeconds(oldest?.t, limit.windowMs, now);
+      throw refused;
     }
   }
   for (const limit of limits)

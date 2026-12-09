@@ -4413,6 +4413,9 @@ display: contents;
 .keys-card h2 {
 font-size: var(--t-item);
 }
+.keys-card h2[id] {
+scroll-margin-top: var(--s8);
+}
 .keys-list {
 list-style: none;
 margin: var(--s3) 0 var(--s4);
