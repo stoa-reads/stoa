@@ -55,7 +55,7 @@ html.gx{--button:#2f44b5;--button-hover:#25379a;--blue:#13234f;--on-blue:#fff;--
 /* stoareads.com's header, base rules (SPEC-ONE-HEADER §1): the header site-header.mjs draws. menu.css has its
    dropdowns, phone menu, Your clubs and search field. Spliced into reading-room.css and shell.css; the app copies it.
    Reads --bg, --ink, --rule, --maxw and --gut (.com's values: reports/sprint-5/ONE-HEADER-INTERFACE.md). */
-.hd{border-bottom:1px solid var(--rule);background:var(--bg)}
+.hd{position:relative;z-index:40;border-bottom:1px solid var(--rule);background:var(--bg)}
 .hd-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--gut);height:64px;display:flex;align-items:center;gap:28px}
 .logo{display:inline-flex;align-items:center;text-decoration:none;padding:11px 0}
 .logo .wm{display:block;flex:none}
