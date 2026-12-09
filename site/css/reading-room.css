@@ -341,7 +341,7 @@ a:focus-visible>.cv-box{transform:translateY(-2px)}
 /* UX audit Dec 9 (Juno): on a wide screen a row's last, part-shown tile fades out at the right edge while there's more
    to see (row-arrows.js sets data-more), so it reads as more to come instead of a cut-off card; on a phone the peek
    alone says swipe. At the end of the row the fade goes and the last tile shows whole. */
-@media (min-width:900px){:where(.dh-rails) :is(.rail,.path)[data-more]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent)}}
+@media (min-width:900px){:where(.dh-rails) :is(.rail,.path)[data-more]{-webkit-mask-image:linear-gradient(90deg,black calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,black calc(100% - 64px),transparent)}}
 /* shared:discover-rails end */
 /* The Society preview (N1-1): the same row without the numeral, one column, under a Newsreader h2. */
 .soc .soc-ed{margin:48px 0 8px}
