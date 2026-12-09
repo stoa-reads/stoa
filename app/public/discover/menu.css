@@ -1,8 +1,6 @@
 /* The Discover menu and the phone menu (DIRECTION §1, SPEC-SHELL §1). Loaded by the shared header on every page, so
    it uses only the header's own tokens (--bg, --ink, --mut, --rule), which reading-room.css and shell.css both set. */
 .hd-dm{position:relative;display:inline-flex;align-items:center}
-.hd-dm+a{margin-left:22px}
-.hd-nav a+.hd-dm{margin-left:28px}
 .hd-dm-b{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-4px;padding:0;border:0;background:none;color:inherit;cursor:pointer;border-radius:var(--r-control,8px)}
 .hd-dm-b svg{transition:transform 150ms ease}
 .hd-dm-b[aria-expanded='true'] svg{transform:rotate(180deg)}
@@ -60,18 +58,13 @@ html.pm-open,html.pm-open body{overflow:hidden}
 /* "Your clubs" (SPEC-CLUBS-MENU): Clubs stays a link, and its chevron opens the list. It drops under Clubs on a wide
    screen (Discover's panel, at least 280 px) and opens in place in the phone menu, like Genres. Rows match the app's
    club switcher: the initial in a small square, the name, the next date muted, "Current" as plain text. */
-/* Clubs leads the nav either way, at the header's own gap from the logo (App builder, Nov 13): signed in, the Clubs menu
-   with its chevron; signed out, a plain Clubs link (below). */
-[data-signed-in] .hd-cm + .hd-dm{margin-left:22px}
-/* Clubs without its chevron (outside the mode): the plain-link gap to Discover (Juno, #482). */
-:root[data-signed-in]:not([data-one]) .hd-cm+.hd-dm{margin-left:28px}
-/* Signed out, Clubs is a plain link to Find a club (/explore; Juno, P1 1): first in the nav, so it takes no margin and
-   Discover keeps the 28 px a link gives it. */
-.hd-nav a[data-signed-out-only]+.hd-cm{margin-left:0}
-:root:not([data-signed-in]) .hd-cm+.hd-dm{margin-left:28px}
-/* With Clubs' chevron the signed-in header is one control longer: between 900 and 1199 px the gaps tighten, so the
-   search bar keeps room for "Search books" at 1024 (SPEC-CLUBS-MENU §1: nothing cut at 1024). */
-@media (min-width:900px) and (max-width:1199px){.hd .hd-in{gap:16px}.hd-nav a+a,.hd-nav a+.hd-dm,:root[data-signed-in]:not([data-one]) .hd-cm+.hd-dm,:root:not([data-signed-in]) .hd-cm+.hd-dm{margin-left:20px}.hd-nav a[data-signed-out-only]+.hd-cm{margin-left:0}.hd-dm+a,[data-signed-in] .hd-cm+.hd-dm{margin-left:12px}}
+/* The nav's gaps are flex gaps, so a hidden signed-in or signed-out twin takes none, whatever the order (Discover,
+   Browse, Clubs, then Best of and Today's book, as the phone's tabs run; Juno, Dec 9 audit). A chevron's 44 px box
+   already gives the next link room, so that link sits 6 px closer: after Discover always, after Clubs where its
+   chevron shows (signed in, in the mode). Between 900 and 1279 px the gaps tighten. */
+.hd-nav{display:flex;align-items:center;flex:none;column-gap:28px;white-space:nowrap}
+.hd-nav>.hd-dm:first-child+a,:root[data-one][data-signed-in] .hd-nav>.hd-cm+*{margin-left:-6px}
+@media (min-width:900px) and (max-width:1279.98px){.hd .hd-in{gap:16px}.hd-nav{column-gap:20px}}
 .dm.cm{width:320px;max-width:calc(100vw - 32px);padding:16px 20px 12px}
 /* The Account menu (UX-13, Juno): Settings, then Sign out below a hairline, in a small panel whose right edge is the
    button's. Settings and Sign out are rare, so two clicks; Your taste stays a one-click link beside it. */

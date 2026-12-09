@@ -7,7 +7,6 @@
 .logo .wm{display:block;flex:none}
 .hd-nav a{display:inline-block;font-weight:600;font-size:15px;text-decoration:none;padding:21px 0 19px;border-bottom:2px solid transparent}
 .hd-nav a[aria-current]{border-color:var(--ink)}
-.hd-nav a+a{margin-left:28px}
 .hd-q{flex:1;min-width:0;max-width:440px;margin:0 0 0 auto}/* the box is the shared search field (menu.css .sf); min-width 0 lets it give way to the links */
 .hd-a{font-weight:600;font-size:15px;text-decoration:none;padding:12px 0;white-space:nowrap;background:none;border:0;color:inherit;cursor:pointer;font-family:inherit;line-height:inherit;min-height:44px;display:inline-flex;align-items:center}
 .hd-join{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid var(--ink);border-radius:var(--r-control,8px);padding:0 14px;white-space:nowrap}
@@ -16,6 +15,21 @@
 @media (min-width:900px){
   .hd-noq .hd-q{display:none}
   .hd-noq .hd-nav{margin-right:auto}
+}
+/* A desktop window narrower than the full header steps down in two stages, never wrapping or squeezing (Juno, Dec 9
+   audit): under 1280 Today's book moves into Discover's panel and Your taste into Account; under 1024 the search
+   field becomes the search icon, before the account links, and opens full-screen search. */
+.hd .dm .dm-td{display:none;margin-top:0;padding-top:0;border-top:0}
+.am .am-taste{display:none}
+@media (min-width:900px) and (max-width:1279.98px){
+  .hd-nav>.hd-td,.hd .hd-in>.hd-taste{display:none}
+  .hd .dm .dm-td,.am .am-taste{display:flex}
+}
+@media (min-width:900px) and (max-width:1023.98px){
+  .hd .hd-q{display:none}
+  .hd:not(.hd-noq) .hd-nav{margin-right:auto}
+  .hd:not(.hd-noq) .hd-in>.hd-s{display:flex;flex:none;order:1;width:44px;height:44px;align-items:center;justify-content:center;margin-right:-4px}
+  .hd .hd-in>.hd-a,.hd .hd-in>.hd-join,.hd .hd-in>.hd-am{order:2}
 }
 @media (max-width:899px){
   .hd-nav,.hd .hd-q,.hd-join{display:none}
