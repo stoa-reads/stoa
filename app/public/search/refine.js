@@ -12,7 +12,7 @@ export const SORTS = { match: 'Relevance', new: 'Newest', rank: 'Stoa ranking' }
 
 // The Reading Room's search page (com-sprint-2 SPEC-RR-SEARCH.md §2, Juno): its own words for the sorts, A to Z
 // as well, and the Length filter. "Best match" is for a search, "Highly ranked" for a list with no query.
-export const RR_SORTS = { match: 'Best match', rank: 'Highly ranked', new: 'Newest', az: 'A to Z' };
+export const RR_SORTS = { match: 'Best match', rank: 'Stoa rank', new: 'Newest', az: 'A to Z' };
 export const LENGTHS = { short: 'Short (under 250 pages)', medium: 'Medium (250–450)', long: 'Long (over 450)' };
 // The length band of a counted page count, as the trust line says it (scripts/reading-room.mjs trustLine).
 export const lengthOf = (pages) => {
@@ -21,6 +21,22 @@ export const lengthOf = (pages) => {
 };
 // The index carries each row's band as one character (scripts/index.mjs core.len): 0 none, then 1, 2, 3.
 export const LENGTH_CODES = ['', 'short', 'medium', 'long'];
+
+// The Stoa grade filter (SPEC-STOA-GRADE; Juno): thresholds, never one tier alone. The value
+// is the lowest tier kept (?grade=4 links to "Highly recommended and up"). Offered only where the index carries grades
+// (scripts/index.mjs core.grade), so it reads only then. ?grade=top, the old single option, still reads as 4.
+export const GRADES = { 5: 'Stoa’s highest', 4: 'Highly recommended and up', 3: 'Recommended and up' };
+export const TOP_GRADE = 4;
+const gradeParam = (v) => (v === 'top' ? String(TOP_GRADE) : v);
+
+// Browse's Recommended by filter ("browse is the full catalog with granular search and filtering,
+// including people"): books with a verified pick from a tech builder group (Theo's register `group`), as Browse People's
+// Role filter names them. Any chosen group matches. The index carries each row's groups as one base-32 bitmask
+// character in this order (scripts/index.mjs core.rb), so it reads only where the index has it. ?by=founder,investor.
+export const RECOMMENDERS = { founder: 'Founders', operator: 'Operators', engineer: 'Engineers', product: 'Product', investor: 'Investors' };
+const RB_ORDER = Object.keys(RECOMMENDERS);
+/** The bitmask for a list of groups (unknown ones count for nothing). */
+export const rbMask = (by = []) => by.reduce((m, k) => m | (RB_ORDER.includes(k) ? 1 << RB_ORDER.indexOf(k) : 0), 0);
 
 // "Recent" is the last 24 months (WS-5). A year range comes from the query reading step (Nova, #175).
 export const PUBLISHED = { recent: 'Last 2 years', 2000: 'Since 2000', '1900s': '1900–1999', pre1900: 'Before 1900' };
@@ -68,37 +84,49 @@ const month = (d) => {
 };
 
 /** The state in a URL's search params. subjects: the ids the index knows (others are dropped). */
-export function readState(params, subjects = [], { ranked = false, renamed = {} } = {}) {
+export function readState(params, subjects = [], { ranked = false, renamed = {}, genres = null, graded = false, recommenders = false } = {}) {
   const known = new Set(subjects);
-  // An old subject id in a link (biography, before subjects v2) reads as its new one (lives).
-  const to = (s) => (Object.hasOwn(renamed, s) ? renamed[s] : s);
+  // The Reading Room's Topic filter is the 19 genres (R3-53): genres.from reads each subject= value (a genre's id or
+  // slug, or an old subject) as the genre ids it means, and the subjects stay empty.
+  const asked = (params.get('subject') || '').split(',').filter(Boolean);
+  const byGenre = genres ? { subjects: [], genres: [...new Set(asked.flatMap((v) => (Object.hasOwn(genres.from, v) ? genres.from[v] : [])))] } : null;
+  // An old subject id in a link (biography, before subjects v2) reads as its new one (lives); a genre's slug
+  // (biography-and-memoir) reads as the ids it holds, so a value may be a list.
+  const to = (s) => (Object.hasOwn(renamed, s) ? [].concat(renamed[s]) : [s]);
   const sort = params.get('sort');
   const published = params.get('published') || '';
+  const by = recommenders ? [...new Set((params.get('by') || '').split(',').filter((k) => Object.hasOwn(RECOMMENDERS, k)))] : [];
   return {
     q: (params.get('q') || '').trim().slice(0, 100),
     sort: sort in RR_SORTS && (sort !== 'rank' || ranked) ? sort : 'match',
-    subjects: [...new Set((params.get('subject') || '').split(',').map(to).filter((s) => known.has(s)))],
+    subjects: [...new Set(asked.flatMap(to).filter((s) => known.has(s)))],
+    ...byGenre,
     published: spanOf(published) ? published : '',
     length: params.get('length') in LENGTHS ? params.get('length') : '',
     // Stoa's best on /discover (DIRECTION §3, Juno on #307): ranked books only, with an honest count.
     ...(ranked && params.get('ranked') === '1' ? { ranked: true } : {}),
+    ...(graded && gradeParam(params.get('grade')) in GRADES ? { grade: gradeParam(params.get('grade')) } : {}),
+    ...(by.length ? { by } : {}),
   };
 }
 
 /** Writes the state into params, leaving defaults out. Other params (words=1) are left alone. */
-export function writeState(params, s) {
+export function writeState(params, s, { genreSlug = {} } = {}) {
   const set = (k, v) => (v ? params.set(k, v) : params.delete(k));
   set('q', s.q);
   set('sort', s.sort === 'match' ? '' : s.sort);
-  set('subject', s.subjects.join(','));
+  // A genre is written by its address slug (subject=business), as its genre page's /subject/business.
+  set('subject', [...s.subjects, ...(s.genres || []).map((id) => genreSlug[id] || id)].join(','));
   set('published', s.published);
   set('length', s.length);
   set('ranked', s.ranked ? '1' : '');
+  set('grade', s.grade || '');
+  set('by', (s.by || []).join(','));
   return params;
 }
 
 /** True when any filter is on (sort is not a filter). */
-export const filtered = (s) => s.subjects.length > 0 || Boolean(s.published) || Boolean(s.length) || Boolean(s.ranked);
+export const filtered = (s) => s.subjects.length > 0 || (s.genres?.length || 0) > 0 || Boolean(s.published) || Boolean(s.length) || Boolean(s.ranked) || Boolean(s.grade) || (s.by?.length || 0) > 0;
 
 /**
  * The books that pass the filters, in the chosen order. books: index books (full rows or the core's stubs:
@@ -109,10 +137,15 @@ export const filtered = (s) => s.subjects.length > 0 || Boolean(s.published) || 
 export function refine(books, s, { exact = new Set(), ranking = null, now = new Date(), idOf = (b) => b.id, titleOrder = null, tail = 'match' } = {}) {
   const span = spanOf(s.published, now);
   const subj = new Set(s.subjects);
+  const gen = new Set(s.genres || []);
+  const rb = rbMask(s.by);
   let out = books.filter((b) => {
     if (s.ranked && !ranking?.order.has(idOf(b))) return false;
     if (subj.size && !(b.subjects || []).some((x) => subj.has(x))) return false;
+    if (gen.size && !gen.has(b.genre)) return false; // a book's Genres v2 genre (search-core.js genreOf)
     if (s.length && (b.len || lengthOf(b.pages)) !== s.length) return false;
+    if (s.grade && !((b.grade || 0) >= Number(s.grade))) return false;
+    if (rb && !((b.rb || 0) & rb)) return false; // a verified pick from any chosen group (search-core.js rbAt)
     if (span) {
       const m = month(b.pub || b.year);
       if (!m || m < span[0] || m > span[1]) return false;
@@ -120,7 +153,10 @@ export function refine(books, s, { exact = new Set(), ranking = null, now = new 
     return true;
   });
   const pos = new Map(out.map((b, k) => [b, k])); // relevance order, the tie-break for every other sort
-  const pinned = (b) => (exact.has(b.i) ? 0 : 1);
+  // An exact title first, then an exact author, then the rest (Theo, Nov 15: Adam Grant's Vibe under "Newest" stays
+  // behind the book called Grant).
+  const titled = books.exactTitle || new Set();
+  const pinned = (b) => (titled.has(b.i) ? 0 : exact.has(b.i) ? 1 : 2);
   const newest = (x, y) => month(y.pub || y.year).localeCompare(month(x.pub || x.year));
   if (s.sort === 'new') {
     out.sort((x, y) => pinned(x) - pinned(y) || newest(x, y) || pos.get(x) - pos.get(y));
@@ -135,7 +171,7 @@ export function refine(books, s, { exact = new Set(), ranking = null, now = new 
     const t = (b) => titleOrder.get(idOf(b)) ?? Infinity;
     out.sort((x, y) => pinned(x) - pinned(y) || t(x) - t(y) || pos.get(x) - pos.get(y));
   }
-  for (const k of ['partial', 'missed', 'meant', 'fixes', 'readAs', 'exact']) if (books[k] !== undefined) out[k] = books[k];
+  for (const k of ['partial', 'missed', 'meant', 'fixes', 'readAs', 'exact', 'exactTitle']) if (books[k] !== undefined) out[k] = books[k];
   out.before = books.length; // how many matched before the filters, for "no books with these filters"
   return out;
 }
