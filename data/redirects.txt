@@ -202,3 +202,7 @@
 # address to its slashless form first, where the rules above (or the page itself) take over.
 /books/:shelf/:book/ /books/:shelf/:book 301
 /books/:shelf/ /books/:shelf 301
+# The Leadership Challenge (Theo, Dec 10; Iris): by Kouzes and Posner only. Elaine Biech (workbook editor) and Rich Miller
+# (audiobook narrator) had pages only for this book, so their addresses go to it.
+/author/elaine-biech /book/leadership-challenge-how-to-make-extraordinary-things-happen-kouzes 301
+/author/rich-miller /book/leadership-challenge-how-to-make-extraordinary-things-happen-kouzes 301
