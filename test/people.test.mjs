@@ -184,6 +184,9 @@ test('a tile or row shows a whole clause of the role, never cut mid-phrase; the 
   assert.equal(shortRole({ role: 'Chief Executive Officer and Founder - Example Co' }), 'Chief Executive Officer and Founder');
   assert.equal(shortRole({ role: 'Founder – CEO' }), 'Founder');
   assert.equal(shortRole({ role: 'American non-profit businessman' }), 'American non-profit businessman', 'a hyphen inside a word is not a break');
+  // A comma inside brackets is not a break (Juno, Dec 9 audit).
+  assert.equal(shortRole({ role: 'SaaS founder (KISSmetrics, Crazy Egg), investor' }), 'SaaS founder (KISSmetrics, Crazy Egg)');
+  assert.equal(shortRole({ role: 'SaaS founder (KISSmetrics, Crazy Egg)' }), 'SaaS founder (KISSmetrics, Crazy Egg)');
   assert.equal(shortRole({ role: 'Investor, writer', roleShort: 'Investor' }), 'Investor');
   assert.equal(shortRole({ role: null }), null);
 });

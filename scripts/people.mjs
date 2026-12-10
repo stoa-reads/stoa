@@ -109,10 +109,25 @@ export const indexPeople = (people) =>
 /** A person's role line (§1, §2), their own source's words, never reworded (Theo); '' without one. */
 /**
  * The role a tile or row shows (Juno, #687): Theo's short role when the register has one, else the source's role up to
- * its first comma, semicolon or spaced dash, a whole clause in the source's own words, never cut mid-phrase or with an
+ * its first comma, semicolon or spaced dash outside brackets, a whole clause in the source's own words, never cut mid-phrase or with an
  * ellipsis ("American entrepreneur, investor, and …" → "American entrepreneur"). The person page shows the whole role.
  */
-export const shortRole = (p) => p.roleShort || (p.role ? p.role.split(/\s*[,;]\s*|\s+[-–—]\s*|\s*[–—]\s+/)[0].trim() || null : null);
+// A break only outside brackets: "SaaS founder (KISSmetrics, Crazy Egg), investor" keeps its whole bracket.
+const BREAK = /\s*[,;]\s*|\s+[-–—]\s*|\s*[–—]\s+/y;
+const firstClause = (role) => {
+  let depth = 0;
+  for (let i = 0; i < role.length; i += 1) {
+    const c = role[i];
+    if (c === '(' || c === '[') depth += 1;
+    else if ((c === ')' || c === ']') && depth) depth -= 1;
+    else if (!depth) {
+      BREAK.lastIndex = i;
+      if (BREAK.test(role)) return role.slice(0, i);
+    }
+  }
+  return role;
+};
+export const shortRole = (p) => p.roleShort || (p.role ? firstClause(p.role).trim() || null : null);
 const roleLine = (p, cls) => (shortRole(p) ? `<span class="${cls}">${esc(shortRole(p))}</span>` : '');
 
 /** The proof slot's source (§2): "Five Books, 2019 ↗", a link opening in the same tab. */
