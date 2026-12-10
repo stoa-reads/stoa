@@ -23,6 +23,16 @@ import { decodeRow, slugOf } from './index-rows.js';
 
 export { slugOf };
 
+/**
+ * A row's trust line from the index core (scripts/index.mjs trustCore): with tb set, a row the trust map leaves out
+ * has its basis line as its trust line, and 0 means none. Without tb (an older core), trust holds every line.
+ */
+export function trustAt(c, i) {
+  const t = c?.trust?.[i];
+  if (t !== undefined || !c?.tb) return t || '';
+  return c.basis?.[i] || '';
+}
+
 /** Lower case, accents off, curly quotes and punctuation to spaces, & to "and". */
 export function normalize(s = '') {
   return String(s)
@@ -93,7 +103,8 @@ export function sameStem(a, b) {
 // (stoareads-app src/interpret.js answers 400 "Send { q }." to anything else; Vera, #156).
 export const readingBody = (q) => JSON.stringify({ q });
 
-export const STOP = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'to', 'for', 'and', 'by', 'with', 'about', 'book', 'books', 'how', 'what', 'why', 'is', 'are', 'do', 'does', 'works']);
+// "y" is "and" in a Spanish title (Historia General y Natural de las Indias, W3c), never a word to search on.
+export const STOP = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'to', 'for', 'and', 'by', 'with', 'about', 'book', 'books', 'how', 'what', 'why', 'is', 'are', 'do', 'does', 'works', 'y']);
 
 /** An ISBN typed with or without hyphens, as ISBN-13 digits; ISBN-10 is converted. Else null. */
 export function isbn13(raw = '') {
@@ -192,10 +203,21 @@ export function topicsOf(core, i, tags = []) {
 }
 
 /** Rows of index v3 (a core's picks, or a search/r/<n>.json chunk) as books, numbered from `from`. */
+/** A row's recommender groups from the core (scripts/index.mjs core.rb), as { rb: bitmask } or nothing (refine.js rbMask). */
+export const rbAt = (core, i) => {
+  const v = parseInt(core.rb?.[i] || '0', 32) || 0;
+  return v ? { rb: v } : {};
+};
+/** A row's Stoa grade from the core (scripts/index.mjs core.grade), as { grade } or nothing when it has none. */
+export const gradeAt = (core, i) => {
+  const g = Number(core.grade?.[i]) || 0;
+  return g ? { grade: g } : {};
+};
+
 export function booksFrom(core, rows, from = 0) {
   return rows.map((r, k) => {
     const b = bookFrom(core.fields, r, core.subjects);
-    return Object.assign(b, { i: from + k, ...genreOf(core, from + k), ...topicsOf(core, from + k, b.tags), aboutNames: aboutNames(core, from + k), aboutWords: aboutWords(core, from + k, b.tags) });
+    return Object.assign(b, { i: from + k, ...genreOf(core, from + k), ...topicsOf(core, from + k, b.tags), aboutNames: aboutNames(core, from + k), aboutWords: aboutWords(core, from + k, b.tags), ...gradeAt(core, from + k), ...rbAt(core, from + k) });
   });
 }
 
@@ -275,7 +297,7 @@ function stubsOf(core) {
     const subjects = (core.subj[i] || []).map((k) => ids[k]);
     const b = bookFrom(['subjects'], [subjects], core.subjects);
     // len: the row's length band, for the Reading Room's Length filter (refine.js LENGTH_CODES).
-    return Object.assign(b, { i, pick: i < core.picks ? 1 : 0, pub: date, year: '', len: ['', 'short', 'medium', 'long'][core.len?.[i]] || '', ...genreOf(core, i), aboutNames: aboutNames(core, i) });
+    return Object.assign(b, { i, pick: i < core.picks ? 1 : 0, pub: date, year: '', len: ['', 'short', 'medium', 'long'][core.len?.[i]] || '', ...genreOf(core, i), aboutNames: aboutNames(core, i), ...gradeAt(core, i), ...rbAt(core, i) });
   });
   stubsOnce.set(core, s);
   return s;
@@ -412,13 +434,34 @@ const NAMES = new Set([WEIGHTS.title, WEIGHTS.alt, WEIGHTS.author]);
 // A short word's slip: a letter added or dropped, two letters swapped, or a key next to the one meant
 // ("gusn", "baerd"; of five letters only, "beqrd"), never any other letter changed: "dune" is a word, not a slip of "dung".
 const shortSlip = (q, w) => {
-  if (q.length !== w.length) return oneEdit(q, w);
+  // Four letters with one added or dropped is a word of its own just as often ("saas" is not Salas, "tzar" not
+  // Tar; Theo's wide net W3d): only a swap is read as a slip of a four-letter word.
+  if (q.length !== w.length) return q.length >= SHORT_SLIP && oneEdit(q, w);
   const diff = [...q].map((c, k) => (c === w[k] ? -1 : k)).filter((k) => k >= 0);
   // Four letters with one changed is as likely a word of its own that Stoa doesn't have ("ussr", "okrs", "saas")
   // as a slip of the one it found ("user", "ours", "saad"): only five-letter words are read that way (Rhea, #429).
   if (diff.length === 1) return q.length >= SHORT_SLIP && (NEAR.get(q[diff[0]]) || '').includes(w[diff[0]]);
   return diff.length === 2 && diff[1] === diff[0] + 1 && q[diff[0]] === w[diff[1]] && q[diff[1]] === w[diff[0]];
 };
+const namesAuthor = (ix, w) => { for (const weight of ix.map.get(w)?.values() || []) if (weight === WEIGHTS.author) return true; return false; };
+/** True when a and b are at most `max` edits apart: a letter added, dropped or changed, or two next to each other swapped. */
+export function editsWithin(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return false;
+  let prev2 = null;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      let d = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2] + 1);
+      row.push(d);
+    }
+    if (Math.min(...row) > max) return false;
+    prev2 = prev;
+    prev = row;
+  }
+  return prev[b.length] <= max;
+}
 const namesBook = (ix, w) => { for (const weight of ix.map.get(w)?.values() || []) if (NAMES.has(weight)) return true; return false; };
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 // Keys next to each other on a keyboard: a slip in the first two letters is nearly always one of these,
@@ -502,12 +545,38 @@ function slipTargets(ix, q) {
   const out = [];
   for (const w of open) {
     if (out.length === SLIP_WORDS) break;
-    const mine = [...slipStarts(w, q.length === 1)].map(ix.shardOf).filter((k) => ix.shardSet.has(k) && !own.has(k) && !extra.has(k));
-    if (extra.size + new Set(mine).size > (q.length === 1 ? SLIP_SHARDS_ONE : SLIP_SHARDS)) continue; // too many for this word: try the next
+    // The caps count two-letter families, not files: a family split into three-letter shards (SPLIT_CAP) costs
+    // a guess one small file, so finer shards never cost a word its slip.
+    const mine = [...slipStarts(w, q.length === 1)].map(ix.shardOf).filter((k) => ix.shardSet.has(k) && !own.has(k)).map((k) => k.slice(0, 2));
+    if (new Set([...extra, ...mine]).size > (q.length === 1 ? SLIP_SHARDS_ONE : SLIP_SHARDS)) continue; // too many for this word: try the next
     mine.forEach((k) => extra.add(k));
     out.push(w);
   }
   return Object.assign(out, { open });
+}
+
+/** 1 when w is q with two neighbouring letters swapped ("gusn", "guns"), else 0. */
+function swapped(q, w) {
+  if (q.length !== w.length) return 0;
+  const d = [...q].flatMap((c, k) => (c === w[k] ? [] : [k]));
+  return d.length === 2 && d[1] === d[0] + 1 && q[d[0]] === w[d[1]] && q[d[1]] === w[d[0]] ? 1 : 0;
+}
+
+/**
+ * A two-word query that reads as a person's name Stoa doesn't carry ("harry potter"): both words are words of
+ * authors' names, one of them mostly names authors, and no book has both. Its words then never find a book
+ * one at a time (the Harry in a subtitle, the Potter who wrote about efficiency; Theo's wide net W2).
+ */
+function personNotCarried(ix, ws, per) {
+  if (ws.length !== 2 || !ws.every((w) => namesAuthor(ix, w))) return false;
+  // Mostly an author's name: more books have it in a byline than anywhere else (W3c: The Radical Potter has "potter").
+  const mostlyAuthor = (w) => {
+    const all = [...(ix.map.get(w)?.values() || [])];
+    const by = all.filter((weight) => weight === WEIGHTS.author).length;
+    return by > all.length - by;
+  };
+  if (!ws.some(mostlyAuthor)) return false;
+  return ![...per[0].keys()].some((i) => per[1].has(i));
 }
 
 /** The books one typed word finds: position → { strong, s } (strong: a whole word or word form). */
@@ -537,9 +606,15 @@ function findWord(ix, q, last, exact = false, lead = false, named = null) {
     const near = [...slipStarts(q, lead)]
       .flatMap((p) => startingWith(ix, p))
       .filter((w) => (short ? w[0] === q[0] && shortSlip(q, w) && namesBook(ix, w) : Math.abs(w.length - q.length) <= 2 && (oneEdit(q, w) || (q.length >= PREFIX_SLIP && oneEdit(q, w.slice(0, q.length))))));
+    // Two slips, for an author's surname only (Rhea's search round, Y06: "kahnamen" for Kahneman): a word of seven
+    // letters or more, with its own first three letters, so the page needs no shard beyond the word's own. Never a
+    // title, subtitle or topic word: two slips there read one word as another ("ken horton").
+    if (!near.length && q.length >= PREFIX_SLIP) near.push(...startingWith(ix, q.slice(0, 3)).filter((w) => w.length >= PREFIX_SLIP && Math.abs(w.length - q.length) <= 2 && namesAuthor(ix, w) && editsWithin(q, w, 2)));
     for (const w of near) put(w, SLIP);
     // The word the page says it read instead ("Showing results for …"): the slip found in most books.
-    if (hits.size) hits.slip = near.reduce((a, w) => ((ix.map.get(w)?.size || 0) > (ix.map.get(a)?.size || 0) ? w : a));
+    // Two letters swapped is the likelier slip, so it wins over a dropped or added letter whatever the counts: "gusn"
+    // is "guns", not "gun" (Theo's wide net W2 added Gun Country).
+    if (hits.size) hits.slip = near.reduce((a, w) => (swapped(q, w) - swapped(q, a) || (ix.map.get(w)?.size || 0) - (ix.map.get(a)?.size || 0)) > 0 ? w : a);
   }
   return hits;
 }
@@ -549,7 +624,7 @@ const ABOUT = new Set([WEIGHTS.title, WEIGHTS.alt, WEIGHTS.subtitle, WEIGHTS.tag
 // Words too broad to make a book close on their own: half the list is a history or a life (Juno, Vera, #145).
 const GENERIC = ['history', 'book', 'guide', 'introduction', 'story', 'life'];
 // Everyday words that say nothing about what a book is about: a book is never close on one of them alone
-// (Seph's "logos that last", 14:06 UTC Nov 8). Numbers in words count here too.
+// (a search for "logos that last"). Numbers in words count here too.
 export const COMMON = new Set([
   'last', 'first', 'second', 'third', 'next', 'that', 'this', 'these', 'those', 'than', 'then', 'there', 'here',
   'they', 'them', 'their', 'your', 'yours', 'what', 'when', 'where', 'which', 'while', 'with', 'from', 'into', 'over',
@@ -592,6 +667,7 @@ export function closestBooks(ix, query, max = 3) {
   const broad = (w) => ix.subjectTerms.has(w) || GENERIC.some((g) => g === w || sameStem(g, w));
   const per = new Map();
   const nm = namesIn(ix, words(query));
+  if (ws.length === 2 && personNotCarried(ix, ws, ws.map((w) => findWord(ix, w, false, true, false, nm.get(w))))) return [];
   for (const w of ws)
     for (const [i, h] of findWord(ix, w, false, true, false, nm.get(w))) {
       if (!ABOUT.has(h.weight)) continue;
@@ -606,6 +682,54 @@ export function closestBooks(ix, query, max = 3) {
   const b = ix.books;
   out.sort((x, y) => y.n - x.n || y.full - x.full || y.s - x.s || (b[y.i].pick ? 1 : 0) - (b[x.i].pick ? 1 : 0) || x.i - y.i);
   return out.slice(0, max).map((r) => b[r.i]);
+}
+
+/**
+ * Which books in a search result match the query strongly: every distinctive word of it in what the book is about
+ * (title, other title, subtitle, topics, subjects) or its author, not only in the why line, a place or a year. A
+ * distinctive word is a content word that isn't everyday (COMMON), generic (GENERIC), a number, or a subject's own
+ * name ("history", "science"). "the history of coffee" has one, coffee, so five general history books are not a
+ * strong match; "history of science" has none, so a book matching its subject words is one. For a fallback that
+ * shows search results only when they answer the query (Ask Stoa's no-fit state, Juno 16:19 UTC Nov 15).
+ * Returns a Set of book indexes (book.i, the keys of result.hits); empty when nothing matches strongly.
+ */
+const STRONG = new Set(['title', 'alt', 'subtitle', 'tags', 'subject', 'author']);
+const ABOUT_FIELDS = new Set(['title', 'alt', 'subtitle', 'tags']);
+export function strongMatches(ix, result) {
+  const ws = result?.words || [];
+  const broad = (w) => ix.subjectTerms.has(w) || GENERIC.some((g) => g === w || sameStem(g, w));
+  const small = (w) => STOP.has(w) || COMMON.has(w) || /^\d+$/.test(w);
+  const key = ws.flatMap((w, k) => (small(w) || broad(w) ? [] : [k]));
+  // No distinctive word ("history of science", "a history of money"): every content word must match, and the rarest
+  // of them must be in what the book is about, not only its subject's name. A history book filed under Science is
+  // not, on that alone, a history of science (Vera B on #619).
+  const content = ws.flatMap((w, k) => (small(w) ? [] : [k]));
+  const df = (k) => ix.map.get(ws[k])?.size || Infinity; // a word only a subject name holds is not the rarest
+  const rarest = content.length ? content.reduce((x, y) => (df(y) <= df(x) ? y : x)) : -1; // a tie goes to the later word ("history of money")
+  // "books like Atomic Habits" asks for other books: the named book itself is not an answer (Vera B on #619).
+  const like = ws.lastIndexOf('like');
+  const gist = (list) => list.filter((w) => !small(w)).join(' ');
+  const named = like >= 0 ? gist(ws.slice(like + 1)) : '';
+  const isNamed = (i, h) => {
+    if (!named) return false;
+    const t = ix.titles?.[i];
+    if (t) return gist(words(t)) === named;
+    return ws.slice(like + 1).every((w, j) => small(w) || h[like + 1 + j] === 'title');
+  };
+  const at = (b) => b.i ?? ix.books.indexOf(b);
+  const rows = (result || []).map(at);
+  // Books like a book Stoa has: sharing a word of its title ("power") says nothing about being like it, so nothing here
+  // answers; Ask says so honestly (Vera B on #626).
+  if (named && rows.some((i) => isNamed(i, result.hits?.get(i) || []))) return new Set();
+  return new Set(
+    rows.filter((i) => {
+      const h = result.hits?.get(i) || [];
+      if (key.length) return key.every((k) => STRONG.has(h[k]));
+      if (!content.every((k) => STRONG.has(h[k]))) return false;
+      // One subject word alone ("stoicism") is answered by that subject's books (Vera B on #626).
+      return content.length === 1 || ABOUT_FIELDS.has(h[rarest]);
+    }),
+  );
 }
 
 /** Books with every one of these words in the title, in list order (a query of only small words). */
@@ -697,10 +821,11 @@ export function search(ix, query, { exact = false } = {}) {
     }
   });
   let need = must.length;
+  if (personNotCarried(ix, must, per)) return Object.assign([], { words: must, hits: new Map() });
   if (![...found.values()].some((r) => r.n === need) && need >= 2) {
     // Closest: all words but one, counting only whole-word matches on what a book is about. A lone letter or the
     // frame of a phrase ("the art of …", "how to …") never counts: "the art of x" is not Ibram X. Kendi, nor
-    // every book on art (Seph, Atlas, Nov 8).
+    // every book on art.
     need -= 1;
     const frame = new Set(q.flatMap((w, k) => (FRAMES[w] && FRAMES[w] === q[k + 1] ? [w] : [])));
     const counts = (w) => w.length > 1 && !frame.has(w);
@@ -762,6 +887,8 @@ export function search(ix, query, { exact = false } = {}) {
   // Exact title or author matches, which stay first whatever the sort (refine.js): the title is what was
   // typed, or every word found the author and nothing better.
   result.exact = new Set(out.filter((r) => (ix.titles[r.i] || '') === typed || (need === must.length && per.every((h) => h.get(r.i)?.weight === WEIGHTS.author && h.get(r.i).strong))).map((r) => r.i));
+  // The exact titles among them lead the exact authors (a book called Grant before Adam Grant's books).
+  result.exactTitle = new Set(out.filter((r) => (ix.titles[r.i] || '') === typed).map((r) => r.i));
   // The words nothing matched, so the page can say so ("No match for “suthon”").
   const missed = must.filter((w, k) => !per[k].size);
   if (result.partial && missed.length) result.missed = missed;

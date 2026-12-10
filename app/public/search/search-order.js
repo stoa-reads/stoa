@@ -71,6 +71,7 @@ export function orderedSearch(core, ix, q, { plain = false } = {}) {
   for (const k of ['meant', 'fixes']) if (first[k] !== undefined) out[k] = first[k];
   const shown = new Set(out.map((b) => b.i));
   out.exact = new Set([...(first.exact || []), ...(asked?.exact || [])].filter((i) => shown.has(i)));
+  out.exactTitle = new Set([...(first.exactTitle || []), ...(asked?.exactTitle || [])].filter((i) => shown.has(i)));
   if (ask) out.ask = ask;
   return out;
 }
