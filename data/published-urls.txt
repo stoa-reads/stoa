@@ -22194,3 +22194,5 @@
 /book/midas-men-poplak
 /book/nothing-matters-trefil
 /best/1963
+/best/1949
+/best/1967
