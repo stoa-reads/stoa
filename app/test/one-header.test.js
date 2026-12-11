@@ -5,7 +5,7 @@ import { siteHeader } from '../public/discover/site-header.mjs';
 import { siteFooter } from '../public/discover/site-footer.mjs';
 import { setPeopleWay, setBest, setLists, setFeature } from '../public/discover/discover-parts.mjs';
 import { BEST, LISTS, FEATURE } from '../public/discover-best.js';
-import { oneHeaderArgs, withOneHeader } from '../src/one-header.js';
+import { VT_OPT_IN, oneHeaderArgs, withOneHeader } from '../src/one-header.js';
 
 // One header on stoareads.com (SPEC-ONE-HEADER Phase 1): the app's pages in the one-site mode wear .com's header, drawn
 // from the same synced render .com's own pages use. stoareads.app and a club's own address keep the app's header.
@@ -177,4 +177,20 @@ test('the bottom bar marks the club pages and My Shelf', () => {
   assert.equal(oneHeaderArgs('/clubs/abc/gatherings').tab, 'clubs');
   assert.equal(oneHeaderArgs('/me/shelf').tab, 'shelf');
   assert.equal(oneHeaderArgs('/settings').tab, '');
+});
+
+test('R3-113: the fade into an app page is opted in inline, first in the head, exactly as site-header.css opts in', () => {
+  // site-header.css's two @view-transition blocks (Safari gate, reduced motion), spaces and comments dropped.
+  const css = readFileSync(pub('/discover/site-header.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const blocks = [...css.matchAll(/@(?:supports|media)[^{]*\{\s*@view-transition\s*\{[^}]*\}\s*\}/g)].map((m) =>
+    m[0].replace(/\s+/g, ''),
+  );
+  assert.equal(blocks.length, 2);
+  assert.equal(VT_OPT_IN.replace(/\s+/g, ''), `<style>${blocks.join('')}</style>`);
+  const html = withOneHeader(shell, '/explore');
+  // Before any stylesheet or script, so the first style update already reads the opt-in.
+  const at = html.indexOf(VT_OPT_IN);
+  assert.ok(at > 0 && at < html.indexOf('<link') && at < html.indexOf('<script'));
+  // A club's own address and stoareads.app keep plain loads: the shell without .com's header has no opt-in.
+  assert.ok(!shell.includes('@view-transition'));
 });
