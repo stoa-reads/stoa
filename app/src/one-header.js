@@ -60,6 +60,14 @@ export function oneHeaderArgs(path, { inviteOnly = false } = {}) {
   return { current, app: '', page, signin: true, tab };
 }
 
+// The cross-document fade's opt-in, as public/discover/site-header.css has it (test/one-header.test.js keeps them
+// equal), inline at the top of the head (R3-113). Left to site-header.css alone, Chrome never faded into an app page:
+// its first style update came before that sheet was active whenever app.js was still loading, read the opt-in as
+// off, and aborted the transition ("ViewTransition opt-in disabled"). Inline, the opt-in holds from the first update.
+export const VT_OPT_IN =
+  '<style>@supports not (hanging-punctuation:first){@view-transition{navigation:auto}}' +
+  '@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>';
+
 /** The shell with .com's header and footer in place of the app's, or unchanged when it has no app header to replace. */
 export function withOneHeader(html, path, { signedIn = false, inviteOnly = false } = {}) {
   if (!APP_HEADER.test(html)) return html;
@@ -69,6 +77,7 @@ export function withOneHeader(html, path, { signedIn = false, inviteOnly = false
       .replace(APP_HEADER, siteHeader(oneHeaderArgs(path, { inviteOnly })))
       // "How Stoa grades" after About, as .com's own footer has it since site #729 (club walk 11-28 N3).
       .replace(APP_FOOTER, siteFooter({ grades: true }))
+      .replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    ${VT_OPT_IN}`)
       .replace(/<html lang="en">/, `<html lang="en" data-one${signedIn ? ' data-signed-in' : ''}>`)
       // Every page here but the ways in (sign in, sign-up) carries .com's bottom bar now, signed in or out, so
       // has-tabs (the room the app's pages keep above a tab bar) goes on every one of them.

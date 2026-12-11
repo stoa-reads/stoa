@@ -89,9 +89,12 @@ function clubCard(club) {
 }
 
 export function explorePage(me, { render, navigate, config = {} }) {
-  const list = h('ul', { class: 'explore-list', 'aria-live': 'polite' });
+  // Hidden until there are cards: an empty list still holds its margins, and taking them away when no club came back
+  // moved the status up 50px on desktop (R3-114, CLS 0.007).
+  const list = h('ul', { class: 'explore-list', 'aria-live': 'polite', hidden: true });
   const status = h('div', { class: 'muted explore-status' }, 'Opening the doors…');
   let asked = 0;
+  let drawn = false;
 
   async function load(q = '') {
     const mine = ++asked;
@@ -112,6 +115,9 @@ export function explorePage(me, { render, navigate, config = {} }) {
       // Juno's line takes the lede's place, so it sits at the page's usual distance under the h1.
       lede.textContent = none ? NO_OPEN.line : LEDE;
       status.classList.toggle('muted', !none);
+      // Already drawn from the server's first paint: keep it, so an invite link being typed isn't wiped.
+      if (none && drawn) return;
+      drawn = false;
       status.replaceChildren(...(q ? [h('p', {}, `No public club matches “${q}”.`)] : emptyState(me, config, navigate)));
     } catch (e) {
       if (mine !== asked) return;
@@ -163,7 +169,13 @@ export function explorePage(me, { render, navigate, config = {} }) {
   const eyebrow = h('p', { class: 'eyebrow', hidden: Boolean(none) }, 'Explore');
   const title = h('h1', {}, none ? NO_OPEN.title : 'Clubs open to anyone');
   const lede = h('p', { class: 'lede' }, none ? NO_OPEN.line : LEDE);
-  if (none) searchField.hidden = foot.hidden = true;
+  if (none) {
+    searchField.hidden = foot.hidden = true;
+    // The server said no club is open: draw the empty state in its final place now, not after the fetch (R3-114).
+    status.classList.remove('muted');
+    status.replaceChildren(...emptyState(me, config, navigate));
+    drawn = true;
+  }
   render(h('section', { class: 'discover-head explore-head' }, eyebrow, title, lede, searchField), list, status, foot);
   load();
 }
