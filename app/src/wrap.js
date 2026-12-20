@@ -1,4 +1,4 @@
-// The wrap-up (Seph 15:33Z Dec 20: "show ratings live during the meeting to show how people rated the book, and
+// The wrap-up (the owner 15:33Z Dec 20: "show ratings live during the meeting to show how people rated the book, and
 // publish that live, including quotes and comments"). One page per gathering about a book, /gatherings/:id?wrap,
 // built on what the club already has: the club ratings (sealed until the reveal, books.js SEAL, reveal.js), each
 // member's words on the book (their club review) and quotes from it (posts of kind 'quote'). Members add a line and a

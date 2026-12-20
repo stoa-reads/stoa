@@ -16431,7 +16431,7 @@ html:not(.door-held) .sf-card strong {
   border-top: 1px solid var(--rule);
 }
 
-/* ---- The wrap-up (Seph 15:33Z Dec 20; Juno on club-wrap-up/SPEC.md): /gatherings/:id?wrap ----
+/* ---- The wrap-up (the owner 15:33Z Dec 20; Juno on club-wrap-up/SPEC.md): /gatherings/:id?wrap ----
    How the club rated the book, each member's line and the lines from the book they loved, live at the meeting.
    A poll only adds to the end of a list; empty states hold their height. Screen mode is for a TV at the table. */
 .wrap {

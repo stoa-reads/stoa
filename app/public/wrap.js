@@ -1,4 +1,4 @@
-// The wrap-up (Seph 15:33Z Dec 20; Juno's notes on club-wrap-up/SPEC.md): /gatherings/:id?wrap. During the meeting it
+// The wrap-up (the owner 15:33Z Dec 20; Juno's notes on club-wrap-up/SPEC.md): /gatherings/:id?wrap. During the meeting it
 // shows how the club rated the book, live, with each member's line on it and the lines from the book they loved; the
 // organizers and the host publish it to the club. It asks the server every few seconds while it's on screen (the same
 // polling the reveal uses), and a poll only ever adds to the end of a list, so nothing moves under the reader.
