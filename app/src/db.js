@@ -882,6 +882,10 @@ export const MIGRATIONS = [
   // The live reveal: when an organizer opened it for a sealed book, so Club Home shows everyone who
   // has voted (never what) until the organizer reveals the ratings on every screen at once. NULL when never opened.
   `ALTER TABLE books ADD COLUMN reveal_started_at INTEGER`,
+  // The wrap-up (wrap.js): when whoever ran the gathering published it to the club (NULL: not published), and the
+  // lines and quotes they left out of it, as a JSON list of post ids and "take:<member id>".
+  `ALTER TABLE gatherings ADD COLUMN wrap_published_at INTEGER`,
+  `ALTER TABLE gatherings ADD COLUMN wrap_out TEXT`,
   // Invite-only Stoa (invites.js): one-time invite links each account makes, at most 10 (admins have no limit). The
   // code is shown to its maker, as a club's invite_code is. note is the maker's own "who it's for", never shown to
   // anyone else. used_by is the account that joined with it; erased with that account (reader erase).

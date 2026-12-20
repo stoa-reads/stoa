@@ -89,6 +89,13 @@ export async function revealState(db, me, now) {
     // Whether anyone has put it in their ranking yet: a just-finished book has no place worth showing until they do.
     const lists = await db.all('SELECT ranking FROM book_rankings WHERE club_id = ?', [me.club_id]);
     reveal.inRankings = lists.filter((l) => JSON.parse(l.ranking || '[]').includes(book.id)).length;
+    // The gathering it was revealed at, for "Open the wrap-up" (wrap.js): the latest about this book that has started.
+    const g = await db.first(
+      `SELECT id FROM gatherings WHERE club_id = ? AND book_id = ? AND cancelled_at IS NULL AND starts_at <= ?
+       ORDER BY starts_at DESC LIMIT 1`,
+      [me.club_id, book.id, now + 3600e3],
+    );
+    reveal.gatheringId = g?.id ?? null;
   }
   return { reveal, canStart: [], now };
 }

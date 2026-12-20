@@ -573,7 +573,7 @@ const LEAD_MS = POLL_MS + 1000;
  * The live reveal (src/reveal.js): an organizer opens it for a finished book, everyone votes and sees who has (never
  * what), and the reveal turns the votes over on every screen in the same order, timed from the server's clock.
  */
-export function revealSection(session) {
+export function revealSection(session, { inWrap = false } = {}) {
   const organizer = session.member.role === 'organizer';
   const box = h('section', { class: 'room-reveal', 'aria-labelledby': 'room-reveal-h' });
   let state = null;
@@ -738,6 +738,13 @@ export function revealSection(session) {
                 h('a', { href: '/rankings', 'data-link': true }, 'Put it in your ranking'),
                 ' to see where it lands.',
               ),
+          rv.gatheringId && !inWrap
+            ? h(
+                'p',
+                { class: 'small' },
+                h('a', { href: `/gatherings/${rv.gatheringId}?wrap`, 'data-link': true }, 'Open the wrap-up'),
+              )
+            : null,
         ].filter(Boolean),
       );
     };
@@ -917,7 +924,18 @@ export async function briefPage(me, g, { render, whenRange }) {
             ),
           )
         : null,
-      sec('The reveal', reveal),
+      sec(
+        'The reveal',
+        reveal,
+        b.book
+          ? h(
+              'p',
+              { class: 'brief-screen-only' },
+              h('a', { href: `/gatherings/${g.id}?wrap`, 'data-link': true }, 'Run the wrap-up'),
+              ': ratings, lines and quotes live at the table.',
+            )
+          : null,
+      ),
       g.notes ? sec('Notes', h('p', { class: 'brief-notes' }, g.notes)) : null,
     ),
   );

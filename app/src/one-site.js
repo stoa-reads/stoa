@@ -105,6 +105,8 @@ export const ONE_SITE_ROUTES = {
   '/api/posts': true,
   // The club reading room (room.js): a club page on stoareads.com, like talk.
   '/api/room': true,
+  // The wrap-up (wrap.js): a club page on stoareads.com, like the room.
+  '/api/wrap': true,
   '/api/notes': true,
   '/api/reviews': true,
   '/api/wall': true,

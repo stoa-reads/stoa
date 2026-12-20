@@ -1395,6 +1395,9 @@ export async function gatheringPage(me, id, { render, navigate, config = {}, mem
   // The meeting brief (room.js briefPage): one page to run the gathering from, on a phone or printed.
   if (new URLSearchParams(location.search).has('brief'))
     return (await import('./room.js')).briefPage(me, g, { render, whenRange });
+  // The wrap-up (wrap.js): ratings, lines and quotes, live at the meeting, then published to the club.
+  if (new URLSearchParams(location.search).has('wrap') && g.book)
+    return (await import('./wrap.js')).wrapPage(me, g, { render, whenRange });
   // P1 #4 after it has met, held on a club's own address (cltbb.com) until Seph's yes (STUCK_ON_CLUB_SITES).
   // Club walk 11-24 (Juno): it has met once its start time has passed, so "What stuck with you" opens then, not at
   // the end. Times are instants, so the switch falls at the start in the gathering's own time zone.
@@ -1984,6 +1987,32 @@ export async function gatheringPage(me, id, { render, navigate, config = {}, mem
             { class: 'brief-link' },
             h('a', { href: `/gatherings/${g.id}?brief`, 'data-link': true }, 'Meeting brief'),
             h('span', { class: 'muted small' }, ': questions, where everyone is and the reveal, on one page to print'),
+          )
+        : null,
+      // The wrap-up: whoever runs the gathering opens it from its start; every member once it's published.
+      g.book &&
+        g.status !== 'cancelled' &&
+        (g.wrapPublishedAt || ((organizer || g.host?.id === me.member.id) && g.startsAt && g.startsAt <= Date.now() + 3600e3))
+        ? h(
+            'section',
+            { class: 'wrap-link', 'aria-labelledby': 'wrap-link-h' },
+            h('h2', { id: 'wrap-link-h' }, 'The wrap-up'),
+            h(
+              'p',
+              { class: 'muted' },
+              g.wrapPublishedAt
+                ? 'How we rated it, what we said and the lines we loved.'
+                : 'Show the club’s ratings, lines and quotes live at the meeting, then publish it.',
+            ),
+            h(
+              'p',
+              {},
+              h(
+                'a',
+                { href: `/gatherings/${g.id}?wrap`, 'data-link': true },
+                g.wrapPublishedAt ? 'Read the wrap-up' : 'Open the wrap-up',
+              ),
+            ),
           )
         : null,
       g.questions.length
