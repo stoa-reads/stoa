@@ -99,6 +99,8 @@ const readFormatMod = once(() => import('./read-format.js'));
 // Kept out: organizers only (first-load budget).
 const keptOutMod = once(() => import('./kept-out.js'));
 const signInWithMod = once(() => import('./sign-in-with.js'));
+// Settings' Phone notifications card (push-card.js): only on stoareads.com, and only when this Stoa can push.
+const pushCardMod = once(() => import('./push-card.js'));
 const welcomeMod = once(() => import('./welcome.js'));
 const collectionsMod = withPanel(() => import('./collections-view.js'));
 // Home outside a club, the no-club page and the new-club form: with their Discover, reading and Society parts.
@@ -260,6 +262,11 @@ async function signOut() {
   if (BASE) {
     forgetRecent();
     dropDraft();
+    // This device stops getting the account's phone notifications (push-card.js; at most a second).
+    if (config.push)
+      await pushCardMod()
+        .then((m) => m.dropPush())
+        .catch(() => {});
     const f = h('form', { method: 'post', action: '/logout', hidden: true });
     document.body.append(f);
     leave();
@@ -2344,6 +2351,13 @@ function accountSection(me, lastOrganizer, alone, sl) {
     emailCard(m, Boolean(me.club)),
     sl.passwordCard(m, { route, loadDevices, newPasswordField }),
     me.club ? emailUpdatesCard(m, me.club.name) : null,
+    me.club && BASE && config.push
+      ? (() => {
+          const slot = h('div', { hidden: true });
+          pushCardMod().then((p) => slot.replaceWith(p.pushCard({ config }) || ''));
+          return slot;
+        })()
+      : null,
     me.club && m.countable ? countBooksCard(m, me.club.name) : null,
     (config.providers || []).some((p) => PROVIDER_NAMES[p])
       ? (() => {

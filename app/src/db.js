@@ -895,6 +895,17 @@ export const MIGRATIONS = [
      revoked_at INTEGER
    )`,
   `CREATE INDEX IF NOT EXISTS invites_reader ON invites(reader_id, revoked_at)`,
+  // Phone notifications (push.js): each device a reader turned them on for. endpoint is the browser's push service
+  // address for it, p256dh and auth its keys (needed to encrypt for it). Erased with the account (reader erase).
+  `CREATE TABLE IF NOT EXISTS push_devices (
+     endpoint TEXT PRIMARY KEY,
+     reader_id TEXT NOT NULL,
+     p256dh TEXT NOT NULL,
+     auth TEXT NOT NULL,
+     created_at INTEGER NOT NULL,
+     used_at INTEGER
+   )`,
+  `CREATE INDEX IF NOT EXISTS push_devices_reader ON push_devices(reader_id)`,
 ];
 
 export function d1Adapter(d1) {

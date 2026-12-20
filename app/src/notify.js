@@ -16,10 +16,14 @@
 // Links point at stoareads.com (SITE_URL) in the house layout (mail.js, SPEC-CLUB-EMAILS): HTML with a plain-text twin,
 // "{Club} via StoaReads" as the sender, first names, and a calendar file for a gathering. A club with its own address
 // (cltbb.com) keeps today's plain emails and its own links until the owner says yes (mail.js CLUB_SITE_EMAILS).
+// Members who turned on phone notifications (push.js) also get each one on their devices, under the same per-kind
+// switches but not the email master switch: built from the email (pushMessage), or from an item's own push(m).
+// Not yet for a club with its own address: nothing there offers the switch.
 
 import { emailEnabled, sendEmail } from './email.js';
 import { sweep } from './limits.js';
-import { EMAIL_KINDS, unsubscribeToken, wantsEmail } from './prefs.js';
+import { EMAIL_KINDS, emailPrefs, unsubscribeToken, wantsEmail } from './prefs.js';
+import { devicesFor, pushEnabled, pushToDevices } from './push.js';
 import { clubSiteUrl } from './club-sites.js';
 import { pendingMemberSql } from './pending.js';
 import { loadBrand, logoImagePath } from './brand.js';
@@ -122,7 +126,7 @@ export async function runNotifications(db, { env = {}, now = Date.now(), fetchIm
   await db
     .run("INSERT OR REPLACE INTO stoa_meta (key, value) VALUES ('cron:last', ?)", [String(now)])
     .catch((e) => console.error('Could not note the timer run:', e?.message || e));
-  if (!emailEnabled(env)) return [];
+  if (!emailEnabled(env) && !pushEnabled(env)) return [];
   const sent = [];
   // Each club on its own: a hosted Stoa has many.
   for (const club of await clubsWithNews(db, now)) {
@@ -246,7 +250,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
   // someone an organizer typed in who has never signed in (invited_at, cleared by createSession).
   // Otherwise a throwaway organizer could turn a club into a mailer to strangers.
   const members = await db.all(
-    "SELECT id, name, email, role, email_updates, email_prefs, unsubscribe_token FROM members WHERE club_id = ? AND email IS NOT NULL AND email != '' AND email_updates != 0 AND email_unconfirmed IS NULL AND invited_at IS NULL AND (reader_id IS NULL OR reader_id NOT IN (SELECT reader_id FROM account_deletions))",
+    "SELECT id, name, email, role, email_updates, email_prefs, unsubscribe_token, reader_id FROM members WHERE club_id = ? AND email IS NOT NULL AND email != '' AND email_unconfirmed IS NULL AND invited_at IS NULL AND (reader_id IS NULL OR reader_id NOT IN (SELECT reader_id FROM account_deletions))",
     [club.id],
   );
   const due = [];
@@ -685,10 +689,26 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
   }
 
   const sent = [];
+  const mailing = emailEnabled(env);
+  // Phone devices by reader (push.js), looked up once per club and only when something is due.
+  const devices = new Map();
+  if (due.length && !own && pushEnabled(env))
+    for (const d of await devicesFor(
+      db,
+      members.map((m) => m.reader_id),
+    ))
+      devices.set(d.reader_id, [...(devices.get(d.reader_id) || []), d]);
   for (const item of due) {
     if (!(await claim(db, item.key, now))) continue;
     for (const m of members) {
-      if (!wantsEmail(m, item.kind) || (item.only && !item.only(m))) continue;
+      if (!emailPrefs(m)[item.kind] || (item.only && !item.only(m))) continue;
+      const mine = devices.get(m.reader_id);
+      if (mine) {
+        const message = pushMessage(item, m, club, appUrl);
+        if (await pushToDevices(db, env, mine, message, { fetchImpl, now }))
+          sent.push({ key: item.key, push: m.id, subject: message.title });
+      }
+      if (!mailing || !wantsEmail(m, item.kind)) continue;
       try {
         if (item.mail) {
           const { attachments, ...view } = item.mail(m);
@@ -716,4 +736,28 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
     }
   }
   return sent;
+}
+
+/** The phone notification for one due item: its own push(m), or its email's subject, first lines and button. */
+export function pushMessage(item, m, club, appUrl) {
+  if (item.push) return item.push(m);
+  const tag = item.key.split(':').slice(0, 2).join(':');
+  if (item.mail) {
+    const view = item.mail(m);
+    const lines = [];
+    for (const b of view.blocks || []) {
+      if (b.strong) lines.push(b.strong);
+      else if (b.p) lines.push(b.p);
+      else if (b.details) lines.push(...b.details.map((d) => (typeof d === 'string' ? d : d.text)));
+      if (lines.length >= 2) break;
+    }
+    const body = lines.slice(0, 2).join('\n');
+    return {
+      title: item.subject,
+      body: body.length > 180 ? `${body.slice(0, 179)}…` : body,
+      url: view.button?.href || appUrl || '/clubs',
+      tag,
+    };
+  }
+  return { title: item.subject, body: club.name, url: appUrl || '/clubs', tag };
 }
