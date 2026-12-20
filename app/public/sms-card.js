@@ -56,7 +56,7 @@ export function smsCard({ clubName }) {
       field(
         'Mobile number',
         input,
-        `${clubName} texts club news: the switches under Notifications choose which. Organizers can see your number. US numbers only.`,
+        `${clubName} texts club news. The switches above choose which. Organizers can see your number. US numbers only.`,
       ),
       state,
       h('div', { class: 'row-actions' }, h('button', { type: 'submit', class: 'secondary' }, 'Save number'), remove),
