@@ -1,6 +1,6 @@
 // stoareads.com's service worker: only phone notifications (app/src/push.js sends them; Settings turns them on). It
 // shows what arrives, and a tap opens the club page it is about. It caches nothing, so every page loads as it always
-// did. Adapted from Venn's (sephmard/venn public/sw.js).
+// did. Adapted from Venn's public/sw.js (the owner's Venn repo).
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));

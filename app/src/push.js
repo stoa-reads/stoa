@@ -3,7 +3,7 @@
 // VAPID_PRIVATE_KEY Worker secrets); without them nothing here runs and Settings shows nothing.
 //
 // The encryption (RFC 8291, aes128gcm) and signing (RFC 8292, VAPID) below are Venn's, copied from
-// sephmard/venn src/push.js at 714aa6e (MIT, the owner's own project; only the default VAPID subject differs): WebCrypto only, no dependencies. Fix bugs there
+// Venn's src/push.js at 714aa6e (MIT, the owner's own project; only the default VAPID subject differs): WebCrypto only, no dependencies. Fix bugs there
 // first and copy them back. The rest of this file is Stoa's: devices belong to a reader (the account), not to one club
 // membership, so one switch covers every club, and the per-kind switches in Settings apply to phone and email alike.
 // Nothing here goes to Venn or any other service but the browser's own push service (Apple, Google, Mozilla or

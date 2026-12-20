@@ -1,6 +1,6 @@
 // Settings' "Notifications on this device" card, off the first load: loaded only when this Stoa can push (config.push, the
 // server's public VAPID key) and the page is on stoareads.com. The server side is src/push.js; stoareads.com's /sw.js
-// shows what arrives. The device side below is Venn's (sephmard/venn public/push-client.js), with Stoa's words.
+// shows what arrives. The device side below is Venn's (public/push-client.js in the owner's Venn repo), with Stoa's words.
 import { h, api } from './ui.js';
 
 /** { ios, app, supported }: an iPhone or iPad; opened from the Home Screen; this browser can be notified. */
