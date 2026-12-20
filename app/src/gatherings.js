@@ -476,6 +476,15 @@ async function continueSeries(db, g, now) {
 }
 
 /** This member's own calendar feed token, made the first time they ask for it. */
+/** Whether you've rated a gathering's book, and whether the club's ratings of it are sealed until the reveal. */
+async function myBookRating(db, bookId, memberId) {
+  const row = await db.first(
+    'SELECT b.ratings_sealed AS sealed, r.rating_halves AS halves FROM books b LEFT JOIN reviews r ON r.book_id = b.id AND r.member_id = ? WHERE b.id = ?',
+    [memberId, bookId],
+  );
+  return { myRated: Boolean(row?.halves), bookSealed: row?.sealed === 1 };
+}
+
 async function calendarToken(db, me) {
   const row = await db.first('SELECT token FROM calendar_feeds WHERE club_id = ? AND member_id = ?', [me.club_id, me.id]);
   if (row) return row.token;
@@ -884,6 +893,8 @@ export async function handleGatherings(request, db, { json, env = {}, now: clock
           noReply: invited.filter((m) => !answered.has(m.member_id)).map(person),
           attended: attended.map(person),
           myRsvp: rsvps.find((r) => r.member_id === me.id)?.answer ?? null,
+          // "Rate the book before we meet" on the page's steps (owner, Dec 20): whether you have, and if it's sealed.
+          ...(g.book_id ? await myBookRating(db, g.book_id, me.id) : {}),
           ...(pollAnswers ? { pollAnswers } : {}),
           ...(pollRanked ? { pollRanked } : {}),
           ...(await clubReading(db, g, now)),

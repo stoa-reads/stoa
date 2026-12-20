@@ -208,7 +208,7 @@ test('a gathering set three days ahead gets its announcement, not a pile of remi
 test('members choose which kinds of email they get', async () => {
   const { ana, org, run } = await club();
   const me = (await ana('PATCH', '/api/me', { emailPrefs: { announcements: false } })).body.member;
-  assert.deepEqual(me.emailPrefs, { gatherings: true, rsvp: true, announcements: false, votes: true });
+  assert.deepEqual(me.emailPrefs, { gatherings: true, rsvp: true, ratings: true, announcements: false, votes: true });
   assert.equal((await ana('PATCH', '/api/me', { emailPrefs: { nope: true } })).status, 400);
   assert.equal((await ana('PATCH', '/api/me', { emailPrefs: 'off' })).status, 400);
 
@@ -394,4 +394,109 @@ test('a Stoa pick counts its own questions; no book, notes or questions adds not
   assert.doesNotMatch(withPick.text, /From Rowan:/);
   const social = mail.sent.find((m) => /^Next week: Social/.test(m.subject));
   assert.doesNotMatch(social.text, /Come even if|questions to think about|From Rowan:/);
+});
+
+// The owner (Dec 20): reminders before a club meeting cover two weeks out, RSVPs, the day, time and place, and rating the
+// book ahead of the meeting.
+test('two weeks out, a week out, an RSVP nudge, a rating nudge, then tomorrow, never two in a day', async () => {
+  const { org, ana, run, at, mail } = await club();
+  const book = (await org('POST', '/api/books', { title: 'Meditations' })).body.book;
+  const g = (await org('POST', '/api/gatherings', { bookId: book.id, place: 'Ana’s porch', startsAt: T0 + 20 * DAY })).body
+    .gathering;
+  await run(); // the date is announced
+  await org('PUT', `/api/gatherings/${g.id}/rsvp`, { answer: 'going' });
+  await org('PUT', `/api/books/${book.id}/review`, { rating: 4 });
+
+  // Every 15 minutes, as the cron does, from the day after the announcement to the meeting.
+  const log = [];
+  for (let t = T0 + DAY; t < T0 + 20 * DAY; t += 15 * 60 * 1000) {
+    at(t);
+    for (const s of await run()) log.push({ at: t, to: s.to, subject: s.subject });
+  }
+  const ana_ = log.filter((s) => s.to === 'ana@example.com').map((s) => s.subject.split(':')[0].replace(/ to .*/, ''));
+  assert.deepEqual(ana_, ['In two weeks', 'Next week', 'Are you coming', 'Rate it before we meet', 'Tomorrow']);
+  const rowan = log.filter((s) => s.to === 'rowan@example.com').map((s) => s.subject.split(':')[0]);
+  assert.deepEqual(rowan, ['In two weeks', 'Next week', 'Tomorrow'], 'answered and rated: no nudges');
+  const times = log.filter((s) => s.to === 'ana@example.com').map((s) => s.at);
+  for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 12 * HOUR, 'never two at once');
+
+  const two = mail.sent.find((m) => m.to[0] === 'ana@example.com' && /^In two weeks/.test(m.subject));
+  assert.match(two.text, /Ana’s porch/);
+  assert.match(two.text, /Sunday, March 21/);
+  assert.match(two.text, /We don’t have your answer yet\. Say if you’re coming/);
+  assert.doesNotMatch(
+    mail.sent.find((m) => m.to[0] === 'rowan@example.com' && /^In two weeks/.test(m.subject)).text,
+    /We don’t have your answer/,
+  );
+  const rate = mail.sent.find((m) => /^Rate it before we meet/.test(m.subject));
+  assert.equal(rate.subject, 'Rate it before we meet: Meditations');
+  assert.match(rate.text, new RegExp(`Rate the book:\nhttps://stoareads\\.com/clubs/[A-Za-z0-9]+/books/${book.id}#reviews`));
+  assert.match(rate.text, /Ana’s porch/);
+  assert.match(rate.text, /kind=ratings/);
+  const tomorrow = mail.sent.find((m) => m.to[0] === 'ana@example.com' && /^Tomorrow/.test(m.subject));
+  assert.match(tomorrow.text, /You haven’t rated Meditations yet\. Rate it before we meet\./);
+  assert.match(tomorrow.text, /Rate the book: https:\/\/stoareads\.com\/clubs\/[A-Za-z0-9]+\/books\//);
+
+  // Once Ana rates it, the day-before email stops asking.
+  await ana('PUT', `/api/books/${book.id}/review`, { rating: 3 });
+  const h = (await org('POST', '/api/gatherings', { bookId: book.id, startsAt: T0 + 30 * DAY })).body.gathering;
+  at(T0 + 20 * DAY);
+  await run();
+  at(T0 + 29 * DAY + HOUR);
+  await run();
+  const later = mail.sent.findLast((m) => m.to[0] === 'ana@example.com' && m.subject === `Tomorrow: ${h.title}`);
+  assert.doesNotMatch(later.text, /rate/i);
+});
+
+test('the rating nudge respects its own switch and skips who can’t come; sealed books say so', async () => {
+  const { org, ana, run, at, mail, db } = await club();
+  const book = (await org('POST', '/api/books', { title: 'Meditations' })).body.book;
+  await db.run('UPDATE books SET ratings_sealed = 1 WHERE id = ?', [book.id]);
+  const g = (await org('POST', '/api/gatherings', { bookId: book.id, startsAt: T0 + 10 * DAY })).body.gathering;
+  await run();
+  await org('PUT', `/api/gatherings/${g.id}/rsvp`, { answer: 'no' });
+  await ana('PUT', `/api/gatherings/${g.id}/rsvp`, { answer: 'going' });
+  at(T0 + 7 * DAY); // the RSVP nudge's slot (nobody owes one), then the rating nudge half a day later
+  await run();
+  at(T0 + 8 * DAY + HOUR);
+  const sent = await run();
+  assert.deepEqual(
+    sent.map((s) => [s.to, s.subject]),
+    [['ana@example.com', 'Rate it before we meet: Meditations']],
+    'Rowan can’t come, so isn’t asked to rate',
+  );
+  assert.match(mail.sent.at(-1).text, /Nobody sees your rating until the club reveals them all at once\./);
+
+  const g2 = (await org('POST', '/api/gatherings', { bookId: book.id, startsAt: T0 + 20 * DAY })).body.gathering;
+  assert.ok(g2);
+  await ana('PATCH', '/api/me', { emailPrefs: { ratings: false } });
+  at(T0 + 9 * DAY);
+  await run();
+  at(T0 + 17 * DAY);
+  await run();
+  at(T0 + 18 * DAY + HOUR);
+  const last = await run();
+  assert.ok(
+    last.some((s) => s.to === 'rowan@example.com' && /^Rate/.test(s.subject)),
+    'Rowan still gets it',
+  );
+  assert.deepEqual(
+    last.filter((s) => s.to === 'ana@example.com' && /^Rate/.test(s.subject)),
+    [],
+    'Ana switched it off',
+  );
+});
+
+test('the gathering page knows if you have rated its book, and if ratings are sealed', async () => {
+  const { org, db } = await club();
+  const book = (await org('POST', '/api/books', { title: 'Meditations' })).body.book;
+  const g = (await org('POST', '/api/gatherings', { bookId: book.id, startsAt: T0 + 10 * DAY })).body.gathering;
+  let got = (await org('GET', `/api/gatherings/${g.id}`)).body.gathering;
+  assert.equal(got.myRated, false);
+  assert.equal(got.bookSealed, false);
+  await db.run('UPDATE books SET ratings_sealed = 1 WHERE id = ?', [book.id]);
+  await org('PUT', `/api/books/${book.id}/review`, { rating: 4 });
+  got = (await org('GET', `/api/gatherings/${g.id}`)).body.gathering;
+  assert.equal(got.myRated, true);
+  assert.equal(got.bookSealed, true);
 });
