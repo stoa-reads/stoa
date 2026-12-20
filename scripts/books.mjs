@@ -3069,7 +3069,7 @@ export function build(
       : `${galleryHead({ title: 'Page not found, StoaReads', description: 'This page has moved or doesn’t exist.', path: '/404', image: GENERIC_IMAGE })}${galleryHeader(G_SUBJECTS, '')}${notFoundMain({ count: nBooks, subjects: G_SUBJECTS.filter((x) => !RETIRED[x.slug]).map((x) => ({ ...x, n: gCounts[x.id] || 0 })) })}${galleryFooter(G_SUBJECTS)}`)
       .replace(/\n    <meta property="og:url"[^\n]*/, '')
       .replace(/\n    <link rel="canonical"[^\n]*/, '\n    <meta name="robots" content="noindex" />');
-    for (const [path, title] of [['/privacy', 'Privacy policy'], ['/terms', 'Terms of service']])
+    for (const [path, title] of [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service'], ['/sms', 'Text messages']])
       files[`site${path}/index.html`] = gPage(title, `StoaReads ${title.toLowerCase()}.`, path, legalMain(legalSource(path)));
     files['site/index.html'] = galleryHome(topics, { shelved, picks: gPicks, ranking, asOf, count: new Set([...pickIds, ...catalog.works.map((w) => w.id)]).size, counts: gallerySubjectCounts(files), collections: coll.cards });
     // Reading Room (Juno's spec): Discover replaces the Gallery Home at / only with the flag on. Off is today's Home.
@@ -3213,7 +3213,7 @@ export function build(
   };
   // Privacy and Terms are written by hand in pages/ (never edited in site/): the old site serves them as
   // they are (byte for byte, after the curl pass), the Gallery wraps the same words in its look. So either build can follow the other.
-  if (!gallery) for (const path of ['/privacy', '/terms']) late(`site${path}/index.html`, legalSource(path));
+  if (!gallery) for (const path of ['/privacy', '/terms', '/sms']) late(`site${path}/index.html`, legalSource(path));
   // The old site's 404 is written by hand in pages/404.html too, and served as it is.
   if (!gallery) late('site/404.html', readFileSync(join(root, 'pages/404.html'), 'utf8'));
   // The light sign-in page and its two files, the same in either build (SPEC-LIGHT-SIGN-IN; scripts/sign-in.mjs).
