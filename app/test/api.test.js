@@ -76,6 +76,7 @@ test('config reports the Venn server and whether email is on', async () => {
     venn: 'https://venn.day',
     email: false,
     push: false,
+    sms: false,
     recovery: false,
     amazonAffiliate: false,
     amazonTag: null,

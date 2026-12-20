@@ -909,6 +909,24 @@ export const MIGRATIONS = [
      session_id TEXT
    )`,
   `CREATE INDEX IF NOT EXISTS push_devices_reader ON push_devices(reader_id)`,
+  // Text messages (sms.js): one number per membership, 'pending' until it replies YES, 'on', or 'stopped' after
+  // STOP. Deleted with the membership and the club. sms_stops remembers numbers that texted STOP, so Stoa never
+  // asks them again (carriers require honouring it); a YES or START from that number removes it.
+  `CREATE TABLE IF NOT EXISTS sms_numbers (
+     member_id TEXT PRIMARY KEY,
+     club_id TEXT NOT NULL,
+     phone TEXT NOT NULL,
+     status TEXT NOT NULL,
+     asked_at INTEGER,
+     confirmed_at INTEGER,
+     created_at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS sms_numbers_phone ON sms_numbers(phone)`,
+  `CREATE INDEX IF NOT EXISTS sms_numbers_club ON sms_numbers(club_id, status)`,
+  `CREATE TABLE IF NOT EXISTS sms_stops (
+     phone TEXT PRIMARY KEY,
+     at INTEGER NOT NULL
+   )`,
 ];
 
 export function d1Adapter(d1) {

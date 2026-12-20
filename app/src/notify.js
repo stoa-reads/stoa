@@ -21,12 +21,14 @@
 // (cltbb.com) keeps today's plain emails and its own links until the owner says yes (mail.js CLUB_SITE_EMAILS).
 // Members who turned on phone notifications (push.js) also get each one on their devices, under the same per-kind
 // switches but not the email master switch: built from the email (pushMessage), or from an item's own push(m).
+// Members whose number replied YES (sms.js) get the same message as a text too.
 // Not yet for a club with its own address: nothing there offers the switch.
 
 import { emailEnabled, sendEmail } from './email.js';
 import { sweep } from './limits.js';
 import { EMAIL_KINDS, emailPrefs, unsubscribeToken, wantsEmail } from './prefs.js';
 import { devicesFor, pushEnabled, pushToDevices } from './push.js';
+import { numbersFor, sendSms, smsEnabled, smsText } from './sms.js';
 import { clubSiteUrl } from './club-sites.js';
 import { pendingMemberSql } from './pending.js';
 import { loadBrand, logoImagePath } from './brand.js';
@@ -135,7 +137,7 @@ export async function runNotifications(db, { env = {}, now = Date.now(), fetchIm
   await db
     .run("INSERT OR REPLACE INTO stoa_meta (key, value) VALUES ('cron:last', ?)", [String(now)])
     .catch((e) => console.error('Could not note the timer run:', e?.message || e));
-  if (!emailEnabled(env) && !pushEnabled(env)) return [];
+  if (!emailEnabled(env) && !pushEnabled(env) && !smsEnabled(env)) return [];
   const sent = [];
   // Each club on its own: a hosted Stoa has many.
   for (const club of await clubsWithNews(db, now)) {
@@ -153,7 +155,7 @@ export async function runNotifications(db, { env = {}, now = Date.now(), fetchIm
  * several queries, and a Worker gets about a thousand per run, so checking every quiet club would
  * one day leave the newest clubs (last in line) with no reminders at all. This is a superset of
  * what notifyClub can send: a cancellation in the last two days, a set gathering within two weeks or
- * not yet announced, an announcement or a vote opened in the last two days. If it fails, every club
+ * not yet announced, an announcement, a vote opened or ratings revealed in the last two days. If it fails, every club
  * is checked, as before.
  */
 export async function clubsWithNews(db, now) {
@@ -171,6 +173,7 @@ export async function clubsWithNews(db, now) {
          OR EXISTS (SELECT 1 FROM gatherings g WHERE g.club_id = c.id AND g.status = 'undated' AND g.undated_at > ?)
          OR EXISTS (SELECT 1 FROM gatherings g JOIN venn_polls vp ON vp.gathering_id = g.id WHERE g.club_id = c.id
            AND g.status = 'proposing' AND (g.created_at > ? OR (vp.deadline > ? AND vp.deadline <= ?)))
+         OR EXISTS (SELECT 1 FROM books b WHERE b.club_id = c.id AND b.ratings_revealed_at > ?)
        ORDER BY c.created_at`,
       [
         now,
@@ -184,6 +187,7 @@ export async function clubsWithNews(db, now) {
         now - RECENT,
         now,
         now + 2 * DAY,
+        now - RECENT,
       ],
     );
   } catch (e) {
@@ -589,6 +593,34 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
     });
   }
 
+  // The reveal (reveal.js): once an organizer turns the club's ratings over, everyone hears the result, by email,
+  // phone and text, under Announcements. The club average and how many rated, never who gave what.
+  const revealed = await db.all(
+    `SELECT b.id, b.title, (SELECT AVG(r.rating_halves) FROM reviews r WHERE r.book_id = b.id AND r.rating_halves IS NOT NULL) AS avg,
+            (SELECT COUNT(*) FROM reviews r WHERE r.book_id = b.id AND r.rating_halves IS NOT NULL) AS n
+       FROM books b WHERE b.club_id = ? AND b.ratings_revealed_at > ?`,
+    [club.id, now - RECENT],
+  );
+  for (const b of revealed) {
+    if (!b.n) continue;
+    const average = `${club.name}'s average for ${b.title} is ${(b.avg / 2).toFixed(1)} of 5, from ${b.n} rating${b.n === 1 ? '' : 's'}.`;
+    due.push({
+      key: `revealed:${b.id}`,
+      kind: 'announcements',
+      subject: `Ratings revealed: ${b.title}`,
+      ...(look
+        ? {
+            mail: (m) => ({
+              headline: 'The ratings are in',
+              hi: greeting(m.name),
+              blocks: [{ p: average }],
+              button: { label: 'See how the club rated it', href: itemLink(`/books/${b.id}#reviews`) },
+            }),
+          }
+        : { text: (m) => `Hi ${m.name},\n\n${average}${link(`/books/${b.id}#reviews`)}` }),
+    });
+  }
+
   // S2 (SPEC-SCHEDULING-VENN): the organizers' two poll emails. New, so a club's own address waits for the owner.
   if (look && (!own || DEADLINE_ON_CLUB_SITES)) {
     const organizer = (m) => m.role === 'organizer';
@@ -780,6 +812,8 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
       now,
     ))
       devices.set(d.reader_id, [...(devices.get(d.reader_id) || []), d]);
+  // Numbers that replied YES (sms.js): club news goes by email and text both (the owner, Dec 20).
+  const phones = due.length && smsEnabled(env) ? await numbersFor(db, club.id) : new Map();
   for (const item of due) {
     if (!(await claim(db, item.key, now))) continue;
     for (const m of members) {
@@ -790,6 +824,9 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
         if (await pushToDevices(db, env, mine, message, { fetchImpl, now }))
           sent.push({ key: item.key, push: m.id, subject: message.title });
       }
+      const phone = phones.get(m.id);
+      if (phone && (await sendSms(env, phone, smsText(club, pushMessage(item, m, club, appUrl)), { fetchImpl })))
+        sent.push({ key: item.key, sms: m.id, subject: item.subject });
       if (!mailing || !wantsEmail(m, item.kind)) continue;
       try {
         if (item.mail) {
