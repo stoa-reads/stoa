@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { b64url, checkSubscription, encrypt, fromB64url, MAX_DEVICES, vapidAuth, vapidKeys } from '../src/push.js';
+import { b64url, checkSubscription, devicesFor, encrypt, fromB64url, MAX_DEVICES, vapidAuth, vapidKeys } from '../src/push.js';
 import { runNotifications } from '../src/notify.js';
 import { readerEraseWrites } from '../src/account-delete.js';
 import { setup, newClub } from './helpers.js';
@@ -181,4 +181,36 @@ test('push: a device its push service says is gone is forgotten', async () => {
 
 test('push: erasing an account erases its devices', () => {
   assert.ok(readerEraseWrites('r1').some(([sql, p]) => sql === 'DELETE FROM push_devices WHERE reader_id = ?' && p[0] === 'r1'));
+});
+
+test('push: once the sign-in a device was turned on in ends, the device gets nothing and is forgotten', async () => {
+  const env = { ...(await vapidEnv()), EMAIL_FROM: 'Stoa <club@stoareads.app>', RESEND_API_KEY: 're_test' };
+  const runEnv = { ...env, APP_URL: 'https://stoareads.app/', SITE_URL: 'https://stoareads.com' };
+  const [a, b] = [await device(1), await device(2)];
+  const net = network([a, b]);
+  let t = T0;
+  const { db, person } = setup({ env, now: () => t, fetchImpl: net.fetchImpl });
+  const { org } = await newClub(person);
+  const login = (await org('POST', '/api/me/login-code')).body;
+  // A second browser for the same account (a shared family computer), signed in with a one-time code.
+  const other = person();
+  if (login?.code) await other('POST', '/api/login', { token: login.code });
+  await org('PUT', '/api/me/push', { push: a.sub });
+  const second = await other('PUT', '/api/me/push', { push: b.sub });
+  const book = (await org('POST', '/api/books', { title: 'Meditations' })).body.book;
+  const run = () => runNotifications(db, { env: runEnv, now: t, fetchImpl: net.fetchImpl });
+  a.got.length = 0;
+  b.got.length = 0;
+  // Signing out in the first browser (from any page: the server ends the session) stops its device.
+  await org('POST', '/api/logout');
+  await other('POST', '/api/gatherings', { bookId: book.id, place: 'Ana’s porch', startsAt: T0 + 5 * DAY });
+  await run();
+  assert.equal(a.got.length, 0, 'signed out: nothing reaches the first browser');
+  assert.equal((await db.first('SELECT COUNT(*) AS n FROM push_devices WHERE endpoint = ?', [a.sub.endpoint])).n, 0);
+  assert.equal(second.status, 200);
+  assert.equal(b.got.length, 1, 'the browser still signed in hears');
+  // A session that simply expires ends its device too.
+  const reader = (await db.first('SELECT reader_id FROM push_devices')).reader_id;
+  assert.deepEqual(await devicesFor(db, [reader], T0 + 400 * DAY), []);
+  assert.equal((await db.first('SELECT COUNT(*) AS n FROM push_devices')).n, 0);
 });

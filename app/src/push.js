@@ -14,6 +14,7 @@
 //                                  { pushRemove: endpoint } drops it
 
 import { requireAccount } from './club.js';
+import { sessionAlive } from './auth.js';
 import { readerIdFor } from './reading.js';
 import { HttpError, ValidationError, readJson } from './validate.js';
 
@@ -137,15 +138,26 @@ export async function sendPush(sub, message, env, { fetchImpl = fetch, now = Dat
 export const MAX_DEVICES = 5;
 const PRIVATE = { 'cache-control': 'private, no-store', vary: 'Cookie' };
 
-/** The devices of these readers: [{ reader_id, endpoint, keys }]. */
-export async function devicesFor(db, readerIds) {
+/**
+ * The devices of these readers whose sign-in is still live: [{ reader_id, endpoint, keys }]. A device turned on in a
+ * session that has ended (signed out on any page, signed out from another device, or expired) is forgotten here, so it
+ * never gets the account's news after the person left that browser.
+ */
+export async function devicesFor(db, readerIds, now = Date.now()) {
   const ids = [...new Set(readerIds.filter(Boolean))];
   if (!ids.length) return [];
   const rows = await db.all(
-    `SELECT reader_id, endpoint, p256dh, auth FROM push_devices WHERE reader_id IN (${ids.map(() => '?').join(', ')})`,
+    `SELECT d.reader_id, d.endpoint, d.p256dh, d.auth, s.created_at, s.last_seen_at
+       FROM push_devices d LEFT JOIN sessions s ON substr(s.token_hash, 1, 16) = d.session_id
+      WHERE d.reader_id IN (${ids.map(() => '?').join(', ')})`,
     ids,
   );
-  return rows.map((r) => ({ reader_id: r.reader_id, endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }));
+  const live = [];
+  for (const r of rows) {
+    if (r.created_at != null && sessionAlive(r, now)) live.push(r);
+    else await db.run('DELETE FROM push_devices WHERE endpoint = ?', [r.endpoint]);
+  }
+  return live.map((r) => ({ reader_id: r.reader_id, endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }));
 }
 
 /**
@@ -196,9 +208,10 @@ export async function handlePush(request, db, { json, env = {}, now: clock = Dat
   }
   // A device belongs to whoever turned it on last, so a shared computer never notifies someone who signed out of it.
   await db.run(
-    `INSERT INTO push_devices (endpoint, reader_id, p256dh, auth, created_at) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(endpoint) DO UPDATE SET reader_id = excluded.reader_id, p256dh = excluded.p256dh, auth = excluded.auth, created_at = excluded.created_at`,
-    [sub.endpoint, readerId, sub.keys.p256dh, sub.keys.auth, now],
+    `INSERT INTO push_devices (endpoint, reader_id, p256dh, auth, created_at, session_id) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(endpoint) DO UPDATE SET reader_id = excluded.reader_id, p256dh = excluded.p256dh, auth = excluded.auth,
+         created_at = excluded.created_at, session_id = excluded.session_id`,
+    [sub.endpoint, readerId, sub.keys.p256dh, sub.keys.auth, now, me.session_id],
   );
   const extra = (await count()) - MAX_DEVICES;
   if (extra > 0)

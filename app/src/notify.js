@@ -777,6 +777,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
     for (const d of await devicesFor(
       db,
       members.map((m) => m.reader_id),
+      now,
     ))
       devices.set(d.reader_id, [...(devices.get(d.reader_id) || []), d]);
   for (const item of due) {
