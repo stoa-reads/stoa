@@ -99,7 +99,7 @@ const readFormatMod = once(() => import('./read-format.js'));
 // Kept out: organizers only (first-load budget).
 const keptOutMod = once(() => import('./kept-out.js'));
 const signInWithMod = once(() => import('./sign-in-with.js'));
-// Settings' Phone notifications card (push-card.js): only on stoareads.com, and only when this Stoa can push.
+// Settings' "Notifications on this device" card (push-card.js): only on stoareads.com, and only when this Stoa can push.
 const pushCardMod = once(() => import('./push-card.js'));
 const welcomeMod = once(() => import('./welcome.js'));
 const collectionsMod = withPanel(() => import('./collections-view.js'));

@@ -1,4 +1,4 @@
-// Settings' "Phone notifications" card, off the first load: loaded only when this Stoa can push (config.push, the
+// Settings' "Notifications on this device" card, off the first load: loaded only when this Stoa can push (config.push, the
 // server's public VAPID key) and the page is on stoareads.com. The server side is src/push.js; stoareads.com's /sw.js
 // shows what arrives. The device side below is Venn's (sephmard/venn public/push-client.js), with Stoa's words.
 import { h, api } from './ui.js';
@@ -52,10 +52,10 @@ export function pushCard({ config }) {
   const card = h(
     'section',
     { class: 'card', id: 'phone-notifications', 'aria-labelledby': 'push-title' },
-    h('h2', { id: 'push-title' }, 'Phone notifications'),
+    h('h2', { id: 'push-title' }, 'Notifications on this device'),
     h(
       'p',
-      { class: 'muted' },
+      { class: 'hint' },
       config.email
         ? 'Get club dates, reminders, votes and announcements on this device too. The switches under Email updates choose which.'
         : 'Get club dates, reminders, votes and announcements on this device.',
@@ -69,7 +69,7 @@ export function pushCard({ config }) {
       h(
         'p',
         { class: 'hint' },
-        'On iPhone, add Stoa to your Home Screen first: tap Share, then Add to Home Screen, and open Stoa from there.',
+        'On iPhone, add Stoa to your Home Screen first: tap Share, then Add to Home Screen, and open Stoa from there, then turn this on.',
       ),
     );
     return card;
@@ -112,13 +112,16 @@ export function pushCard({ config }) {
           box.disabled = false;
         },
       }),
-      ' ',
-      h('strong', {}, 'Notify me on this device'),
+      ' Notify me on this device',
     );
     body.replaceChildren(
       label,
       denied && !sub
-        ? h('p', { class: 'hint' }, 'Notifications are blocked for Stoa. Allow them in your browser’s settings, then come back.')
+        ? h(
+            'p',
+            { class: 'hint' },
+            `Notifications are blocked for ${location.hostname} in this browser’s settings. Allow them there, then come back.`,
+          )
         : '',
     );
   };
