@@ -224,7 +224,7 @@ test('every link on Discover goes to a page the build writes', () => {
     // Pages the build writes, or hand-written ones in site/ (/start).
     return p === '' || Boolean(files[`site${p}/index.html`] || files[`site${p}`]) || existsSync(new URL(`../site${p}/index.html`, import.meta.url));
   };
-  const internal = [...on.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).filter((h) => !/^\/(fonts|css|img|favicon|api)\b/.test(h) && !h.startsWith('//') && !['/clubs', '/help', '/explore', '/clubs/new', '/settings', '/today'].includes(h.split(/[?#]/)[0]) && !/^\/(save|read|finished)\//.test(h)); // the app's, in the one-site mode (worker/one-site.js): /clubs, /help, Read with others' /explore and /clubs/new (P1 #1), and each book's /save/, /read/ and /finished/ (F7)
+  const internal = [...on.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).filter((h) => !/^\/(fonts|css|img|favicon|api)\b/.test(h) && !h.startsWith('//') && !['/clubs', '/help', '/explore', '/clubs/new', '/settings', '/today', '/open-source'].includes(h.split(/[?#]/)[0]) && !/^\/(save|read|finished)\//.test(h)); // the app's, in the one-site mode (worker/one-site.js): /clubs, /help, Read with others' /explore and /clubs/new (P1 #1), and each book's /save/, /read/ and /finished/ (F7); /open-source redirects to the public repo (catalog-redirects.mjs)
   const missing = [...new Set(internal)].filter((h) => !exists(h));
   assert.deepEqual(missing, []);
 });
