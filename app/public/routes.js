@@ -41,7 +41,7 @@ const KNOWN = [
   /^\/(discover|for-you|society)$/,
   /^\/society\/edition\/\d{1,4}$/,
   /^\/clubs\/(new|join)$/,
-  /^\/club(\/settings|\/about)?$/,
+  /^\/club(\/settings|\/about|\/year)?$/,
   /^\/(gatherings|shelf|rankings|members)$/,
   /^\/gatherings\/(new|[A-Za-z0-9]+)$/,
   /^\/shelf\/(nominate|pick|own)$/,
@@ -121,6 +121,7 @@ export function oneSitePage(path) {
 //   /club/settings   /clubs/<id>/settings       /books/<bid>       /clubs/<id>/books/<bid>
 //   /members, /…/<m> /clubs/<id>/members, …/<m> /votes/<vid>       /clubs/<id>/votes/<vid>
 //   /rankings        /clubs/<id>/ranking
+//   /club/year       /clubs/<id>/year
 //
 // /clubs alone opens your club. The fixed words new, join and open can't be ids: an id is exactly 10 characters.
 
@@ -128,7 +129,7 @@ const CLUB_ID = /^[A-Za-z0-9]{10}$/;
 /** The app's own club paths, as [inside the app, after /clubs/<id>]. */
 const CLUB_INNER = [
   [/^\/club$/, () => ''],
-  [/^\/club\/(about|settings)$/, (m) => `/${m[1]}`],
+  [/^\/club\/(about|settings|year)$/, (m) => `/${m[1]}`],
   [/^\/rankings$/, () => '/ranking'],
   [/^\/(gatherings|shelf|members)$/, (m) => `/${m[1]}`],
   [/^\/gatherings\/(new|[A-Za-z0-9]+)$/, (m) => `/gatherings/${m[1]}`],
@@ -137,7 +138,7 @@ const CLUB_INNER = [
 ];
 const CLUB_OUTER = [
   [/^$/, () => '/club'],
-  [/^\/(about|settings)$/, (m) => `/club/${m[1]}`],
+  [/^\/(about|settings|year)$/, (m) => `/club/${m[1]}`],
   [/^\/ranking$/, () => '/rankings'],
   [/^\/(gatherings|shelf|members)$/, (m) => `/${m[1]}`],
   [/^\/gatherings\/(new|[A-Za-z0-9]+)$/, (m) => `/gatherings/${m[1]}`],

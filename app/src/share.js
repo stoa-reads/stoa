@@ -242,7 +242,7 @@ export const OWN_ROW = /^\/($|club(\/|$)|gatherings|shelf|books\/|votes|rankings
 // /login too: the club's address sends it to the door at "/" (app.js), so it draws the same page (Vera A, cltbb.com/login
 // 0.367 at 1366 when the welcome drew first).
 export const OWN_DOOR =
-  /^\/($|login$|club(\/about|\/settings)?$|gatherings(\/[A-Za-z0-9]+)?$|shelf$|rankings$|members$|books\/[A-Za-z0-9-]+$|settings$|me\/(books|shelf)$)/;
+  /^\/($|login$|club(\/about|\/settings|\/year)?$|gatherings(\/[A-Za-z0-9]+)?$|shelf$|rankings$|members$|books\/[A-Za-z0-9-]+$|settings$|me\/(books|shelf)$)/;
 
 // The welcome is kept, hidden while the sign-in is held; styles.css shows it if app.js never runs, and the noscript
 // style ends the hold at once when JavaScript is off.

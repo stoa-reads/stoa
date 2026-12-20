@@ -10116,3 +10116,119 @@ margin: 0;
 padding: var(--s5) 0 0;
 border-top: 1px solid var(--rule);
 }
+.cy {
+display: grid;
+gap: var(--s6);
+padding-top: var(--s4);
+}
+.cy h1 {
+margin: 0;
+}
+.cy-top {
+display: flex;
+align-items: flex-end;
+justify-content: space-between;
+gap: var(--s4);
+}
+.cy-share {
+flex: none;
+}
+.cy-facts {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+gap: var(--s4);
+margin: 0;
+padding: var(--s4) 0;
+border-block: 1px solid var(--rule);
+}
+.cy-facts div {
+display: flex;
+flex-direction: column-reverse;
+gap: var(--s1);
+}
+.cy-facts dt {
+font: 400 var(--t-meta) / var(--lh-ui) var(--font-ui);
+color: var(--color-ink-soft);
+}
+.cy-facts dd {
+margin: 0;
+font: 500 var(--t-section) / 1 var(--font-display);
+color: var(--color-ink);
+}
+.cy-grid {
+display: grid;
+gap: var(--s4);
+}
+.cy-grid .card {
+min-width: 0;
+}
+.cy-book {
+display: flex;
+align-items: flex-start;
+gap: var(--s4);
+color: var(--color-ink);
+text-decoration: none;
+}
+.cy-book:hover strong {
+color: var(--color-primary);
+}
+.cy-book-text {
+display: grid;
+gap: var(--s1);
+min-width: 0;
+}
+.cy-book-text strong {
+font: 500 var(--t-item) / var(--lh-item) var(--font-display);
+overflow-wrap: anywhere;
+}
+.cy-book-text .muted {
+margin: 0;
+font: 400 var(--t-meta) / var(--lh-ui) var(--font-ui);
+}
+.cy-pick .read-it-laurels {
+display: inline-flex;
+}
+.cy-pick .read-it-laurels .ob-glyph svg {
+width: 18px;
+height: 18px;
+}
+.cy-who ul {
+display: grid;
+gap: var(--s3);
+margin: 0;
+padding: 0;
+list-style: none;
+}
+.cy-who li {
+font: 400 var(--t-ui) / var(--lh-ui) var(--font-ui);
+}
+.cy-all h2 {
+margin: 0 0 var(--s4);
+font-size: var(--t-section);
+}
+.cy-list {
+display: grid;
+margin: 0;
+padding: 0;
+list-style: none;
+}
+.cy-list li {
+padding: var(--s4) 0;
+border-top: 1px solid var(--rule);
+}
+.cy-list li:first-child {
+border-top: 0;
+padding-top: 0;
+}
+.cy-note,
+.cy-years {
+margin: var(--s4) 0 0;
+}
+.cy-card .muted {
+margin: 0 0 var(--s3);
+}
+@media (min-width: 900px) {
+  .cy-grid {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+}
