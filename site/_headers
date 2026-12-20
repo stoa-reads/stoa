@@ -55,3 +55,10 @@
 
 /sign-in
   Link: </fonts/newsreader-latin-500-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/public-sans-latin-400-normal.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=3600
