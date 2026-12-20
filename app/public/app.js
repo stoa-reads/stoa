@@ -86,6 +86,7 @@ const discoverMod = once(() => import('./discover.js').then((m) => (m.setPanelSi
 const withPanel = (load) => once(() => Promise.all([discoverMod(), load()]).then(([, m]) => m));
 const readingMod = withPanel(() => import('./reading.js'));
 const rankingsMod = once(() => import('./rankings.js'));
+const clubYearMod = once(() => import('./club-year.js'));
 const helpMod = once(() => import('./help.js'));
 const forYouMod = withPanel(() => import('./foryou.js'));
 const societyMod = withPanel(() => import('./society.js'));
@@ -1132,6 +1133,7 @@ async function porch(session) {
   const gatherings = api('GET', '/api/gatherings');
   // The club's code comes in alongside the club's reads, not before them.
   const parts = clubMod();
+  const yearMod = clubYearMod();
   const [
     { club, members, setup, bookOfMonth, bookOfMonthOnHome },
     { books, currentId },
@@ -1159,6 +1161,7 @@ async function porch(session) {
     // "Your own pick" (SPEC-CLUBS Part B): while a round is open, it takes the Next book card's place.
     parts.then(({ roundsHere, loadRound }) => (roundsHere(config) ? loadRound() : null)),
   ]);
+  const { clubYearCard: yearCard } = await yearMod;
   const { setupCard, firstGatheringLine, nextGatheringCard, roundCard, noRoundCard } = await parts;
   // The current read first, then later picks in the order they were chosen (I-03).
   const upNext = upNextInOrder(books, currentId);
@@ -1311,6 +1314,8 @@ async function porch(session) {
                           nominated ? '.' : null,
                         ),
               ),
+        // The club's year in review (Seph, Dec 20): December 1 to January 15, once the club has read a book.
+        yearCard(books),
         // P1 #6: no separate Discover link here. The Next book slot above is the action, and Discover is in the nav.
         membersCard(me, members),
       ),
@@ -2661,6 +2666,7 @@ function pageName(path, me) {
       '/rankings': 'Rankings',
       '/members': hosted() ? 'Members' : 'About',
       '/club/about': 'About',
+      '/club/year': 'Our year in books',
       '/club': label.home,
       '/home': 'Home',
     }[path] || null
@@ -3140,6 +3146,7 @@ async function routeTo(path, replayed = false, wantClub = null) {
     if (path === '/shelf/pick') return await clubPages.nominatePage(me, pages, { pick: true });
     if (path === '/shelf/own' && clubPages.roundsHere(config)) return await clubPages.roundPickPage(me, pages);
     if (path === '/rankings') return await (await rankingsMod()).rankingsPage(me, pages);
+    if (path === '/club/year') return await (await clubYearMod()).clubYearPage(me, pages);
     const book = path.match(/^\/books\/([A-Za-z0-9]+)$/);
     if (book) return await clubPages.bookPage(me, book[1], pages);
     const vote = path.match(/^\/votes\/([A-Za-z0-9]+)$/);

@@ -15,6 +15,7 @@ import { amazonSettings } from './amazon.js';
 import { handleGatherings } from './gatherings.js';
 import { handleTalk } from './talk.js';
 import { handleRoom } from './room.js';
+import { handleClubYear } from './club-year.js';
 import { handleBrand } from './brand.js';
 import { handleSignup, siteUrl } from './signup.js';
 import { handleInvites } from './invites.js';
@@ -299,6 +300,9 @@ async function route(request, db, ctx) {
     if (myClubs) return myClubs;
     const rounds = await handleRounds(request, db, { ...ctx, json });
     if (rounds) return rounds;
+    // Before handleClub, which owns the rest of /api/club.
+    const clubYear = await handleClubYear(request, db, { ...ctx, json });
+    if (clubYear) return clubYear;
     const club = await handleClub(request, db, { ...ctx, json });
     if (club) return club;
     const books = await handleBooks(request, db, { ...ctx, json });
