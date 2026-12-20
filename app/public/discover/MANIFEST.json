@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "3cc487991f102d49efd599f76474288c04277bd3",
+  "commit": "d85b43654e7feeb08233bfdc553a051c77001c62",
   "files": {
     "subjects.mjs": {
       "from": "shared/discover/subjects.mjs",
@@ -80,7 +80,7 @@
     },
     "site-footer.mjs": {
       "from": "shared/discover/site-footer.mjs",
-      "sha256": "33c3de352929b19b324704e4bd17431eb98f66c5b84d83a3f147de98dd4f53ca"
+      "sha256": "b7c838443530da8f964add3423b7f31e7b9d2c21fc8ca4dfa44588a0d490f353"
     },
     "site-footer.css": {
       "from": "shared/discover/site-footer.css",
