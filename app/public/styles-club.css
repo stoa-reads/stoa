@@ -10119,6 +10119,7 @@ border-top: 1px solid var(--rule);
 .cy {
 display: grid;
 gap: var(--s6);
+padding-top: var(--s4);
 }
 .cy h1 {
 margin: 0;
@@ -10183,6 +10184,13 @@ overflow-wrap: anywhere;
 .cy-book-text .muted {
 margin: 0;
 font: 400 var(--t-meta) / var(--lh-ui) var(--font-ui);
+}
+.cy-pick .read-it-laurels {
+display: inline-flex;
+}
+.cy-pick .read-it-laurels .ob-glyph svg {
+width: 18px;
+height: 18px;
 }
 .cy-who ul {
 display: grid;

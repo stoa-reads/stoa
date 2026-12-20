@@ -16431,11 +16431,12 @@ html:not(.door-held) .sf-card strong {
   border-top: 1px solid var(--rule);
 }
 
-/* The club's year in review (club-year.js, Seph Dec 20): a head with Share, a row of facts, the favourite, the split
+/* The club's year in review (club-year.js, Seph Dec 20): a head with Share, a row of facts, the favourite, most divided
    and who suggested them as cards, then every book. One column on a phone; the cards sit three across from 900 px. */
 .cy {
   display: grid;
   gap: var(--s6);
+  padding-top: var(--s4);
 }
 .cy h1 {
   margin: 0;
@@ -16500,6 +16501,14 @@ html:not(.door-held) .sf-card strong {
 .cy-book-text .muted {
   margin: 0;
   font: 400 var(--t-meta) / var(--lh-ui) var(--font-ui);
+}
+.cy-pick .read-it-laurels {
+  display: inline-flex;
+}
+/* The read-only laurels at a reading size, as on What we read (Juno, #11 and #26). */
+.cy-pick .read-it-laurels .ob-glyph svg {
+  width: 18px;
+  height: 18px;
 }
 .cy-who ul {
   display: grid;

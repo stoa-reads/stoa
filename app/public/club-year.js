@@ -1,5 +1,5 @@
 // The club's year in review (Seph 15:33Z Dec 20 2026), at /club/year (/clubs/<id>/year on stoareads.com): the books the
-// club read that year, its favourite, the book that split the room, how often it met and who suggested its reads. The
+// club read that year, its favourite, the book that divided it most, how often it met and who suggested its reads. The
 // member's own Year in review on My Shelf (library/year-review.js) is the model: the same window on Home, the same
 // share sheet, and an image drawn here on a canvas that leaves the browser only when the member shares or saves it.
 //
@@ -19,6 +19,8 @@ const short = (t) =>
     .split(':')[0]
     .trim();
 const laurels = (v) => `${v} ${v === 1 ? 'laurel' : 'laurels'}`;
+/** A club average to one decimal everywhere: "4.0", not "4" (Juno, #26). */
+const one = (v) => Number(v).toFixed(1);
 /** "History, Business and Psychology". */
 const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
@@ -38,7 +40,7 @@ export function clubYearCard(books, now = new Date()) {
     'section',
     { class: 'card cy-card' },
     h('h2', {}, `Our ${year} in books`),
-    h('p', { class: 'muted' }, 'What we read, our favourite and the book that split the room.'),
+    h('p', { class: 'muted' }, 'What we read, our favourite and the book that divided us most.'),
     h('a', { href: '/club/year', 'data-link': true, class: 'button secondary small' }, 'See our year'),
   );
 }
@@ -261,7 +263,6 @@ export async function clubYearPage(me, { render }) {
   const asked = new URLSearchParams(location.search).get('year');
   const r = await api('GET', `/api/club/year${asked && /^\d{4}$/.test(asked) ? `?year=${asked}` : ''}`);
   const byId = new Map(r.books.map((b) => [b.id, b]));
-  const head = h('p', { class: 'eyebrow' }, 'Year in review');
   const others = r.years.filter((y) => y !== r.year);
   const years = others.length
     ? h(
@@ -277,7 +278,6 @@ export async function clubYearPage(me, { render }) {
       h(
         'section',
         { class: 'narrow cy' },
-        head,
         h('h1', {}, `Our ${r.year} in books`),
         h(
           'p',
@@ -309,7 +309,7 @@ export async function clubYearPage(me, { render }) {
     h(
       'section',
       { class: 'cy' },
-      h('div', { class: 'cy-top' }, h('div', {}, head, h('h1', {}, `Our ${r.year} in books`)), share),
+      h('div', { class: 'cy-top' }, h('h1', {}, `Our ${r.year} in books`), share),
       h(
         'dl',
         { class: 'cy-facts' },
@@ -325,8 +325,8 @@ export async function clubYearPage(me, { render }) {
               h('h2', {}, 'Club favourite'),
               bookRow(
                 fav,
-                clubLaurels(r.favourite.average, `Club average ${r.favourite.average} out of 5 laurels`),
-                h('span', { class: 'muted' }, `${r.favourite.average} from ${n(r.favourite.ratings, 'rating')}`),
+                clubLaurels(r.favourite.average, `Club average ${one(r.favourite.average)} out of 5 laurels`),
+                h('span', { class: 'muted' }, `${one(r.favourite.average)} from ${n(r.favourite.ratings, 'rating')}`),
               ),
             )
           : null,
@@ -334,7 +334,7 @@ export async function clubYearPage(me, { render }) {
           ? h(
               'section',
               { class: 'card cy-pick' },
-              h('h2', {}, 'Split the room'),
+              h('h2', {}, 'Most divided'),
               bookRow(split, h('span', { class: 'muted' }, `Ratings ran from ${laurels(r.split.low)} to ${r.split.high}`)),
             )
           : null,
@@ -381,7 +381,7 @@ export async function clubYearPage(me, { render }) {
                 b.ratingsSealed
                   ? h('span', { class: 'muted' }, 'Ratings sealed until the reveal')
                   : b.average !== null
-                    ? h('span', { class: 'muted' }, `Club average ${b.average}`)
+                    ? h('span', { class: 'muted' }, `Club average ${one(b.average)}`)
                     : null,
               ),
             ),
