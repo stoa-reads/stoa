@@ -18,6 +18,28 @@ const tagged = buyConfig({ tag: 'test-20', disclosureEnabled: true });
 // Plus works where no edition title matches the work's, and recent books whose chosen edition has no title
 // in the 2026-10-31 OL editions dump yet (they link once a later dump has it).
 const KNOWN_SEARCH = [
+  // 2026 year-end intake (Dec 20): no OL edition title yet; search until a later dump has one.
+  'advance-britannia-allport', 'paul-celan-arno', 'exit-stalin-smith',
+  'cherokees-narrett', 'book-of-kells-whitworth', 'laws-of-thought-griffiths',
+  'from-the-front-line-grossman', 'restoring-childhood-gray', 'steppe-and-its-empires-khodarkovsky',
+  'lost-worlds-wyman', '1942-parshall', 'death-of-an-ordinary-man-perry',
+  'q-watson', 'call-it-evil-neiman', 'depraved-dixon',
+  'age-of-alchemy-chapman', 'bad-influence-cohen', 'despite-it-all-pearce',
+  'every-last-fish-george', 'hidden-guests-barneoud', 'how-to-change-a-memory-ramirez',
+  'maria-theresa-bassett', 'crick-cobb', 'vermeer-dixon',
+  'mirror-of-great-britain-jackson', 'brothers-grimm-schmiesing', 'allies-at-war-bouverie',
+  'scandal-in-konigsberg-clark', 'boundless-deep-holmes', 'john-and-paul-leslie',
+  'lone-wolf-weymouth', 'artists-siblings-visionaries-mackrell', 'nation-of-strangers-temelkuran',
+  'stalins-apostles-senior', 'escape-from-kabul-bartlett', 'three-years-on-fire-kurkov',
+  'dad-brain-saxbe', 'like-follow-subscribe-latifi', 'how-to-rule-the-world-baker',
+  'homesick-for-a-world-unknown-horn', 'not-built-in-a-day-southon', 'telephone-gleick',
+  'american-girl-fitzsimons', 'yuppies-gottlieb', 'how-to-kill-a-language-galer',
+  'redwood-macintyre', 'in-defense-of-sunlight-jacobsen', 'big-time-vanderkam',
+  'shadow-before-the-flame-katz', 'days-of-love-and-rage-gopal', 'theater-verini',
+  'in-trees-moor', 'how-to-win-a-trade-war-keynes', 'bonfire-of-the-murdochs-sherman',
+  'stay-alive-buruma', 'savage-mind-treuer', 'black-death-asbridge',
+  'insatiable-machine-jackson', 'walk-conley', 'stolen-revolution-torbati',
+  'traumatized-liu', 'everybody-loses-funt',
   'democracy-in-america', 'decisive-wars-of-history-hart', // successor row in buy-exceptions.tsv (#309)
   // Recent-gap sweep (Theo, Nov 15): no 978- English print edition in OL yet; search until a pin is sourced.
   'book-of-lives-atwood', 'john-lewis-greenberg', 'short-nights-of-the-shadow-catcher-egan',
