@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "dce359dcd0c4eb3ff3a06a22666c60de99bd1f7a",
+  "commit": "3cc487991f102d49efd599f76474288c04277bd3",
   "files": {
     "subjects.mjs": {
       "from": "shared/discover/subjects.mjs",
@@ -8,7 +8,7 @@
     },
     "discover-parts.mjs": {
       "from": "shared/discover/discover-parts.mjs",
-      "sha256": "4b05138f95ad17218c8f33c9a8c26fdf3e37c6bcf1dd5f7d417f21a88b13c37c"
+      "sha256": "8618528aa146f377aca8de29e696c37960d4031692eb2646a995eee7e8966c95"
     },
     "search-sheet.js": {
       "from": "shared/discover/search-sheet.js",
@@ -64,7 +64,7 @@
     },
     "site-header.mjs": {
       "from": "shared/discover/site-header.mjs",
-      "sha256": "0c1cc7054e8821b0a3a6d9346dffcb03a9373b96db957e81c325a60df48296d8"
+      "sha256": "f9ecd50cdfa8d6bd98efedec656d3314f01662c4e73fa306fa2bc8451fff0fdd"
     },
     "site-header.css": {
       "from": "shared/discover/site-header.css",
@@ -72,7 +72,7 @@
     },
     "site-header.js": {
       "from": "shared/discover/site-header.js",
-      "sha256": "7a707e7d18262009a4a1d60f0fd9e19bcc250e1757276f02719d1f4c62d4ac65"
+      "sha256": "7e2dfa7e50aa691cbee032c9cd5b08c6c45da5240c52de9ce00caa1706432e4a"
     },
     "site-header.fixture.html": {
       "from": "shared/discover/site-header.fixture.html",
@@ -80,7 +80,7 @@
     },
     "site-footer.mjs": {
       "from": "shared/discover/site-footer.mjs",
-      "sha256": "f6c2f6f1ad64c3faff6f612929238349c6f81a8857c595bd2565bbf3bd0bdc44"
+      "sha256": "33c3de352929b19b324704e4bd17431eb98f66c5b84d83a3f147de98dd4f53ca"
     },
     "site-footer.css": {
       "from": "shared/discover/site-footer.css",

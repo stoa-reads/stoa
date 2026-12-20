@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "dce359dcd0c4eb3ff3a06a22666c60de99bd1f7a",
+  "commit": "3cc487991f102d49efd599f76474288c04277bd3",
   "files": {
     "library.js": {
       "from": "shared/library/library.js",
