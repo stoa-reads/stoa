@@ -2230,6 +2230,7 @@ async function nextBookSection() {
 const EMAIL_KINDS = {
   gatherings: 'Gathering dates and reminders',
   rsvp: 'A nudge when you haven’t said if you’re coming',
+  ratings: 'A nudge to rate the book before you meet',
   announcements: 'Announcements from organizers',
   votes: 'New votes on the next book',
 };
