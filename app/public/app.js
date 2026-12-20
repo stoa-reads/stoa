@@ -101,6 +101,7 @@ const keptOutMod = once(() => import('./kept-out.js'));
 const signInWithMod = once(() => import('./sign-in-with.js'));
 // Settings' "Notifications on this device" card (push-card.js): only on stoareads.com, and only when this Stoa can push.
 const pushCardMod = once(() => import('./push-card.js'));
+const smsCardMod = once(() => import('./sms-card.js'));
 const welcomeMod = once(() => import('./welcome.js'));
 const collectionsMod = withPanel(() => import('./collections-view.js'));
 // Home outside a club, the no-club page and the new-club form: with their Discover, reading and Society parts.
@@ -1566,6 +1567,14 @@ function manageSheet(member) {
                 : `Send ${member.name} this link: ${url}`;
             },
           }),
+      config.sms
+        ? choice({
+            icon: icon('talk'),
+            text: 'Phone for texts',
+            detail: 'They confirm by text first.',
+            onclick: () => smsCardMod().then((p) => p.phoneSheet(member)),
+          })
+        : null,
       choice({
         icon: icon('star'),
         text: organizer ? 'Remove as organizer' : 'Make an organizer',
@@ -2356,6 +2365,13 @@ function accountSection(me, lastOrganizer, alone, sl) {
       ? (() => {
           const slot = h('div', { hidden: true });
           pushCardMod().then((p) => slot.replaceWith(p.pushCard({ config }) || ''));
+          return slot;
+        })()
+      : null,
+    me.club && config.sms
+      ? (() => {
+          const slot = h('div', { hidden: true });
+          smsCardMod().then((p) => slot.replaceWith(p.smsCard({ clubName: me.club.name })));
           return slot;
         })()
       : null,

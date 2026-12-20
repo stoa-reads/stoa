@@ -63,6 +63,8 @@ export const ONE_SITE_ROUTES = {
   '/api/v1': false,
   // Refused too: embeds (embed.js) are read from stoareads.app by other sites, never through stoareads.com.
   '/api/embed': false,
+  // Refused: Twilio's webhook for text replies (sms.js) posts to stoareads.app itself, signed; never through the site.
+  '/api/sms': false,
 
   '/api/session/start': true,
   '/api/session/claim': true,

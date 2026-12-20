@@ -41,6 +41,7 @@ import { handlePicker } from './picker.js';
 import { handleRounds } from './rounds.js';
 import { handleMyClubs } from './my-clubs.js';
 import { handlePush, pushEnabled } from './push.js';
+import { handleSms, smsEnabled } from './sms.js';
 import { handleDeviceShelf } from './device-shelf.js';
 import { handleSociety } from './society.js';
 import { handleSignals } from './signals.js';
@@ -75,6 +76,7 @@ export function config(env = {}) {
     email: emailEnabled(env),
     // Phone notifications (push.js): the server's public VAPID key, or false when they're off. Public by design.
     push: pushEnabled(env) ? env.VAPID_PUBLIC_KEY : false,
+    sms: smsEnabled(env),
     // True when the person running this Stoa can sign organizers back in from /recover.
     recovery: Boolean(env.RECOVERY_TOKEN || env.SETUP_TOKEN),
     // True when book links carry an Amazon Associates tag, so the app can say so next to them.
@@ -292,6 +294,8 @@ async function route(request, db, ctx) {
     if (picker) return picker;
     const push = await handlePush(request, db, { ...ctx, json });
     if (push) return push;
+    const sms = await handleSms(request, db, { ...ctx, json });
+    if (sms) return sms;
     const deviceShelf = await handleDeviceShelf(request, db, { ...ctx, json });
     if (deviceShelf) return deviceShelf;
     const society = await handleSociety(request, db, { ...ctx, json });
