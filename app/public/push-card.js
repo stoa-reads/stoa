@@ -57,7 +57,7 @@ export function pushCard({ config }) {
       'p',
       { class: 'hint' },
       config.email
-        ? 'Get club dates, reminders, votes and announcements on this device too. The switches under Email updates choose which.'
+        ? 'Get club dates, reminders, votes and announcements on this device too. The switches under Notifications choose which.'
         : 'Get club dates, reminders, votes and announcements on this device.',
     ),
     body,

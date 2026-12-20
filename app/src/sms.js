@@ -201,6 +201,7 @@ export function smsText(club, message) {
   let text = line ? `${head}. ${/[.!?]$/.test(line) ? line : `${line}.`}` : head;
   const room = 300 - tail.length;
   text = plain(text);
+  if (!/[.!?]$/.test(text)) text += '.';
   if (text.length > room) text = `${text.slice(0, room - 3)}...`;
   return text + tail;
 }
@@ -233,9 +234,9 @@ export async function handleSms(request, db, { json, env = {}, now: clock = Date
   const phone = normalizePhone(body?.phone);
   const club = await db.first('SELECT id, name FROM clubs WHERE id = ?', [target.club_id]);
   if (!club) throw new HttpError(409, 'Start a club or join one first');
-  // Like email, an organizer can't add a number for someone who has never signed in (invited_at): otherwise a
-  // throwaway club could make Stoa's number text strangers.
-  if (!self && target.invited_at) throw new HttpError(409, `${target.name} needs to sign in once first`);
+  // An organizer may add a number for a member who hasn't signed in yet (the owner, Dec 20: "I can add the
+  // members' phone number for my club"). That's safe because the number gets only the one ask, which carries no
+  // organizer-typed link (askText), and askAllowed caps the asks; nothing else is sent until it replies YES.
   await setPhone(db, env, target, club, phone, { now, fetchImpl });
   return json({ on: true, ...statusOf(await row()) }, 200, PRIVATE);
 }

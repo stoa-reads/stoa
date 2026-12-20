@@ -2249,7 +2249,7 @@ function emailUpdatesCard(m, clubName) {
     return h(
       'section',
       { class: 'card' },
-      h('h2', {}, 'Email updates'),
+      h('h2', {}, 'Notifications'),
       h(
         'p',
         { class: 'muted' },
@@ -2273,7 +2273,7 @@ function emailUpdatesCard(m, clubName) {
   return form(
     { class: 'card' },
     [
-      h('h2', {}, 'Email updates'),
+      h('h2', {}, 'Notifications'),
       h(
         'label',
         { class: 'check' },

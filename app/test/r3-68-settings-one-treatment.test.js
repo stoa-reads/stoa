@@ -23,7 +23,7 @@ test('each part is headed by an h2 on --h-sub in the display face', () => {
     "h('h2', {}, 'Email')",
     "h('h2', { id: 'password-title' }",
     "h('h2', { id: 'devices-title' }",
-    "h('h2', {}, 'Email updates')",
+    "h('h2', {}, 'Notifications')",
     "h('h2', { id: 'in-clubs-title' }",
     "h('h2', { id: 'signin-with-title' }",
   ])

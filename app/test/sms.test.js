@@ -189,7 +189,7 @@ test('sms: texts stay within two segments and keep the link whole', () => {
   const long = smsText({ name: 'Porch Readers' }, { title: 'x'.repeat(400), body: 'y', url: 'https://stoareads.com/clubs/abc' });
   assert.ok(long.length <= 300);
   assert.ok(long.endsWith(' https://stoareads.com/clubs/abc Reply STOP to opt out.'));
-  assert.equal(smsText({ name: 'C' }, { title: 'T', body: 'C', url: '/clubs' }), 'StoaReads: C - T Reply STOP to opt out.');
+  assert.equal(smsText({ name: 'C' }, { title: 'T', body: 'C', url: '/clubs' }), 'StoaReads: C - T. Reply STOP to opt out.');
   // Plain characters only, so a text stays 160 a segment.
   assert.match(smsText({ name: 'Ana’s club' }, { title: 'Date set — “Walden”…', body: '' }), /^[\x20-\x7e]+$/);
 });
@@ -277,13 +277,28 @@ test('sms: a club can ask at most ten numbers a day', async () => {
   assert.equal(net.texts.length, 10);
 });
 
-test('sms: an organizer cannot add a number for someone who has never signed in', async () => {
-  const { org, net } = await club(TWILIO);
+test('sms: an organizer can add a number for someone who has not signed in yet, who gets texts after YES', async () => {
+  const { db, person, org, net } = await club(TWILIO);
   const added = await org('POST', '/api/club/members', { email: 'cy@example.com', name: 'Cy' });
   assert.equal(added.status, 201);
-  const put = await org('PUT', `/api/members/${added.body.member.id}/phone`, { phone: '4155550142' });
-  assert.equal(put.status, 409);
-  assert.equal(net.texts.length, 0);
+  const put = await org('PUT', `/api/members/${added.body.member.id}/phone`, { phone: '4155550177' });
+  assert.equal(put.status, 200);
+  assert.equal(net.texts.length, 1);
+  assert.match(net.texts[0].body, /^StoaReads: This number was added for Porch Readers/);
+  // Nothing more until YES.
+  const book = (await org('POST', '/api/books', { title: 'Meditations' })).body.book;
+  await org('POST', '/api/gatherings', { bookId: book.id, place: 'Porch', startsAt: T0 + 5 * DAY });
+  await runNotifications(db, { env: TWILIO, now: T0, fetchImpl: net.fetchImpl });
+  assert.equal(net.texts.filter((t) => t.to === '+14155550177').length, 1);
+  await reply(person, '+14155550177', 'YES');
+  // The next club news reaches Cy by text, though Stoa won't email an address nobody has confirmed.
+  const book2 = (await org('POST', '/api/books', { title: 'Walden' })).body.book;
+  await org('POST', '/api/gatherings', { bookId: book2.id, place: 'Porch', startsAt: T0 + 20 * DAY });
+  const sent = await runNotifications(db, { env: TWILIO, now: T0 + HOUR, fetchImpl: net.fetchImpl });
+  const cy = net.texts.filter((t) => t.to === '+14155550177');
+  assert.equal(cy.length, 2);
+  assert.match(cy[1].body, /^StoaReads: Porch Readers - .*Walden\. .*Reply STOP to opt out\.$/);
+  assert.ok(!sent.some((x) => x.to === 'cy@example.com'));
 });
 
 test('sms: the organizer-typed club name never carries a link, a domain or an address', () => {
