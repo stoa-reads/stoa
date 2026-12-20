@@ -2,7 +2,7 @@
 // connection. It keeps a copy of Stoa's own files. Club data (/api/*) is never cached: it is
 // private and always comes from the server.
 
-const CACHE = 'stoa-v472';
+const CACHE = 'stoa-v473';
 const SHELL = [
   '/',
   '/styles.css',
@@ -69,6 +69,7 @@ const SHELL = [
   '/status-control.js',
   '/stoa-link.js',
   '/room.js',
+  '/wrap.js',
   '/explore.js',
   '/markdown.js',
   '/setup.js',

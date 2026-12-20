@@ -15,6 +15,7 @@ import { amazonSettings } from './amazon.js';
 import { handleGatherings } from './gatherings.js';
 import { handleTalk } from './talk.js';
 import { handleRoom } from './room.js';
+import { handleWrap } from './wrap.js';
 import { handleBrand } from './brand.js';
 import { handleSignup, siteUrl } from './signup.js';
 import { handleInvites } from './invites.js';
@@ -311,6 +312,8 @@ async function route(request, db, ctx) {
     if (gatherings) return gatherings;
     const readingRoom = await handleRoom(request, db, { ...ctx, json });
     if (readingRoom) return readingRoom;
+    const wrap = await handleWrap(request, db, { ...ctx, json });
+    if (wrap) return wrap;
     const talk = await handleTalk(request, db, { ...ctx, json });
     if (talk) return talk;
     return error('Not found', 404);

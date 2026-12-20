@@ -249,6 +249,7 @@ test('every allowed family is the account’s or a club’s; the list of account
       '/api/venn',
       '/api/votes',
       '/api/wall',
+      '/api/wrap',
     ].sort(),
   );
 });

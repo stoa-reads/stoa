@@ -163,6 +163,8 @@ function publicGathering(g, me, venn, extra = {}, now = Date.now()) {
     endsAt: g.ends_at,
     status: g.status,
     recap: g.recap ?? null,
+    // When the wrap-up (wrap.js) was published to the club; null until then.
+    wrapPublishedAt: g.wrap_published_at ?? null,
     headcount: g.headcount ?? null,
     cancelledAt: g.cancelled_at ?? null,
     undatedAt: g.undated_at ?? null,

@@ -16430,3 +16430,252 @@ html:not(.door-held) .sf-card strong {
   padding: var(--s5) 0 0;
   border-top: 1px solid var(--rule);
 }
+
+/* ---- The wrap-up (Seph 15:33Z Dec 20; Juno on club-wrap-up/SPEC.md): /gatherings/:id?wrap ----
+   How the club rated the book, each member's line and the lines from the book they loved, live at the meeting.
+   A poll only adds to the end of a list; empty states hold their height. Screen mode is for a TV at the table. */
+.wrap {
+  display: grid;
+  gap: var(--s5);
+}
+.wrap-head h1 {
+  margin: var(--s1) 0;
+}
+.wrap-head > p {
+  margin: 0 0 var(--s1);
+}
+.wrap-when {
+  color: var(--color-ink-soft);
+}
+.wrap-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 1.5rem;
+}
+.wrap-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.wrap-tools {
+  margin-top: var(--s3);
+  align-items: center;
+}
+.wrap-tools > a,
+.wrap-tools > button {
+  min-height: 44px;
+}
+.wrap-tools > a {
+  display: inline-flex;
+  align-items: center;
+}
+.wrap-msg:empty {
+  display: none;
+}
+.wrap-msg {
+  margin: var(--s2) 0 0;
+}
+.wrap-body {
+  display: grid;
+  gap: var(--s5);
+}
+.wrap-body[hidden],
+.wrap-gate[hidden] {
+  display: none;
+}
+.wrap-gate > p {
+  margin: 0 0 var(--s3);
+}
+.wrap-sec {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s4);
+  display: grid;
+  gap: var(--s3);
+}
+.wrap-sec:empty {
+  display: none;
+}
+.wrap-sec > h2 {
+  margin: 0;
+  font-size: var(--t-item);
+}
+.wrap-sec > p {
+  margin: 0;
+}
+.wrap-empty {
+  min-height: 1.5em;
+}
+.wrap-average {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+.wrap-average .read-it-laurels .ob-glyph svg {
+  width: var(--t-section);
+  height: var(--t-section);
+}
+/* Juno on #28: rows use the 18 px read-only laurels, big enough to tell a 5 from a 4. */
+.wrap-row-head .read-it-laurels .ob-glyph svg {
+  width: 18px;
+  height: 18px;
+}
+.wrap-average-n {
+  font: 600 var(--t-section) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.wrap-spread {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s2);
+}
+.wrap-spread-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: center;
+  gap: var(--s3);
+}
+.wrap-spread-label {
+  font: 500 var(--t-meta) / var(--lh-ui) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wrap-spread-track {
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--rule);
+  overflow: hidden;
+}
+.wrap-spread-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--color-highlight);
+}
+.wrap-rows,
+.wrap-lines,
+.wrap-quotes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s4);
+}
+.wrap-row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: var(--s3);
+  align-items: start;
+}
+.wrap-row-main {
+  min-width: 0;
+}
+.wrap-row-head {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  min-height: 40px;
+}
+.wrap-name {
+  font-weight: 600;
+}
+.wrap-line-body {
+  margin: var(--s1) 0 0;
+  overflow-wrap: anywhere;
+}
+.wrap-quote {
+  margin: 0;
+  padding-left: var(--s3);
+  border-left: 2px solid var(--rule);
+  font: 400 var(--t-item) / 1.5 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.wrap-quote-by {
+  margin: var(--s1) 0 0 var(--s3);
+}
+.wrap .wrap-run {
+  min-height: 44px;
+  padding-inline: 0;
+}
+.wrap .out > :not(.wrap-run),
+.wrap .out .wrap-row-main > :not(.wrap-run) {
+  opacity: 0.45;
+}
+.wrap-form {
+  display: grid;
+  gap: var(--s2);
+}
+.wrap-form + .wrap-form {
+  margin-top: var(--s3);
+}
+.wrap-form textarea {
+  width: 100%;
+}
+.wrap-page-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.wrap-page-row input {
+  width: 6rem;
+  min-height: 44px;
+}
+.wrap-link h2 {
+  font-size: var(--t-item);
+}
+.wrap-exit {
+  display: none;
+}
+
+/* Screen mode: big type for a TV or laptop at the table; no site header, tab bar or forms, Exit always in reach. */
+body.wrap-screen {
+  font-size: var(--t-section);
+}
+body.wrap-screen .site-header,
+body.wrap-screen .club-nav,
+body.wrap-screen .wrap-tools,
+body.wrap-screen .cornice,
+body.wrap-screen .site-footer,
+body.wrap-screen .tab-bar,
+body.wrap-screen .wrap-add,
+body.wrap-screen .wrap-run,
+body.wrap-screen .wrap-msg {
+  display: none !important;
+}
+body.wrap-screen .wrap {
+  max-width: 56rem;
+}
+body.wrap-screen .wrap-exit {
+  display: inline-flex;
+  align-items: center;
+  position: fixed;
+  top: var(--s3);
+  right: var(--s3);
+  min-height: 44px;
+  z-index: 50;
+}
+body.wrap-screen .wrap-row-head .read-it-laurels .ob-glyph svg {
+  width: 28px;
+  height: 28px;
+}
+body.wrap-screen .wrap-spread-label {
+  font-size: var(--t-read);
+}
+body.wrap-screen .wrap-quote {
+  font-size: var(--t-section);
+}
+
+@media print {
+  .wrap-tools,
+  .wrap-add,
+  .wrap-run,
+  .wrap-exit {
+    display: none !important;
+  }
+}
