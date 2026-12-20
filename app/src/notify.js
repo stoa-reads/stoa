@@ -1,10 +1,13 @@
 // Email updates for the club, sent by a timer: every 15 minutes on Cloudflare (a cron trigger in
 // wrangler.toml) and on the Node server. Each email goes out once, recorded in notifications_sent.
 //   - a gathering's date is set          "Saturday, March 14 at 7 PM: Meditations"   (gatherings)
+//   - two weeks before, if the date was set earlier than that      "In two weeks: …" (gatherings)
 //   - a week before, if the date was set earlier than that              "Next week: …" (gatherings)
-//     (this and "Tomorrow" skip members who answered Can't go)
+//     (these and "Tomorrow" skip members who answered Can't go, and ask anyone who hasn't answered to say)
 //   - three days before, to members who haven't RSVP'd       "Are you coming to …?" (rsvp)
+//   - two days before, to members coming who haven't rated the book  "Rate it before we meet: …" (ratings)
 //   - the day before a gathering         "Tomorrow: Meditations"                   (gatherings)
+//     (with a line to rate the book for anyone coming who hasn't yet)
 //   - an organizer posts an announcement                                        (announcements)
 //   - a vote opens                                                                      (votes)
 //   - a date poll opens, to everyone but who planned it  "Pick your dates: …"                    (gatherings)
@@ -16,10 +19,16 @@
 // Links point at stoareads.com (SITE_URL) in the house layout (mail.js, SPEC-CLUB-EMAILS): HTML with a plain-text twin,
 // "{Club} via StoaReads" as the sender, first names, and a calendar file for a gathering. A club with its own address
 // (cltbb.com) keeps today's plain emails and its own links until the owner says yes (mail.js CLUB_SITE_EMAILS).
+// Members who turned on phone notifications (push.js) also get each one on their devices, under the same per-kind
+// switches but not the email master switch: built from the email (pushMessage), or from an item's own push(m).
+// Members whose number replied YES (sms.js) get the same message as a text too.
+// Not yet for a club with its own address: nothing there offers the switch.
 
 import { emailEnabled, sendEmail } from './email.js';
 import { sweep } from './limits.js';
-import { EMAIL_KINDS, unsubscribeToken, wantsEmail } from './prefs.js';
+import { EMAIL_KINDS, emailPrefs, unsubscribeToken, wantsEmail } from './prefs.js';
+import { devicesFor, pushEnabled, pushToDevices } from './push.js';
+import { numbersFor, sendSms, smsEnabled, smsText } from './sms.js';
 import { clubSiteUrl } from './club-sites.js';
 import { pendingMemberSql } from './pending.js';
 import { loadBrand, logoImagePath } from './brand.js';
@@ -88,7 +97,13 @@ async function footer(db, club, m, kind, appUrl) {
 }
 
 /** What Settings calls each kind, for "Stop {kind} emails" (Juno §7). */
-const KIND_WORD = { gatherings: 'gathering', rsvp: 'RSVP reminder', announcements: 'announcement', votes: 'vote' };
+const KIND_WORD = {
+  gatherings: 'gathering',
+  rsvp: 'RSVP reminder',
+  ratings: 'rating reminder',
+  announcements: 'announcement',
+  votes: 'vote',
+};
 
 /**
  * The house footer and one-click headers. The unsubscribe page takes its token after "#" (Forge): a fragment never
@@ -122,7 +137,7 @@ export async function runNotifications(db, { env = {}, now = Date.now(), fetchIm
   await db
     .run("INSERT OR REPLACE INTO stoa_meta (key, value) VALUES ('cron:last', ?)", [String(now)])
     .catch((e) => console.error('Could not note the timer run:', e?.message || e));
-  if (!emailEnabled(env)) return [];
+  if (!emailEnabled(env) && !pushEnabled(env) && !smsEnabled(env)) return [];
   const sent = [];
   // Each club on its own: a hosted Stoa has many.
   for (const club of await clubsWithNews(db, now)) {
@@ -139,8 +154,8 @@ export async function runNotifications(db, { env = {}, now = Date.now(), fetchIm
  * The clubs that may have an email due: the only ones worth looking at closely. Each club costs
  * several queries, and a Worker gets about a thousand per run, so checking every quiet club would
  * one day leave the newest clubs (last in line) with no reminders at all. This is a superset of
- * what notifyClub can send: a cancellation in the last two days, a set gathering within a week or
- * not yet announced, an announcement or a vote opened in the last two days. If it fails, every club
+ * what notifyClub can send: a cancellation in the last two days, a set gathering within two weeks or
+ * not yet announced, an announcement, a vote opened or ratings revealed in the last two days. If it fails, every club
  * is checked, as before.
  */
 export async function clubsWithNews(db, now) {
@@ -158,11 +173,12 @@ export async function clubsWithNews(db, now) {
          OR EXISTS (SELECT 1 FROM gatherings g WHERE g.club_id = c.id AND g.status = 'undated' AND g.undated_at > ?)
          OR EXISTS (SELECT 1 FROM gatherings g JOIN venn_polls vp ON vp.gathering_id = g.id WHERE g.club_id = c.id
            AND g.status = 'proposing' AND (g.created_at > ? OR (vp.deadline > ? AND vp.deadline <= ?)))
+         OR EXISTS (SELECT 1 FROM books b WHERE b.club_id = c.id AND b.ratings_revealed_at > ?)
        ORDER BY c.created_at`,
       [
         now,
         now - 2 * DAY,
-        now + 7 * DAY,
+        now + 14 * DAY,
         now - RECENT,
         now - RECENT,
         now,
@@ -171,6 +187,7 @@ export async function clubsWithNews(db, now) {
         now - RECENT,
         now,
         now + 2 * DAY,
+        now - RECENT,
       ],
     );
   } catch (e) {
@@ -246,7 +263,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
   // someone an organizer typed in who has never signed in (invited_at, cleared by createSession).
   // Otherwise a throwaway organizer could turn a club into a mailer to strangers.
   const members = await db.all(
-    "SELECT id, name, email, role, email_updates, email_prefs, unsubscribe_token FROM members WHERE club_id = ? AND email IS NOT NULL AND email != '' AND email_updates != 0 AND email_unconfirmed IS NULL AND invited_at IS NULL AND (reader_id IS NULL OR reader_id NOT IN (SELECT reader_id FROM account_deletions))",
+    "SELECT id, name, email, role, email_updates, email_prefs, unsubscribe_token, reader_id FROM members WHERE club_id = ? AND email IS NOT NULL AND email != '' AND email_unconfirmed IS NULL AND invited_at IS NULL AND (reader_id IS NULL OR reader_id NOT IN (SELECT reader_id FROM account_deletions))",
     [club.id],
   );
   const due = [];
@@ -289,7 +306,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
   }
 
   const gatherings = await db.all(
-    `SELECT g.*, b.title AS book_title, b.pick_id AS book_pick_id, h.name AS host_name FROM gatherings g
+    `SELECT g.*, b.title AS book_title, b.pick_id AS book_pick_id, b.ratings_sealed AS book_sealed, h.name AS host_name FROM gatherings g
      LEFT JOIN books b ON b.id = g.book_id LEFT JOIN members h ON h.id = g.host_member_id
      WHERE g.club_id = ? AND g.status = 'set' AND g.starts_at > ?`,
     [club.id, now],
@@ -307,9 +324,28 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
     // Reminders skip anyone who said they can't come (I-07); the date-set email still goes to all.
     const cantCome = new Set(answers.filter((r) => r.answer === 'no').map((r) => r.member_id));
     const coming = (m) => !cantCome.has(m.id);
+    const answeredIds = new Set(answers.map((r) => r.member_id));
+    // Rating the book before the meeting (Seph, Dec 20): who coming hasn't rated the gathering's book yet.
+    const ratedIds = g.book_id
+      ? new Set(
+          (await db.all('SELECT member_id FROM reviews WHERE book_id = ? AND rating_halves IS NOT NULL', [g.book_id])).map(
+            (r) => r.member_id,
+          ),
+        )
+      : null;
+    const toRate = (m) => Boolean(ratedIds) && !ratedIds.has(m.id) && coming(m);
     const until = g.starts_at - now;
     const setKey = `set:${g.id}:${g.starts_at}`;
-    const setAt = (await db.first('SELECT sent_at FROM notifications_sent WHERE key = ?', [setKey]))?.sent_at;
+    const sentAt = async (key) => (await db.first('SELECT sent_at FROM notifications_sent WHERE key = ?', [key]))?.sent_at;
+    const setAt = await sentAt(setKey);
+    const rsvpKey = `rsvp:${g.id}:${g.starts_at}`;
+    // The rating nudge two days before, once the RSVP nudge is at least half a day old, so nobody gets two at once.
+    const rateDue = async () => {
+      if (!g.book_id || until > 2 * DAY) return false;
+      const rsvpAt = await sentAt(rsvpKey);
+      return rsvpAt !== undefined && now - rsvpAt >= 12 * HOUR;
+    };
+    const sealedLine = g.book_sealed === 1 ? ' Nobody sees your rating until the club reveals them all at once.' : '';
     if (look) {
       const lookDetails = [
         whenLong(g.starts_at, g.ends_at, club.timezone),
@@ -341,6 +377,23 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
       ];
       const before = { label: 'Before we meet', href: gatheringUrl(g, '#before') };
       const calendarLink = { label: 'Add to calendar', href: gatheringUrl(g) };
+      const rateLink = { label: 'Rate the book', href: itemLink(`/books/${g.book_id}#reviews`) };
+      // Anyone who hasn't said if they're coming is asked to, in every reminder (the gathering page's first step).
+      const askP = (m) =>
+        answeredIds.has(m.id) ? [] : [{ p: 'We don’t have your answer yet. Say if you’re coming on the gathering page.' }];
+      const rateP = (m) =>
+        toRate(m) ? [{ p: `You haven’t rated ${g.book_title} yet. Rate it before we meet.${sealedLine}` }] : [];
+      const ahead = (lead) => ({
+        only: coming,
+        subject: subjectLine(lead, g.title),
+        mail: (m) => ({
+          headline: lead,
+          hi: greeting(m.name),
+          blocks: [{ strong: g.title }, { details: lookDetails }, ...readyBlocks, ...askP(m), ...goingP],
+          button: before,
+          preheader,
+        }),
+      });
       if (until <= DAY) {
         due.push({
           key: `reminder:${g.id}:${g.starts_at}`,
@@ -350,8 +403,9 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
           mail: (m) => ({
             headline: 'Tomorrow',
             hi: greeting(m.name),
-            blocks: [{ strong: g.title }, { details: lookDetails }, ...readyBlocks, ...goingP],
+            blocks: [{ strong: g.title }, { details: lookDetails }, ...readyBlocks, ...askP(m), ...rateP(m), ...goingP],
             button: before,
+            ...(toRate(m) ? { link: rateLink } : {}),
             preheader,
           }),
         });
@@ -393,11 +447,31 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
         continue;
       }
       if (until <= 3 * DAY && now - setAt >= DAY) {
-        const answered = new Set(answers.map((r) => r.member_id));
+        if (await rateDue()) {
+          due.push({
+            key: `rate:${g.id}:${g.starts_at}`,
+            kind: 'ratings',
+            only: toRate,
+            subject: subjectLine('Rate it before we meet', g.book_title),
+            mail: (m) => ({
+              headline: 'Rate it before we meet',
+              hi: greeting(m.name),
+              blocks: [
+                { strong: g.book_title },
+                {
+                  p: `${club.name} meets ${dayShort(g.starts_at, club.timezone)}. Rate the book now, so every rating is in for the meeting.${sealedLine}`,
+                },
+                { details: lookDetails },
+              ],
+              button: rateLink,
+              preheader: `Rate ${g.book_title} before ${dayShort(g.starts_at, club.timezone)}.`,
+            }),
+          });
+        }
         due.push({
-          key: `rsvp:${g.id}:${g.starts_at}`,
+          key: rsvpKey,
           kind: 'rsvp',
-          only: (m) => !answered.has(m.id),
+          only: (m) => !answeredIds.has(m.id),
           subject: subjectLine('Are you coming to', g.title).replace(/^Are you coming to: /, 'Are you coming to ') + '?',
           mail: (m) => ({
             headline: 'Are you coming?',
@@ -412,23 +486,20 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
           }),
         });
       } else if (until <= 7 * DAY && now - setAt >= 2 * DAY) {
-        due.push({
-          key: `week:${g.id}:${g.starts_at}`,
-          kind: 'gatherings',
-          only: coming,
-          subject: subjectLine('Next week', g.title),
-          mail: (m) => ({
-            headline: 'Next week',
-            hi: greeting(m.name),
-            blocks: [{ strong: g.title }, { details: lookDetails }, ...readyBlocks, ...goingP],
-            button: before,
-            preheader,
-          }),
-        });
+        due.push({ key: `week:${g.id}:${g.starts_at}`, kind: 'gatherings', ...ahead('Next week') });
+      } else if (until <= 14 * DAY && until > 9 * DAY && now - setAt >= 2 * DAY) {
+        // Two weeks out, ending at nine days, so it never lands within two days of "Next week".
+        due.push({ key: `fortnight:${g.id}:${g.starts_at}`, kind: 'gatherings', ...ahead('In two weeks') });
       }
       continue;
     }
 
+    const plainAsk = (m) =>
+      answeredIds.has(m.id) ? '' : "\n\nWe don't have your answer yet. Say if you're coming on the gathering page.";
+    const plainRate = (m) =>
+      toRate(m)
+        ? `\n\nYou haven't rated ${g.book_title} yet. Rate it before we meet.${sealedLine}${link(`/books/${g.book_id}#reviews`)}`
+        : '';
     if (until <= DAY) {
       due.push({
         key: `reminder:${g.id}:${g.starts_at}`,
@@ -436,7 +507,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
         only: coming,
         subject: `Tomorrow: ${g.title}`,
         text: (m) =>
-          `Hi ${m.name},\n\nA reminder that ${club.name} meets soon.${ready.comeAnyway}\n\n${details}${ready.text}${goingLine}${link(`/gatherings/${g.id}#before`)}`,
+          `Hi ${m.name},\n\nA reminder that ${club.name} meets soon.${ready.comeAnyway}\n\n${details}${ready.text}${plainAsk(m)}${plainRate(m)}${goingLine}${link(`/gatherings/${g.id}#before`)}`,
       });
       continue;
     }
@@ -452,11 +523,20 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
     }
     // Later reminders only when the date was announced a while ago, so nobody gets two at once.
     if (until <= 3 * DAY && now - setAt >= DAY) {
-      const answered = new Set(answers.map((r) => r.member_id));
+      if (await rateDue()) {
+        due.push({
+          key: `rate:${g.id}:${g.starts_at}`,
+          kind: 'ratings',
+          only: toRate,
+          subject: `Rate it before we meet: ${g.book_title}`,
+          text: (m) =>
+            `Hi ${m.name},\n\n${club.name} meets ${formatWhen(g.starts_at, club.timezone)}. Rate ${g.book_title} now, so every rating is in for the meeting.${sealedLine}\n\n${details}${link(`/books/${g.book_id}#reviews`)}`,
+        });
+      }
       due.push({
-        key: `rsvp:${g.id}:${g.starts_at}`,
+        key: rsvpKey,
         kind: 'rsvp',
-        only: (m) => !answered.has(m.id),
+        only: (m) => !answeredIds.has(m.id),
         subject: `Are you coming? ${g.title}, ${when}`,
         text: (m) =>
           `Hi ${m.name},\n\n${club.name} meets in a few days and we don't know yet if you're coming.\n\n${details}${goingLine}\n\nTap Going, Maybe or Can't on the gathering's page.${link(`/gatherings/${g.id}`)}`,
@@ -468,7 +548,16 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
         only: coming,
         subject: `Next week: ${g.title}`,
         text: (m) =>
-          `Hi ${m.name},\n\n${club.name} meets in a week.${ready.comeAnyway}\n\n${details}${ready.text}${goingLine}${link(`/gatherings/${g.id}#before`)}`,
+          `Hi ${m.name},\n\n${club.name} meets in a week.${ready.comeAnyway}\n\n${details}${ready.text}${plainAsk(m)}${goingLine}${link(`/gatherings/${g.id}#before`)}`,
+      });
+    } else if (until <= 14 * DAY && until > 9 * DAY && now - setAt >= 2 * DAY) {
+      due.push({
+        key: `fortnight:${g.id}:${g.starts_at}`,
+        kind: 'gatherings',
+        only: coming,
+        subject: `In two weeks: ${g.title}`,
+        text: (m) =>
+          `Hi ${m.name},\n\n${club.name} meets in two weeks.${ready.comeAnyway}\n\n${details}${ready.text}${plainAsk(m)}${goingLine}${link(`/gatherings/${g.id}#before`)}`,
       });
     }
   }
@@ -501,6 +590,34 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
       only: (m) => m.id !== a.member_id,
       subject: `${club.name}: an announcement from ${a.author ?? 'an organizer'}`,
       text: (m) => `Hi ${m.name},\n\n${a.body}${link('/')}`,
+    });
+  }
+
+  // The reveal (reveal.js): once an organizer turns the club's ratings over, everyone hears the result, by email,
+  // phone and text, under Announcements. The club average and how many rated, never who gave what.
+  const revealed = await db.all(
+    `SELECT b.id, b.title, (SELECT AVG(r.rating_halves) FROM reviews r WHERE r.book_id = b.id AND r.rating_halves IS NOT NULL) AS avg,
+            (SELECT COUNT(*) FROM reviews r WHERE r.book_id = b.id AND r.rating_halves IS NOT NULL) AS n
+       FROM books b WHERE b.club_id = ? AND b.ratings_revealed_at > ?`,
+    [club.id, now - RECENT],
+  );
+  for (const b of revealed) {
+    if (!b.n) continue;
+    const average = `The club's average for ${b.title} is ${(b.avg / 2).toFixed(1)} of 5, from ${b.n} rating${b.n === 1 ? '' : 's'}.`;
+    due.push({
+      key: `revealed:${b.id}`,
+      kind: 'announcements',
+      subject: `Ratings revealed: ${b.title}`,
+      ...(look
+        ? {
+            mail: (m) => ({
+              headline: 'The ratings are in',
+              hi: greeting(m.name),
+              blocks: [{ p: average }],
+              button: { label: 'See how the club rated it', href: itemLink(`/books/${b.id}#reviews`) },
+            }),
+          }
+        : { text: (m) => `Hi ${m.name},\n\n${average}${link(`/books/${b.id}#reviews`)}` }),
     });
   }
 
@@ -685,10 +802,32 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
   }
 
   const sent = [];
+  const mailing = emailEnabled(env);
+  // Phone devices by reader (push.js), looked up once per club and only when something is due.
+  const devices = new Map();
+  if (due.length && !own && pushEnabled(env))
+    for (const d of await devicesFor(
+      db,
+      members.map((m) => m.reader_id),
+      now,
+    ))
+      devices.set(d.reader_id, [...(devices.get(d.reader_id) || []), d]);
+  // Numbers that replied YES (sms.js): club news goes by email and text both (the owner, Dec 20).
+  const phones = due.length && smsEnabled(env) ? await numbersFor(db, club.id) : new Map();
   for (const item of due) {
     if (!(await claim(db, item.key, now))) continue;
     for (const m of members) {
-      if (!wantsEmail(m, item.kind) || (item.only && !item.only(m))) continue;
+      if (!emailPrefs(m)[item.kind] || (item.only && !item.only(m))) continue;
+      const mine = devices.get(m.reader_id);
+      if (mine) {
+        const message = pushMessage(item, m, club, appUrl);
+        if (await pushToDevices(db, env, mine, message, { fetchImpl, now }))
+          sent.push({ key: item.key, push: m.id, subject: message.title });
+      }
+      const phone = phones.get(m.id);
+      if (phone && (await sendSms(env, phone, smsText(club, pushMessage(item, m, club, appUrl)), { fetchImpl })))
+        sent.push({ key: item.key, sms: m.id, subject: item.subject });
+      if (!mailing || !wantsEmail(m, item.kind)) continue;
       try {
         if (item.mail) {
           const { attachments, ...view } = item.mail(m);
@@ -716,4 +855,28 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
     }
   }
   return sent;
+}
+
+/** The phone notification for one due item: its own push(m), or its email's subject, first lines and button. */
+export function pushMessage(item, m, club, appUrl) {
+  if (item.push) return item.push(m);
+  const tag = item.key.split(':').slice(0, 2).join(':');
+  if (item.mail) {
+    const view = item.mail(m);
+    const lines = [];
+    for (const b of view.blocks || []) {
+      if (b.strong) lines.push(b.strong);
+      else if (b.p) lines.push(b.p);
+      else if (b.details) lines.push(...b.details.map((d) => (typeof d === 'string' ? d : d.text)));
+      if (lines.length >= 2) break;
+    }
+    const body = lines.slice(0, 2).join('\n');
+    return {
+      title: item.subject,
+      body: body.length > 180 ? `${body.slice(0, 179)}…` : body,
+      url: view.button?.href || appUrl || '/clubs',
+      tag,
+    };
+  }
+  return { title: item.subject, body: club.name, url: appUrl || '/clubs', tag };
 }

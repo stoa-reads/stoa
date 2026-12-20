@@ -895,6 +895,47 @@ export const MIGRATIONS = [
      revoked_at INTEGER
    )`,
   `CREATE INDEX IF NOT EXISTS invites_reader ON invites(reader_id, revoked_at)`,
+  // Phone notifications (push.js): each device a reader turned them on for. endpoint is the browser's push service
+  // address for it, p256dh and auth its keys (needed to encrypt for it), session_id the sign-in it was turned on in: once
+  // that session ends (sign-out anywhere, Sign out other devices, expiry) the device gets nothing and is forgotten.
+  // Erased with the account (reader erase).
+  `CREATE TABLE IF NOT EXISTS push_devices (
+     endpoint TEXT PRIMARY KEY,
+     reader_id TEXT NOT NULL,
+     p256dh TEXT NOT NULL,
+     auth TEXT NOT NULL,
+     created_at INTEGER NOT NULL,
+     used_at INTEGER,
+     session_id TEXT
+   )`,
+  `CREATE INDEX IF NOT EXISTS push_devices_reader ON push_devices(reader_id)`,
+  // Text messages (sms.js): one number per membership, 'pending' until it replies YES, 'on', or 'stopped' after
+  // STOP. Deleted with the membership and the club. sms_stops remembers numbers that texted STOP, so Stoa never
+  // asks them again (carriers require honouring it); a YES or START from that number removes it.
+  `CREATE TABLE IF NOT EXISTS sms_numbers (
+     member_id TEXT PRIMARY KEY,
+     club_id TEXT NOT NULL,
+     phone TEXT NOT NULL,
+     status TEXT NOT NULL,
+     asked_at INTEGER,
+     confirmed_at INTEGER,
+     created_at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS sms_numbers_phone ON sms_numbers(phone)`,
+  `CREATE INDEX IF NOT EXISTS sms_numbers_club ON sms_numbers(club_id, status)`,
+  `CREATE TABLE IF NOT EXISTS sms_stops (
+     phone TEXT PRIMARY KEY,
+     at INTEGER NOT NULL
+   )`,
+  // Every "Reply YES" text sent in the last day, for the caps in sms.js (askAllowed). Rows older than a day are
+  // pruned on the next ask, and go with the membership and the club.
+  `CREATE TABLE IF NOT EXISTS sms_asks (
+     club_id TEXT NOT NULL,
+     member_id TEXT NOT NULL,
+     phone TEXT NOT NULL,
+     at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS sms_asks_at ON sms_asks(at)`,
 ];
 
 export function d1Adapter(d1) {

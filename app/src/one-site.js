@@ -63,6 +63,8 @@ export const ONE_SITE_ROUTES = {
   '/api/v1': false,
   // Refused too: embeds (embed.js) are read from stoareads.app by other sites, never through stoareads.com.
   '/api/embed': false,
+  // Refused: Twilio's webhook for text replies (sms.js) posts to stoareads.app itself, signed; never through the site.
+  '/api/sms': false,
 
   '/api/session/start': true,
   '/api/session/claim': true,
@@ -219,16 +221,22 @@ export function oneSiteAsset(path, version = null) {
 
 /**
  * The shell as stoareads.com serves it: every link to one of the app's own files moves under the prefix, a meta tag
- * tells the scripts the same (public/base.js), and the install manifest goes (its route is refused in the mode).
+ * tells the scripts the same (public/base.js), and the app's install manifest gives way to stoareads.com's own (its
+ * route is refused in the mode).
  * Links to /api/ and to pages are left alone, and so are fonts: .com serves the same files at the same /fonts/ addresses,
  * so a hop from one of its pages reuses them instead of fetching them again under every deploy's hash (R3-109).
  */
 export function oneSiteShell(html, version = null) {
   const base = version ? `${ONE_SITE_PREFIX}/${version}` : ONE_SITE_PREFIX;
-  return html
-    .replace(/^[ \t]*<link rel="manifest"[^>]*>\n?/m, '')
-    .replace(/\b(href|src)="\/(?!api\/|_app\/|fonts\/)([^"?#]+\.[a-z0-9]+)([?#][^"]*)?"/g, (_, attr, file, rest = '') => {
-      return `${attr}="${base}/${file}${rest}"`;
-    })
-    .replace(/(<meta name="viewport"[^>]*>)/, `$1\n    <meta name="stoa-base" content="${base}" />`);
+  return (
+    html
+      .replace(/^[ \t]*<link rel="manifest"[^>]*>\n?/m, '')
+      .replace(/\b(href|src)="\/(?!api\/|_app\/|fonts\/)([^"?#]+\.[a-z0-9]+)([?#][^"]*)?"/g, (_, attr, file, rest = '') => {
+        return `${attr}="${base}/${file}${rest}"`;
+      })
+      // stoareads.com's own manifest instead (site/manifest.webmanifest): an iPhone needs Stoa on its Home Screen to show
+      // phone notifications (push.js), and that is added from a club page or Settings.
+      .replace(/(<link rel="apple-touch-icon"[^>]*>)/, '$1\n    <link rel="manifest" href="/manifest.webmanifest" />')
+      .replace(/(<meta name="viewport"[^>]*>)/, `$1\n    <meta name="stoa-base" content="${base}" />`)
+  );
 }

@@ -73,6 +73,8 @@ node_modules
 !/site/img/
 !/site/botm-stale.js
 !/site/favicon.svg
+!/site/sw.js
+!/site/manifest.webmanifest
 !/site/my-books.js
 !/site/compare.js
 !/site/search.js
