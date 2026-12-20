@@ -1274,6 +1274,22 @@ export function beforeSteps(g, reload, round = null) {
             : null,
         )
       : null,
+    // Seph (Dec 20): rate the book ahead of the meeting, so every rating is in for it.
+    g.book && 'myRated' in g && g.myRsvp !== 'no'
+      ? step(
+          g.myRated,
+          g.myRated
+            ? `You rated ${g.book.title}`
+            : h(
+                'span',
+                {},
+                'Rate ',
+                h('a', { href: `/books/${g.book.id}#reviews`, 'data-link': true }, g.book.title),
+                ' before we meet',
+              ),
+          g.bookSealed ? h('p', { class: 'muted' }, 'Nobody sees your rating until the club reveals them all at once.') : null,
+        )
+      : null,
     g.questions.length
       ? step(
           false,
