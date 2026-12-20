@@ -490,7 +490,7 @@ test('a sign-up on stoareads.com in the mode carries on there; without the mode 
 
 // ---- stoa_state on every sign-in in the mode (canary run 2, Vera 11:07 UTC Nov 12; Forge's fix) ---------------------
 //
-// The site's own pages draw signed in from stoa_state=in (stoareads-website site/session-state.js, worker/site.js). The
+// The site's own pages draw signed in from stoa_state=in (site/session-state.js, worker/site.js). The
 // old hand-off claim set it; a sign-in on stoareads.com itself did not, so /, /me/books, /taste and /society showed
 // "Sign in" over a live session. Now every answer in the mode that sets the session cookie sets it too.
 

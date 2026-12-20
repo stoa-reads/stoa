@@ -1,6 +1,6 @@
 // Local test of one sign-in across stoareads.app and stoareads.com (WS-25), with nothing real in it.
 //
-//   npm run dev:auth -- [--site ../stoareads-website]
+//   npm run dev:auth -- [--site <stoa checkout>]
 //
 // It runs both Workers in `wrangler dev`, joined by the same service binding production uses (stoareads.com's
 // APP -> stoa's SiteGateway, found through wrangler's local dev registry), against a fresh local D1 with
@@ -10,7 +10,7 @@
 //   - No .dev.vars or .env is loaded. If either repo has one, this stops, because wrangler would load it.
 //   - The fake account is "Local Test Reader" <reader@example.invalid> (.invalid never delivers mail).
 //   - The site is built into a copy under .wrangler/dev-auth/site with the sign-in switched on
-//     (STOA_SIGNIN=1), so your stoareads-website checkout is not changed.
+//     (STOA_SIGNIN=1), so your stoa checkout is not changed.
 //
 // The two sites need different host names, because cookies ignore the port: the app is 127.0.0.1:8787 and
 // the site is localhost:8788. Ctrl-C stops both.
@@ -33,7 +33,7 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i > -1 ? process.argv[i + 1] : fallback;
 };
-const siteRepo = resolve(arg('--site', join(app, '..', 'stoareads-website')));
+const siteRepo = resolve(arg('--site', join(app, '..')));
 const work = join(app, '.wrangler', 'dev-auth');
 const state = join(work, 'state');
 const site = join(work, 'site');
@@ -48,7 +48,7 @@ const run = (cmd, args, opts = {}) => {
 };
 
 if (!existsSync(join(siteRepo, 'wrangler.toml')) || !existsSync(join(siteRepo, 'worker', 'site.js')))
-  stop(`no stoareads-website checkout with worker/site.js at ${siteRepo}. Pass --site <path>.`);
+  stop(`no stoa checkout with worker/site.js at ${siteRepo}. Pass --site <path>.`);
 for (const dir of [app, siteRepo])
   for (const f of ['.dev.vars', '.env'])
     if (existsSync(join(dir, f)))

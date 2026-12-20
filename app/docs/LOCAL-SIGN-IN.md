@@ -2,8 +2,8 @@
 
 `npm run dev:auth` runs stoareads.app and stoareads.com together on your machine, joined by the same
 service binding production uses, with a fresh local database and one fake account. Nothing in it reaches
-Cloudflare, production data, real members or any secret. It needs a stoareads-website checkout next to
-this repo, or `npm run dev:auth -- --site <path>`.
+Cloudflare, production data, real members or any secret. It uses the site in this
+checkout (the repo root), or `npm run dev:auth -- --site <path>`.
 
 |               |                                                                                              |
 | ------------- | -------------------------------------------------------------------------------------------- |

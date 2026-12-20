@@ -1,6 +1,6 @@
 // stoareads.com's header and phone menu, one source for both sites (SPEC-ONE-HEADER §1, Juno, Nov 13): .com's pages
 // draw it through readingRoomHeader (scripts/reading-room.mjs), and in the one-site mode the app's shell pages on
-// stoareads.com draw the same string from their synced copy (stoareads-app scripts/discover-sync.js). A pure render: no
+// stoareads.com draw the same string from their synced copy (app/scripts/discover-sync.js). A pure render: no
 // DOM, no fetch. Its styles are site-header.css (base) and menu.css (dropdowns, phone menu, Your clubs, the field); its
 // behaviour is site-header.js. What it reads from its host is in reports/sprint-5/ONE-HEADER-INTERFACE.md. Edit here,
 // never the copies; site-header.fixture.html is one render both sites' tests compare against.
@@ -97,7 +97,7 @@ ${searchSheet({ icons: { search: I_SEARCH, close: I_CLOSE } })}    </header>
 // picks one before the first paint, so nothing moves. Its styles are site-header.css (.nb).
 const tbIcon = (paths) =>
   `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths.map((d) => `<path d="${d}"/>`).join('')}</svg>`;
-// The app's own line icons (stoareads-app public/mobile.js ICONS), so the bar reads the same on both.
+// The app's own line icons (app/public/mobile.js ICONS), so the bar reads the same on both.
 const TB_ICONS = {
   home: ['M4 11 12 4.5 20 11', 'M6.5 9.5V20h11V9.5', 'M10.5 20v-5h3v5'],
   compass: ['M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18', 'M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z'],

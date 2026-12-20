@@ -1,6 +1,6 @@
 // Discover's three doors in the app shell (SPEC-DISCOVER-SYSTEM §10.1): the search icon and its sheet on every page,
 // the desktop Discover dropdown, and Ways in plus Subjects for /discover and home. The pieces themselves are the shared
-// ones in public/discover/ (copied from stoareads-website, never edited here); this file only places them and maps
+// ones in public/discover/ (copied from the repo root, never edited here); this file only places them and maps
 // their links into the app.
 //
 // Links (Juno, 18:04 UTC Nov 9): Stoa's best and New and worth reading open the app's /discover with filters; genres and subjects (/subject/) open on stoareads.com;

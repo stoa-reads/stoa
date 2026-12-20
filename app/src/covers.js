@@ -27,7 +27,7 @@ import { readerIdFor } from './reading.js';
 
 const OPEN_LIBRARY = 'https://openlibrary.org';
 const GOOGLE_BOOKS = 'https://www.googleapis.com/books/v1/volumes';
-const USER_AGENT = 'Stoa book club app (https://github.com/stoa-reads/stoareads-app)';
+const USER_AGENT = 'Stoa book club app (https://github.com/stoa-reads/stoa)';
 const RETRY_AFTER = 7 * 24 * 60 * 60 * 1000;
 // How long a browser may reuse the redirect. An hour, like a miss, and never immutable: the address
 // already changes with the cover (?v=), and a short life lets a corrected cover show the same day.

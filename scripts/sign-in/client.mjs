@@ -6,7 +6,7 @@
 
 // ---- Pure rules (tested in node) ------------------------------------------------------------------------------
 
-// The app's own safePath (stoareads-app public/safe-path.js): a path on this site, and nothing else.
+// The app's own safePath (app/public/safe-path.js): a path on this site, and nothing else.
 const SHAPE = /^\/(?![/\\])[A-Za-z0-9\-._~/@%]*(?:\?[A-Za-z0-9\-._~=&%]*)?$/;
 
 /** The path if it's safe to send someone to after sign-in, or null. */

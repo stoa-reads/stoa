@@ -210,7 +210,7 @@ test('the header has one menu, Discover (DIRECTION §1), and the footer is the t
   assert.doesNotMatch(on, /Open the app/);
   const footer = on.slice(on.indexOf('<footer'), on.indexOf('</footer>'));
   assert.deepEqual([...footer.matchAll(/<nav[\s\S]*?<\/nav>/g)].length, 1);
-  assert.deepEqual([...footer.matchAll(/<a href="[^"]+">([^<]+)<\/a>/g)].map((m) => m[1]), ['Book of the month', 'About', ...((await import('../scripts/grade.mjs')).gradesOn() ? ['How Stoa grades'] : []), 'Help', 'Privacy', 'Terms', 'Contact']); // How Stoa grades once grades show (site-footer.mjs); SPEC-SHELL §4, plus Help (UX-14, Juno); the Society is parked and linked from nowhere
+  assert.deepEqual([...footer.matchAll(/<a href="[^"]+">([^<]+)<\/a>/g)].map((m) => m[1]), ['Book of the month', 'About', ...((await import('../scripts/grade.mjs')).gradesOn() ? ['How Stoa grades'] : []), 'Help', 'Privacy', 'Terms', 'Contact', 'Open source']); // How Stoa grades once grades show (site-footer.mjs); SPEC-SHELL §4, plus Help (UX-14, Juno); the Society is parked and linked from nowhere; Open source is the public repo (Seph, Dec 20)
   assert.match(footer, /<p class="ft-tag">Where great minds meet\.<\/p>/);
   // Leaving the top level: the Account menu holds it above Settings first.
   // Invite friends and Developer keys (Seph, Dec 9) may come first; each is a part of Settings.
