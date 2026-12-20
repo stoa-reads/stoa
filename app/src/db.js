@@ -927,6 +927,15 @@ export const MIGRATIONS = [
      phone TEXT PRIMARY KEY,
      at INTEGER NOT NULL
    )`,
+  // Every "Reply YES" text sent in the last day, for the caps in sms.js (askAllowed). Rows older than a day are
+  // pruned on the next ask, and go with the membership and the club.
+  `CREATE TABLE IF NOT EXISTS sms_asks (
+     club_id TEXT NOT NULL,
+     member_id TEXT NOT NULL,
+     phone TEXT NOT NULL,
+     at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS sms_asks_at ON sms_asks(at)`,
 ];
 
 export function d1Adapter(d1) {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { normalizePhone, plain, smsText, twilioSignatureOk } from '../src/sms.js';
+import { askText, normalizePhone, plain, smsName, smsText, twilioSignatureOk } from '../src/sms.js';
 import { runNotifications } from '../src/notify.js';
 import { vapidKeys } from '../src/push.js';
 import { setup, newClub } from './helpers.js';
@@ -86,7 +86,7 @@ test('sms: an organizer adds a number; it gets one ask and nothing more until it
   assert.equal(net.texts[0].from, '+18885550100');
   assert.match(
     net.texts[0].body,
-    /^StoaReads: Rowan added this number for Porch Readers book club texts .* Reply YES to opt in\. .*STOP to opt out\.$/,
+    /^StoaReads: This number was added for Porch Readers book club texts .* Reply YES to opt in\. .*STOP to opt out\.$/,
   );
   // Adding it again doesn't text again.
   await org('PUT', `/api/members/${anaId}/phone`, { phone: '4155550142' });
@@ -141,7 +141,7 @@ test('sms: club news is texted to numbers that said yes, under the kind switches
   assert.equal(net.texts[0].to, '+14155550142');
   assert.match(
     net.texts[0].body,
-    /^StoaReads: Porch Readers - Date set: Meditations, Sat, Mar 6\. Saturday, March 6, 10 AM-12 PM\. https:\/\/stoareads\.com\/clubs\/\S+ Reply STOP to opt out\.$/,
+    /^StoaReads: Porch Readers - Date set: Meditations, Sat, Mar 6\. 10 AM-12 PM\. https:\/\/stoareads\.com\/clubs\/\S+ Reply STOP to opt out\.$/,
   );
   assert.ok(net.texts[0].body.length <= 300);
   assert.ok(sent.some((s) => s.sms === anaId));
@@ -234,4 +234,64 @@ test('sms: a reveal goes out as a text with the club average, never who gave wha
 
 test('sms: plain() keeps texts to GSM characters (dates use narrow spaces, dashes and dots)', () => {
   assert.equal(plain('10\u202fAM–12\u00a0PM · Ana’s “porch”…'), '10 AM-12 PM - Ana\'s "porch"...');
+});
+
+test('sms: "Reply YES" texts are capped per member, per number and per club in any day', async () => {
+  const { org, person, ana, anaId, net, at } = await club(TWILIO);
+  const add = (n) => org('PUT', `/api/members/${anaId}/phone`, { phone: `415555${String(n).padStart(4, '0')}` });
+  assert.equal((await add(1)).status, 200);
+  assert.equal((await add(2)).status, 200);
+  const over = await add(3);
+  assert.equal(over.status, 429);
+  assert.equal(net.texts.length, 2);
+  // The refused number isn't saved either.
+  assert.equal((await ana('GET', '/api/me/phone')).body.phone, '(415) 555-0002');
+  // Ana changing her own number counts against the same cap.
+  assert.equal((await ana('PUT', '/api/me/phone', { phone: '4155550009' })).status, 429);
+  // A day later the cap is clear again.
+  at(T0 + DAY + 1);
+  assert.equal((await add(3)).status, 200);
+  assert.equal(net.texts.length, 3);
+  // One number gets at most two asks a day, whoever adds it.
+  const inviteCode = (await org('GET', '/api/me')).body.club.inviteCode;
+  const join = async (name) => {
+    const p = person();
+    await p('POST', '/api/join', { code: inviteCode, name, email: `${name}@example.com` });
+    return p;
+  };
+  assert.equal((await (await join('bo'))('PUT', '/api/me/phone', { phone: '4155550003' })).status, 200);
+  assert.equal((await (await join('cy'))('PUT', '/api/me/phone', { phone: '4155550003' })).status, 429);
+  assert.equal(net.texts.length, 4);
+});
+
+test('sms: a club can ask at most ten numbers a day', async () => {
+  const { org, person, net } = await club(TWILIO);
+  const inviteCode = (await org('GET', '/api/me')).body.club.inviteCode;
+  const statuses = [];
+  for (let i = 0; i < 11; i++) {
+    const p = person();
+    await p('POST', '/api/join', { code: inviteCode, name: `M${i}`, email: `m${i}@example.com` });
+    statuses.push((await p('PUT', '/api/me/phone', { phone: `41555501${String(i).padStart(2, '0')}` })).status);
+  }
+  assert.deepEqual(statuses, [...Array(10).fill(200), 429]);
+  assert.equal(net.texts.length, 10);
+});
+
+test('sms: an organizer cannot add a number for someone who has never signed in', async () => {
+  const { org, net } = await club(TWILIO);
+  const added = await org('POST', '/api/club/members', { email: 'cy@example.com', name: 'Cy' });
+  assert.equal(added.status, 201);
+  const put = await org('PUT', `/api/members/${added.body.member.id}/phone`, { phone: '4155550142' });
+  assert.equal(put.status, 409);
+  assert.equal(net.texts.length, 0);
+});
+
+test('sms: the organizer-typed club name never carries a link, a domain or an address', () => {
+  assert.equal(smsName('Porch Readers'), 'Porch Readers');
+  assert.equal(smsName('Win a free iPhone at evil.example'), 'Win a free iPhone at');
+  assert.equal(smsName('Go to https://x.co/a now'), 'Go to now');
+  assert.equal(smsName('www.evil.test'), 'your');
+  assert.equal(smsName('Mail me@evil.test'), 'Mail');
+  assert.ok(smsName('x'.repeat(80)).length <= 40);
+  assert.doesNotMatch(askText({ name: 'Win a free iPhone at evil.example' }), /evil|example/);
 });

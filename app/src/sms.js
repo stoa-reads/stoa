@@ -98,9 +98,43 @@ export async function twilioSignatureOk(authToken, url, params, signature) {
 }
 
 /** The confirmation text a newly added number gets, once. */
-export function askText(club, addedBy, self) {
-  const who = self ? 'You' : addedBy;
-  return `StoaReads: ${who} added this number for ${club.name} book club texts (meeting dates, reminders, votes). Reply YES to opt in. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to opt out.`;
+/**
+ * A club name as it may appear in a text: anything that looks like a link, a domain or an email address is
+ * taken out, and it is cut to 40 characters. An organizer types the name, and the ask goes to a number that
+ * hasn't agreed to anything yet, so Stoa's registered number must not carry their link or pitch (Vera on #31).
+ */
+export function smsName(name) {
+  const clean = plain(String(name || ''))
+    .replace(/\b(?:https?:\/\/|www\.)\S*/gi, ' ')
+    .replace(/\S+@\S+/g, ' ')
+    .replace(/\S*[a-z0-9]\.[a-z]{2,}\S*/gi, ' ')
+    .replace(/[^\w '&,!?()-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 40)
+    .trim();
+  return clean || 'your';
+}
+
+/** The one confirmation text. Only the club's name is the organizer's, and smsName cleans it. */
+export function askText(club) {
+  return `StoaReads: This number was added for ${smsName(club.name)} book club texts (meeting dates, reminders, votes). Reply YES to opt in. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to opt out.`;
+}
+
+/** Caps on "Reply YES" texts in any 24 hours, so a club can't make Stoa's number text strangers (Vera on #31). */
+export const ASK_CAPS = { member: 2, phone: 2, club: 10, all: 300 };
+
+async function askAllowed(db, member, phone, now) {
+  const since = now - DAY;
+  await db.run('DELETE FROM sms_asks WHERE at <= ?', [since]);
+  const count = async (where, args) =>
+    (await db.first(`SELECT COUNT(*) AS n FROM sms_asks WHERE at > ?${where}`, [since, ...args])).n;
+  return (
+    (await count(' AND member_id = ?', [member.id])) < ASK_CAPS.member &&
+    (await count(' AND phone = ?', [phone])) < ASK_CAPS.phone &&
+    (await count(' AND club_id = ?', [member.club_id])) < ASK_CAPS.club &&
+    (await count('', [])) < ASK_CAPS.all
+  );
 }
 
 const stopped = async (db, phone) => !!(await db.first('SELECT 1 FROM sms_stops WHERE phone = ?', [phone]));
@@ -109,7 +143,7 @@ const stopped = async (db, phone) => !!(await db.first('SELECT 1 FROM sms_stops 
  * Saves a number for a member and sends the one confirmation text when it should: a new number, or an
  * unanswered one last asked over ASK_AGAIN ago, and never a number that texted STOP.
  */
-export async function setPhone(db, env, member, club, phone, { addedBy, self, now, fetchImpl }) {
+export async function setPhone(db, env, member, club, phone, { now, fetchImpl }) {
   const old = await db.first('SELECT * FROM sms_numbers WHERE member_id = ?', [member.id]);
   if (old && old.phone === phone && (old.status === 'on' || now - (old.asked_at || 0) < ASK_AGAIN))
     return { phone, status: old.status };
@@ -124,6 +158,8 @@ export async function setPhone(db, env, member, club, phone, { addedBy, self, no
   const isStopped = await stopped(db, phone);
   const status = isStopped ? 'stopped' : confirmed ? 'on' : 'pending';
   const ask = status === 'pending';
+  if (ask && !(await askAllowed(db, member, phone, now)))
+    throw new HttpError(429, 'Too many numbers added today. Try again tomorrow.');
   await db.run(
     `INSERT INTO sms_numbers (member_id, club_id, phone, status, asked_at, confirmed_at, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -131,7 +167,15 @@ export async function setPhone(db, env, member, club, phone, { addedBy, self, no
          asked_at = excluded.asked_at, confirmed_at = excluded.confirmed_at`,
     [member.id, member.club_id, phone, status, ask ? now : null, status === 'on' ? now : null, now],
   );
-  if (ask) await sendSms(env, phone, askText(club, addedBy, self), { fetchImpl });
+  if (ask) {
+    await db.run('INSERT INTO sms_asks (club_id, member_id, phone, at) VALUES (?, ?, ?, ?)', [
+      member.club_id,
+      member.id,
+      phone,
+      now,
+    ]);
+    await sendSms(env, phone, askText(club), { fetchImpl });
+  }
   return { phone, status };
 }
 
@@ -143,12 +187,15 @@ export async function numbersFor(db, clubId) {
 
 /** One club text: "StoaReads: {club} - {title}. {first line} {link} Reply STOP to opt out.", in plain GSM characters (so 160 a segment, not 70) and two segments at most. */
 export function smsText(club, message) {
-  const head = `StoaReads: ${club.name} - ${message.title}`;
+  const head = `StoaReads: ${smsName(club.name)} - ${message.title}`;
   // The first body line that adds something: the book title is usually in the title already.
-  const line = (message.body || '')
+  let line = (message.body || '')
     .split('\n')
     .map((l) => l.trim())
     .find((l) => l && l !== club.name && !message.title.includes(l));
+  // "Saturday, March 6, 10 AM–12 PM" under "Date set: Meditations, Sat, Mar 6" needs only its time.
+  const day = line?.match(/^(\w+), (\w+) (\d+), (.+)$/);
+  if (day && message.title.includes(`${day[1].slice(0, 3)}, ${day[2].slice(0, 3)} ${day[3]}`)) line = day[4];
   const link = message.url && /^https?:/.test(message.url) ? ` ${message.url}` : '';
   const tail = `${link} Reply STOP to opt out.`;
   let text = line ? `${head}. ${/[.!?]$/.test(line) ? line : `${line}.`}` : head;
@@ -186,7 +233,10 @@ export async function handleSms(request, db, { json, env = {}, now: clock = Date
   const phone = normalizePhone(body?.phone);
   const club = await db.first('SELECT id, name FROM clubs WHERE id = ?', [target.club_id]);
   if (!club) throw new HttpError(409, 'Start a club or join one first');
-  await setPhone(db, env, target, club, phone, { addedBy: me.name, self, now, fetchImpl });
+  // Like email, an organizer can't add a number for someone who has never signed in (invited_at): otherwise a
+  // throwaway club could make Stoa's number text strangers.
+  if (!self && target.invited_at) throw new HttpError(409, `${target.name} needs to sign in once first`);
+  await setPhone(db, env, target, club, phone, { now, fetchImpl });
   return json({ on: true, ...statusOf(await row()) }, 200, PRIVATE);
 }
 

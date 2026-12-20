@@ -381,6 +381,7 @@ export async function memberEraseWrites(db, member, { erase = false, now = Date.
     ['DELETE FROM email_changes WHERE member_id = ?', m],
     ['DELETE FROM identities WHERE member_id = ?', m],
     ['DELETE FROM sms_numbers WHERE member_id = ?', m],
+    ['DELETE FROM sms_asks WHERE member_id = ?', m],
     ['DELETE FROM members WHERE id = ?', m],
   );
   return writes;
@@ -461,6 +462,7 @@ export async function deleteClubWrites(db, club, { hosted = true, now = Date.now
       c,
     ]),
     ['DELETE FROM sms_numbers WHERE club_id = ?', c],
+    ['DELETE FROM sms_asks WHERE club_id = ?', c],
     ['DELETE FROM members WHERE club_id = ?', c],
     ['DELETE FROM clubs WHERE id = ?', c],
   );
