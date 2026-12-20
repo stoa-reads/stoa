@@ -141,7 +141,7 @@ export const inviteGoogleHref = (code) => `/api/auth/google/start?${new URLSearc
 export const inviteOnlyOf = (doc) => doc.body?.dataset.inviteOnly === '1';
 
 /**
- * Sign up on invite-only Stoa (/start, Seph Dec 9): where a pasted invite goes. A member's invite link
+ * Sign up on invite-only Stoa (/start, the owner Dec 9): where a pasted invite goes. A member's invite link
  * (…/invite/<code>) or its bare 12-character code opens the invite page; a club's invite link (…/join/<code>)
  * opens the club's, as a club invite is a way in too. Anything else is null, so the field says so instead.
  */

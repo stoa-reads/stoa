@@ -526,8 +526,8 @@ export function todayCard(me, { navigate, config = {} }) {
   api('GET', '/api/me/today')
     .then(({ items }) => {
       const shown = config.home ? items.filter((i) => i.current) : items;
-      // Nothing to do: no card at all (Juno on Seph's 21:55 note). It starts hidden, so nothing moves. A club's own
-      // site keeps its "up to date" line until Seph decides (club-look rule).
+      // Nothing to do: no card at all (Juno on the owner's 21:55 note). It starts hidden, so nothing moves. A club's own
+      // site keeps its "up to date" line until the owner decides (club-look rule).
       if (!shown.length && !config.home) return box.remove();
       list.replaceChildren(
         ...(shown.length

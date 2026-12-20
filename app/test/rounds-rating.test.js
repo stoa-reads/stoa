@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setup, newClub } from './helpers.js';
 import { handleApi } from '../src/api.js';
 
-// Seph 13:21Z Dec 9 2026: a club setting where each member reads their own book and the club meets to talk about them,
+// the owner 13:21Z Dec 9 2026: a club setting where each member reads their own book and the club meets to talk about them,
 // still with rating and reviews. The club's read format, and a member's laurels for their own pick (Forge's five
 // changes, Dec 9: validation, visibility, export, deletes).
 

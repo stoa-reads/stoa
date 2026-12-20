@@ -425,7 +425,7 @@ const FOR_YOU =
   '<li><a href="/for-you"><span class="wi-l">For you</span><span class="wi-d">Picked from what you’ve read and rated.</span></a></li>';
 
 /**
- * Discover's "By topic" (site #698, Seph 13:18 UTC Nov 23): .com's topic lists in Ways in's own list style, then
+ * Discover's "By topic" (site #698, owner 13:18 UTC Nov 23): .com's topic lists in Ways in's own list style, then
  * "All lists" (stoareads.com/best). Nothing until a topic list ships.
  */
 const escT = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

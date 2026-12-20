@@ -1,4 +1,4 @@
-// Where a club suggestion comes from (Seph, 20:04 UTC Nov 24: suggesting was cut off from My Shelf and discovery; Juno's
+// Where a club suggestion comes from (owner, 20:04 UTC Nov 24: suggesting was cut off from My Shelf and discovery; Juno's
 // spec 20:08 UTC Nov 24). The suggest page offers, in order:
 //   1. From your shelf: your own Next up, then Reading now, then Read, at most 12 covers, skipping books already on this
 //      club's shelf. A tap chooses the book; the chosen cover takes a 2px accent ring and a check, never a fill.

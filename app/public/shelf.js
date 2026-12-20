@@ -200,7 +200,7 @@ export function firstPicks(shelves, max = 6) {
 export async function shelfPage(me, { render, navigate, config = {} }) {
   const shelfP = api('GET', '/api/books');
   // Slice 7: shelf v3 behind CLUB_SHELF3 (club-shelf3.js), today's list and wall otherwise or as their fallback.
-  // Imported when the Shelf opens, never on the first load; a club's own address too since Seph's yes (cltbb card 2).
+  // Imported when the Shelf opens, never on the first load; a club's own address too since the owner's yes (cltbb card 2).
   const cs3P = import('./club-shelf3.js').catch(() => null).then((cs3) => (cs3?.clubShelf3On(config) ? cs3 : null));
   // F6 (club-e2e): an open Your own pick round fills the Next slot instead of "Nothing picked yet." Held club addresses
   // keep the empty slot.
@@ -365,7 +365,7 @@ export async function shelfPage(me, { render, navigate, config = {} }) {
     );
   };
 
-  // Shelf v3 (off a club's own address; cltbb.com keeps today's header until Seph says, Juno PA5): two actions in one
+  // Shelf v3 (off a club's own address; cltbb.com keeps today's header until the owner says, Juno PA5): two actions in one
   // row, Suggest (primary) then Rank, and a search button that opens the field under them. "Pick the next book" stands
   // on the "Next book" plank, where it acts.
   const v3 = Boolean(await cs3P);
@@ -946,7 +946,7 @@ export async function nominatePage(me, { render, navigate, config }, { pick = fa
     : null;
   const oneBook = h('div', { class: 'round-one' });
   // "Start the next round" on Home opens this sheet with Your own pick already chosen (Juno, lifecycle #13).
-  // A club set to "Each reads their own" (Seph, Dec 9) opens on it too; ?format=one still asks for One book.
+  // A club set to "Each reads their own" (owner, Dec 9) opens on it too; ?format=one still asks for One book.
   const askedFormat = new URLSearchParams(location.search).get('format');
   const startOwn = Boolean(rounds) && (askedFormat === 'own' || (askedFormat !== 'one' && me.club?.readFormat === 'own'));
   const showFormat = (value) => {
@@ -1269,7 +1269,7 @@ export async function bookPage(me, id, { render, navigate, config }) {
   const organizer = me.member.role === 'organizer';
   const members = organizer ? (await api('GET', '/api/club')).members : [];
   const mine = book.nominatedBy?.id === me.member.id;
-  // Seph 12:46Z Dec 1: the cover and title open the book's own stoareads.com page, when Stoa has the book.
+  // the owner 12:46Z Dec 1: the cover and title open the book's own stoareads.com page, when Stoa has the book.
   const stoaPage = stoaBookHref(book, config, BASE);
   const status = h('p', { class: 'muted', role: 'status' });
   const move = (to, label) =>

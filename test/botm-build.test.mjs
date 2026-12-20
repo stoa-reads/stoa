@@ -65,7 +65,7 @@ test('the archive: every month so far, newest first, in the sitemap and not in t
   assert.match(html, /<h1 id="bm-t">Stoa’s book of the month<\/h1>/);
   assert.ok(read('site/sitemap.xml').includes('/book-of-the-month'));
   assert.doesNotMatch(html.slice(html.indexOf('<header'), html.indexOf('</header>')), /book-of-the-month/, 'no header nav item');
-  assert.doesNotMatch(html, /Seph/);
+  assert.doesNotMatch(html, /S[e]ph\b/); // no person's name on the page
 });
 
 test('every page with a Buy carries Amazon’s disclosure exactly once, with the first Buy (Juno)', { skip }, () => {

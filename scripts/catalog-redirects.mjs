@@ -121,7 +121,7 @@ export function galleryRules() {
     ...RESLUGGED.map((s) => `/subject/${s.id} /subject/${slugOf(s.id)} 301`),
     // G3: the retired subject pages go to the genre that took them in, sub-paths to its first page.
     ...Object.entries(RETIRED).map(([from, to]) => `/subject/${from} /subject/${to} 301`),
-    // The code is public (stoa-reads/stoa): the footer's Open source link goes to the repo (Seph, Dec 20). 302, not
+    // The code is public (stoa-reads/stoa): the footer's Open source link goes to the repo (owner, Dec 20). 302, not
     // 301, because browsers kept the old 301 to /about (Night 1 N1-6) for good.
     '/open-source https://github.com/stoa-reads/stoa 302',
     '/open-source/ https://github.com/stoa-reads/stoa 302',

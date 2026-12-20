@@ -34,7 +34,7 @@ import { wallNotesSection } from './wall.js';
 import { pitchesSection } from './pitches.js';
 import { startingTime, nextTime, pastByYear, clubMinute, fromClubMinute, clubHour, clubZoneLine } from './times.js';
 
-/** The Book select's empty choice. Juno's U14 copy; a club's own address keeps the old words until Seph's yes. */
+/** The Book select's empty choice. Juno's U14 copy; a club's own address keeps the old words until the owner's yes. */
 const noBookLabel = () => (partsHeld() ? 'No book (a social, or still choosing)' : 'No book yet');
 
 const HOUR = 3_600_000;
@@ -354,7 +354,7 @@ export function nextGatheringCard(me, upcoming, past = [], total = 0) {
       h('h2', {}, 'Next gathering'),
       afterNote,
       // P2 7 (Juno): one string for organisers and members; organisers also get the way to plan one. Held on a club's
-      // own address until Seph's yes (door-hold.js).
+      // own address until the owner's yes (door-hold.js).
       h(
         'p',
         { class: 'muted' },
@@ -517,7 +517,7 @@ export async function gatheringsPage(me, { render, memberCount = null }) {
           'section',
           { class: past.length && !audit2Held() ? 'shelf-section after-tabs' : 'shelf-section' },
           // PA4: with the Upcoming and Past tabs showing, the tab names the list, so the heading is for screen readers
-          // only. A club's own address keeps it on screen until Seph says yes (DOOR_AUDIT2).
+          // only. A club's own address keeps it on screen until the owner says yes (DOOR_AUDIT2).
           h('h2', { class: past.length && !audit2Held() ? 'sr-only' : null }, 'Coming up'),
           upcoming.length || ended.length
             ? h('ul', { class: 'gathering-list' }, [...upcoming, ...ended].map(row))
@@ -684,7 +684,7 @@ export async function newGatheringPage(me, { render, navigate }) {
   const lengthMinutes = from?.startsAt && from?.endsAt ? Math.round((from.endsAt - from.startsAt) / 60_000) : 120;
 
   // S2: when answers close. It follows the proposed times until the organizer changes it, and on a club's own
-  // address it waits for Seph (poll-close.js), so the poll there closes only once its times have passed.
+  // address it waits for the owner (poll-close.js), so the poll there closes only once its times have passed.
   // S5: Evenings (the default), Afternoons, Mornings, or the exact-times list. A club's own address keeps the list.
   let part = partsHeld() ? null : 'evening';
   // F4: the copied gathering's part of the day, or exact times when it sat outside every part.
@@ -1296,7 +1296,7 @@ export function beforeSteps(g, reload, round = null) {
 }
 
 /**
- * "What stuck with you" after a gathering (FINISH-PLAN P1 #4) on a club's own address (cltbb.com). Off until Seph says
+ * "What stuck with you" after a gathering (FINISH-PLAN P1 #4) on a club's own address (cltbb.com). Off until the owner says
  * yes to the before/after stills: there, the wall and What's next stay as they were. On his yes, set it to true.
  */
 export const STUCK_ON_CLUB_SITES = true;
@@ -1395,7 +1395,7 @@ export async function gatheringPage(me, id, { render, navigate, config = {}, mem
   // The meeting brief (room.js briefPage): one page to run the gathering from, on a phone or printed.
   if (new URLSearchParams(location.search).has('brief'))
     return (await import('./room.js')).briefPage(me, g, { render, whenRange });
-  // P1 #4 after it has met, held on a club's own address (cltbb.com) until Seph's yes (STUCK_ON_CLUB_SITES).
+  // P1 #4 after it has met, held on a club's own address (cltbb.com) until the owner's yes (STUCK_ON_CLUB_SITES).
   // Club walk 11-24 (Juno): it has met once its start time has passed, so "What stuck with you" opens then, not at
   // the end. Times are instants, so the switch falls at the start in the gathering's own time zone.
   const met = g.status === 'held' || (g.status === 'set' && g.startsAt != null && g.startsAt <= Date.now());
@@ -1492,7 +1492,7 @@ export async function gatheringPage(me, id, { render, navigate, config = {}, mem
         h(
           'p',
           {},
-          // S3: who in the club has answered, from Stoa's own record (never sent on a club's own address until Seph's yes).
+          // S3: who in the club has answered, from Stoa's own record (never sent on a club's own address until the owner's yes).
           answers
             ? answeredLine(answeredCount({ matched: answers.matched, responses: answers.answered }), answers.members)
             : plain()
@@ -1526,7 +1526,7 @@ export async function gatheringPage(me, id, { render, navigate, config = {}, mem
               `, ${venn.bestTime.yes} yes${venn.bestTime.ifNeeded ? ` and ${venn.bestTime.ifNeeded} if needed` : ''}`,
             )
           : null,
-        // S2: when answers close (never on a club's own address until Seph's yes: the server sends none there).
+        // S2: when answers close (never on a club's own address until the owner's yes: the server sends none there).
         // Once this member has answered, the line above already says when answers close.
         venn.answersCloseAt && !(answers?.mine && venn.answersCloseAt > Date.now())
           ? h(

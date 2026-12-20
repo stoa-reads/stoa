@@ -204,7 +204,7 @@ test('Night 1: the Society preview uses the shared book row, prize rows put the 
   assert.ok(rows > 50, `prize rows: ${rows}`);
 });
 
-test('/open-source goes to the public repo (Seph, Dec 20; was /about, N1-6), and Privacy does not call Stoa open source', () => {
+test('/open-source goes to the public repo (owner, Dec 20; was /about, N1-6), and Privacy does not call Stoa open source', () => {
   // The old site (rollback) still builds the page, so only the Gallery redirects it.
   if (!ROLLBACK) {
     const redirects = read('site/_redirects');

@@ -31,9 +31,9 @@ const I_CARET =
  */
 export function siteHeader({ current = 'discover', app = '', page = '', signin = true, tab = TAB_OF[current] || '' } = {}) {
   const here = (k) => (current === k || (k === 'discover' && (current === 'list' || current === 'under')) ? ' aria-current="page"' : '');
-  // Invite-only Stoa: a member's ten invites are one tap from the account rows, not only Settings' first card (Seph, Dec 9).
+  // Invite-only Stoa: a member's ten invites are one tap from the account rows, not only Settings' first card (owner, Dec 9).
   const inv = inviteOnlyOn() ? `<a href="${app}/settings#invites"%s>Invite friends</a>` : '';
-  // Developer keys for the Stoa SDK (Settings' keys card, DEV_API) sit under Account too (Seph, Dec 9). The link lands on
+  // Developer keys for the Stoa SDK (Settings' keys card, DEV_API) sit under Account too (owner, Dec 9). The link lands on
   // the card's heading, never its field, so a phone's keyboard stays down on arrival (app.js focuses a hash target's input).
   const keys = `<a href="${app}/settings#keys-h"%s>Developer keys</a>`;
   const account = signin

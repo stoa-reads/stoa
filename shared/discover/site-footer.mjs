@@ -6,7 +6,7 @@ import { WORDMARK_USE } from './discover-parts.mjs';
 
 /**
  * The footer markup: the wordmark, the line, Book of the month (SPEC-BOOK-OF-MONTH §3d), and About, Help, Privacy, Terms
- * and Contact, then Open source (Seph, Dec 20: there, not loud): /open-source, which redirects to the public repo, so the
+ * and Contact, then Open source (owner, Dec 20: there, not loud): /open-source, which redirects to the public repo, so the
  * footer names no third party (the sign-in page allows none). `grades`: the Stoa grade is on (SPEC-STOA-GRADE), so "How Stoa grades" follows About; off, as it always was.
  */
 export function siteFooter({ grades = false } = {}) {
