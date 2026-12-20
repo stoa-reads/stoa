@@ -603,7 +603,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
   );
   for (const b of revealed) {
     if (!b.n) continue;
-    const average = `${club.name}'s average for ${b.title} is ${(b.avg / 2).toFixed(1)} of 5, from ${b.n} rating${b.n === 1 ? '' : 's'}.`;
+    const average = `The club's average for ${b.title} is ${(b.avg / 2).toFixed(1)} of 5, from ${b.n} rating${b.n === 1 ? '' : 's'}.`;
     due.push({
       key: `revealed:${b.id}`,
       kind: 'announcements',

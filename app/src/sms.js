@@ -48,7 +48,12 @@ export const showPhone = (p) => (p && /^\+1\d{10}$/.test(p) ? `(${p.slice(2, 5)}
 
 /** Curly quotes, dashes and ellipses as plain characters: one of them would make the whole text UCS-2 (70 a segment). */
 export const plain = (t) =>
-  String(t).replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/ /g, ' ');
+  String(t)
+    .replace(/[‘’ʼ]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[–—·•]/g, '-')
+    .replace(/…/g, '...')
+    .replace(/[\u00a0\u2009\u202f]/g, ' ');
 
 /** Sends one text. Returns true when Twilio took it. */
 export async function sendSms(env, to, body, { fetchImpl = fetch } = {}) {
@@ -139,10 +144,14 @@ export async function numbersFor(db, clubId) {
 /** One club text: "StoaReads: {club} - {title}. {first line} {link} Reply STOP to opt out.", in plain GSM characters (so 160 a segment, not 70) and two segments at most. */
 export function smsText(club, message) {
   const head = `StoaReads: ${club.name} - ${message.title}`;
-  const line = (message.body || '').split('\n')[0];
+  // The first body line that adds something: the book title is usually in the title already.
+  const line = (message.body || '')
+    .split('\n')
+    .map((l) => l.trim())
+    .find((l) => l && l !== club.name && !message.title.includes(l));
   const link = message.url && /^https?:/.test(message.url) ? ` ${message.url}` : '';
   const tail = `${link} Reply STOP to opt out.`;
-  let text = line && line !== club.name ? `${head}. ${line}` : head;
+  let text = line ? `${head}. ${/[.!?]$/.test(line) ? line : `${line}.`}` : head;
   const room = 300 - tail.length;
   text = plain(text);
   if (text.length > room) text = `${text.slice(0, room - 3)}...`;

@@ -5,9 +5,16 @@ import { h, api, form, field } from './ui.js';
 import { openSheet } from './mobile.js';
 
 const STATUS = {
-  pending: (who) => `Waiting for ${who} to reply YES to the text we sent.`,
+  pending: (who) => `Waiting for ${who} to reply YES.`,
   on: () => 'Texts are on.',
   stopped: () => 'This number replied STOP, so Stoa won’t text it. Texting START to Stoa’s number turns texts back on.',
+};
+
+/** "(415) 555-0142" for a US number, as Settings shows it; anything else is left as typed. */
+const tidy = (value) => {
+  const d = String(value || '').replace(/\D/g, '');
+  const n = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
+  return n.length === 10 ? `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}` : value || '';
 };
 
 const phoneInput = (value) =>
@@ -17,8 +24,9 @@ const phoneInput = (value) =>
     autocomplete: 'tel',
     inputmode: 'tel',
     placeholder: '(555) 123-4567',
-    value: value || '',
+    value: tidy(value),
     required: true,
+    onblur: (e) => (e.target.value = tidy(e.target.value)),
   });
 
 /** Settings: your own number for this club's texts. */
@@ -48,7 +56,7 @@ export function smsCard({ clubName }) {
       field(
         'Mobile number',
         input,
-        `Texts from ${clubName}: meeting dates, reminders and votes, when this device isn’t set up for notifications. Only organizers see it. US numbers only.`,
+        `${clubName} texts meeting dates, reminders and votes. Organizers can see your number. US numbers only.`,
       ),
       state,
       h('div', { class: 'row-actions' }, h('button', { type: 'submit', class: 'secondary' }, 'Save number'), remove),
@@ -56,7 +64,8 @@ export function smsCard({ clubName }) {
     async ({ phone }, status) => {
       const r = await api('PUT', '/api/me/phone', { phone });
       show(r);
-      status.textContent = r.status === 'pending' ? 'Saved. Reply YES to the text we just sent.' : 'Saved';
+      if (r.status === 'pending') state.textContent = 'Saved. Reply YES to the text we just sent.';
+      status.textContent = r.status === 'pending' ? '' : 'Saved';
     },
   );
   api('GET', '/api/me/phone')
@@ -102,8 +111,8 @@ export async function phoneSheet(member) {
       ],
       async ({ phone }, status) => {
         const r = await api('PUT', `/api/members/${member.id}/phone`, { phone });
-        state.textContent = STATUS[r.status](member.name);
-        status.textContent = r.status === 'pending' ? `Sent. ${member.name} needs to reply YES.` : 'Saved';
+        state.textContent = r.status === 'pending' ? `Sent. ${member.name} needs to reply YES.` : STATUS[r.status](member.name);
+        status.textContent = r.status === 'pending' ? '' : 'Saved';
       },
     ),
   );

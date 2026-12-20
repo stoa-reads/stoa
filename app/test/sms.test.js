@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { normalizePhone, smsText, twilioSignatureOk } from '../src/sms.js';
+import { normalizePhone, plain, smsText, twilioSignatureOk } from '../src/sms.js';
 import { runNotifications } from '../src/notify.js';
 import { vapidKeys } from '../src/push.js';
 import { setup, newClub } from './helpers.js';
@@ -141,7 +141,7 @@ test('sms: club news is texted to numbers that said yes, under the kind switches
   assert.equal(net.texts[0].to, '+14155550142');
   assert.match(
     net.texts[0].body,
-    /^StoaReads: Porch Readers - Date set: Meditations, Sat, Mar 6\. .* https:\/\/stoareads\.com\/clubs\/\S+ Reply STOP to opt out\.$/,
+    /^StoaReads: Porch Readers - Date set: Meditations, Sat, Mar 6\. Saturday, March 6, 10 AM-12 PM\. https:\/\/stoareads\.com\/clubs\/\S+ Reply STOP to opt out\.$/,
   );
   assert.ok(net.texts[0].body.length <= 300);
   assert.ok(sent.some((s) => s.sms === anaId));
@@ -226,8 +226,12 @@ test('sms: a reveal goes out as a text with the club average, never who gave wha
   assert.equal(net.texts.length, 1);
   assert.match(
     net.texts[0].body,
-    /^StoaReads: Porch Readers - Ratings revealed: Walden\. Porch Readers's average for Walden is 4\.3 of 5, from 2 ratings\./,
+    /^StoaReads: Porch Readers - Ratings revealed: Walden\. The club's average for Walden is 4\.3 of 5, from 2 ratings\./,
   );
   await runNotifications(db, { env, now: T0 + 2 * HOUR, fetchImpl: net.fetchImpl });
   assert.equal(net.texts.length, 1, 'once');
+});
+
+test('sms: plain() keeps texts to GSM characters (dates use narrow spaces, dashes and dots)', () => {
+  assert.equal(plain('10\u202fAM–12\u00a0PM · Ana’s “porch”…'), '10 AM-12 PM - Ana\'s "porch"...');
 });
