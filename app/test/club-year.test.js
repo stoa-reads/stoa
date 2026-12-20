@@ -1,4 +1,4 @@
-// A club's year in review (Seph 15:33Z Dec 20 2026): what it counts, and that a sealed book gives no rating away.
+// A club's year in review (the owner, 15:33Z Dec 20 2026): what it counts, and that a sealed book gives no rating away.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

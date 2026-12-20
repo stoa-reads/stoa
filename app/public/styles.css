@@ -16431,7 +16431,7 @@ html:not(.door-held) .sf-card strong {
   border-top: 1px solid var(--rule);
 }
 
-/* The club's year in review (club-year.js, Seph Dec 20): a head with Share, a row of facts, the favourite, most divided
+/* The club's year in review (club-year.js, the owner, Dec 20): a head with Share, a row of facts, the favourite, most divided
    and who suggested them as cards, then every book. One column on a phone; the cards sit three across from 900 px. */
 .cy {
   display: grid;

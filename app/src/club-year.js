@@ -1,4 +1,4 @@
-// A club's year in review (Seph 15:33Z Dec 20 2026): the books the club read in a year, its favourite and the book that
+// A club's year in review (the owner, 15:33Z Dec 20 2026): the books the club read in a year, its favourite and the book that
 // split the room, how many times it met and how many came, and who suggested the books it read. Only the club's own
 // members get it (requireMember), and it holds nothing a member can't already see on the club's pages:
 //

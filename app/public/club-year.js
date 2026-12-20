@@ -1,4 +1,4 @@
-// The club's year in review (Seph 15:33Z Dec 20 2026), at /club/year (/clubs/<id>/year on stoareads.com): the books the
+// The club's year in review (the owner, 15:33Z Dec 20 2026), at /club/year (/clubs/<id>/year on stoareads.com): the books the
 // club read that year, its favourite, the book that divided it most, how often it met and who suggested its reads. The
 // member's own Year in review on My Shelf (library/year-review.js) is the model: the same window on Home, the same
 // share sheet, and an image drawn here on a canvas that leaves the browser only when the member shares or saves it.

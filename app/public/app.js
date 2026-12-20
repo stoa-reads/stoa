@@ -1314,7 +1314,7 @@ async function porch(session) {
                           nominated ? '.' : null,
                         ),
               ),
-        // The club's year in review (Seph, Dec 20): December 1 to January 15, once the club has read a book.
+        // The club's year in review (the owner, Dec 20): December 1 to January 15, once the club has read a book.
         yearCard(books),
         // P1 #6: no separate Discover link here. The Next book slot above is the action, and Discover is in the nav.
         membersCard(me, members),
