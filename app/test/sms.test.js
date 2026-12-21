@@ -310,3 +310,19 @@ test('sms: the organizer-typed club name never carries a link, a domain or an ad
   assert.ok(smsName('x'.repeat(80)).length <= 40);
   assert.doesNotMatch(askText({ name: 'Win a free iPhone at evil.example' }), /evil|example/);
 });
+
+test('sms: saving the same unanswered number again re-sends the ask after ten minutes, within the caps', async () => {
+  const { ana, net, at } = await club(TWILIO);
+  assert.equal((await ana('PUT', '/api/me/phone', { phone: '4155550142' })).status, 200);
+  assert.equal(net.texts.length, 1);
+  at(T0 + 5 * 60 * 1000);
+  await ana('PUT', '/api/me/phone', { phone: '4155550142' });
+  assert.equal(net.texts.length, 1, 'not again within ten minutes');
+  at(T0 + 11 * 60 * 1000);
+  assert.equal((await ana('PUT', '/api/me/phone', { phone: '4155550142' })).status, 200);
+  assert.equal(net.texts.length, 2);
+  // A third ask the same day is over the cap.
+  at(T0 + 30 * 60 * 1000);
+  assert.equal((await ana('PUT', '/api/me/phone', { phone: '4155550142' })).status, 429);
+  assert.equal(net.texts.length, 2);
+});

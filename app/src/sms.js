@@ -23,7 +23,9 @@ export const smsEnabled = (env) => !!(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_
 const PRIVATE = { 'cache-control': 'private, no-store' };
 const DAY = 24 * 60 * 60 * 1000;
 /** How long before an unanswered number may be asked again. */
-export const ASK_AGAIN = 30 * DAY;
+/** Saving the same unanswered number again re-sends the ask after this long (the caps still apply), for a text
+ * that never arrived, as when a carrier held it before the number's registration was approved. */
+export const RESEND_AFTER = 10 * 60 * 1000;
 const STOP_WORDS = new Set(['STOP', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'OPTOUT', 'REVOKE']);
 const YES_WORDS = new Set(['YES', 'START', 'UNSTOP']);
 const HELP_WORDS = new Set(['HELP', 'INFO']);
@@ -69,7 +71,11 @@ export async function sendSms(env, to, body, { fetchImpl = fetch } = {}) {
       },
       body: form.toString(),
     });
-    if (!res.ok) console.error(`Text not sent (${res.status})`);
+    if (!res.ok) {
+      // Twilio's error code and message say why (no number or key in them), for the Worker's logs.
+      const err = await res.json().catch(() => ({}));
+      console.error(`Text not sent (${res.status} ${err.code || ''} ${err.message || ''})`.trim());
+    }
     return res.ok;
   } catch (e) {
     console.error('Text not sent:', e.message);
@@ -141,11 +147,11 @@ const stopped = async (db, phone) => !!(await db.first('SELECT 1 FROM sms_stops 
 
 /**
  * Saves a number for a member and sends the one confirmation text when it should: a new number, or an
- * unanswered one last asked over ASK_AGAIN ago, and never a number that texted STOP.
+ * unanswered one last asked over RESEND_AFTER ago (within askAllowed's caps), and never a number that texted STOP.
  */
 export async function setPhone(db, env, member, club, phone, { now, fetchImpl }) {
   const old = await db.first('SELECT * FROM sms_numbers WHERE member_id = ?', [member.id]);
-  if (old && old.phone === phone && (old.status === 'on' || now - (old.asked_at || 0) < ASK_AGAIN))
+  if (old && old.phone === phone && (old.status === 'on' || old.status === 'stopped' || now - (old.asked_at || 0) < RESEND_AFTER))
     return { phone, status: old.status };
   // A number already confirmed in another club by the same person needs no second YES.
   const confirmed =
