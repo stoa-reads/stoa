@@ -326,3 +326,24 @@ test('sms: saving the same unanswered number again re-sends the ask after ten mi
   assert.equal((await ana('PUT', '/api/me/phone', { phone: '4155550142' })).status, 429);
   assert.equal(net.texts.length, 2);
 });
+
+test("sms: a failed send logs Twilio's code and reason, never the number", async () => {
+  const { sendSms } = await import('../src/sms.js');
+  const logged = [];
+  const was = console.error;
+  console.error = (...a) => logged.push(a.join(' '));
+  try {
+    const ok = await sendSms(TWILIO, '+14155550142', 'hi', {
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ code: 21211, message: "The 'To' number +1 (415) 555-0142 is not a valid phone number." }), {
+          status: 400,
+        }),
+    });
+    assert.equal(ok, false);
+  } finally {
+    console.error = was;
+  }
+  assert.equal(logged.length, 1);
+  assert.match(logged[0], /21211/);
+  assert.doesNotMatch(logged[0], /555|0142|415/);
+});

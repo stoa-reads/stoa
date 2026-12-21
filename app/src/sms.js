@@ -72,9 +72,11 @@ export async function sendSms(env, to, body, { fetchImpl = fetch } = {}) {
       body: form.toString(),
     });
     if (!res.ok) {
-      // Twilio's error code and message say why (no number or key in them), for the Worker's logs.
+      // Twilio's error code and reason, for the Worker's logs. Some reasons quote the number, so digits that look like
+      // one are taken out first (Vera on #33): a member's phone never lands in the logs.
       const err = await res.json().catch(() => ({}));
-      console.error(`Text not sent (${res.status} ${err.code || ''} ${err.message || ''})`.trim());
+      const why = String(err.message || '').replace(/\+?\d[\d\s().-]{6,}\d/g, '[number]');
+      console.error(`Text not sent (${res.status} ${err.code || ''} ${why})`.trim());
     }
     return res.ok;
   } catch (e) {
