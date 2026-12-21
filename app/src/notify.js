@@ -814,11 +814,24 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
       devices.set(d.reader_id, [...(devices.get(d.reader_id) || []), d]);
   // Numbers that replied YES (sms.js): club news goes by email and text both (the owner, Dec 20).
   const phones = due.length && smsEnabled(env) ? await numbersFor(db, club.id) : new Map();
+  // A member whose number replied YES gets texts even without an email Stoa may write to: an organizer may add the
+  // number of someone who hasn't signed in yet, and the YES is their consent (sms.js). Texts only for them.
+  const mailable = new Set(members.map((m) => m.id));
+  const textOnly = [...phones.keys()].some((id) => !mailable.has(id))
+    ? (
+        await db.all(
+          'SELECT id, name, email, role, email_updates, email_prefs, unsubscribe_token, reader_id FROM members WHERE club_id = ? AND (reader_id IS NULL OR reader_id NOT IN (SELECT reader_id FROM account_deletions))',
+          [club.id],
+        )
+      )
+        .filter((m) => phones.has(m.id) && !mailable.has(m.id))
+        .map((m) => ({ ...m, textOnly: true }))
+    : [];
   for (const item of due) {
     if (!(await claim(db, item.key, now))) continue;
-    for (const m of members) {
+    for (const m of [...members, ...textOnly]) {
       if (!emailPrefs(m)[item.kind] || (item.only && !item.only(m))) continue;
-      const mine = devices.get(m.reader_id);
+      const mine = !m.textOnly && devices.get(m.reader_id);
       if (mine) {
         const message = pushMessage(item, m, club, appUrl);
         if (await pushToDevices(db, env, mine, message, { fetchImpl, now }))
@@ -827,7 +840,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
       const phone = phones.get(m.id);
       if (phone && (await sendSms(env, phone, smsText(club, pushMessage(item, m, club, appUrl)), { fetchImpl })))
         sent.push({ key: item.key, sms: m.id, subject: item.subject });
-      if (!mailing || !wantsEmail(m, item.kind)) continue;
+      if (m.textOnly || !mailing || !wantsEmail(m, item.kind)) continue;
       try {
         if (item.mail) {
           const { attachments, ...view } = item.mail(m);

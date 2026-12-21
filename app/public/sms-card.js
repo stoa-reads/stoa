@@ -5,7 +5,7 @@ import { h, api, form, field } from './ui.js';
 import { openSheet } from './mobile.js';
 
 const STATUS = {
-  pending: (who) => `Waiting for ${who} to reply YES.`,
+  pending: (who) => `Waiting for ${who} to reply YES. No text? Save the number again in 10 minutes.`,
   on: () => 'Texts are on.',
   stopped: () => 'This number replied STOP, so Stoa won’t text it. Texting START to Stoa’s number turns texts back on.',
 };
@@ -56,7 +56,7 @@ export function smsCard({ clubName }) {
       field(
         'Mobile number',
         input,
-        `${clubName} texts meeting dates, reminders and votes. Organizers can see your number. US numbers only.`,
+        `${clubName} texts club news. The switches above choose which. Organizers can see your number. US numbers only.`,
       ),
       state,
       h('div', { class: 'row-actions' }, h('button', { type: 'submit', class: 'secondary' }, 'Save number'), remove),

@@ -23,7 +23,9 @@ export const smsEnabled = (env) => !!(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_
 const PRIVATE = { 'cache-control': 'private, no-store' };
 const DAY = 24 * 60 * 60 * 1000;
 /** How long before an unanswered number may be asked again. */
-export const ASK_AGAIN = 30 * DAY;
+/** Saving the same unanswered number again re-sends the ask after this long (the caps still apply), for a text
+ * that never arrived, as when a carrier held it before the number's registration was approved. */
+export const RESEND_AFTER = 10 * 60 * 1000;
 const STOP_WORDS = new Set(['STOP', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'OPTOUT', 'REVOKE']);
 const YES_WORDS = new Set(['YES', 'START', 'UNSTOP']);
 const HELP_WORDS = new Set(['HELP', 'INFO']);
@@ -69,7 +71,13 @@ export async function sendSms(env, to, body, { fetchImpl = fetch } = {}) {
       },
       body: form.toString(),
     });
-    if (!res.ok) console.error(`Text not sent (${res.status})`);
+    if (!res.ok) {
+      // Twilio's error code and reason, for the Worker's logs. Some reasons quote the number, so digits that look like
+      // one are taken out first (Vera on #33): a member's phone never lands in the logs.
+      const err = await res.json().catch(() => ({}));
+      const why = String(err.message || '').replace(/\+?\d[\d\s().-]{6,}\d/g, '[number]');
+      console.error(`Text not sent (${res.status} ${err.code || ''} ${why})`.trim());
+    }
     return res.ok;
   } catch (e) {
     console.error('Text not sent:', e.message);
@@ -141,11 +149,11 @@ const stopped = async (db, phone) => !!(await db.first('SELECT 1 FROM sms_stops 
 
 /**
  * Saves a number for a member and sends the one confirmation text when it should: a new number, or an
- * unanswered one last asked over ASK_AGAIN ago, and never a number that texted STOP.
+ * unanswered one last asked over RESEND_AFTER ago (within askAllowed's caps), and never a number that texted STOP.
  */
 export async function setPhone(db, env, member, club, phone, { now, fetchImpl }) {
   const old = await db.first('SELECT * FROM sms_numbers WHERE member_id = ?', [member.id]);
-  if (old && old.phone === phone && (old.status === 'on' || now - (old.asked_at || 0) < ASK_AGAIN))
+  if (old && old.phone === phone && (old.status === 'on' || old.status === 'stopped' || now - (old.asked_at || 0) < RESEND_AFTER))
     return { phone, status: old.status };
   // A number already confirmed in another club by the same person needs no second YES.
   const confirmed =
@@ -201,6 +209,7 @@ export function smsText(club, message) {
   let text = line ? `${head}. ${/[.!?]$/.test(line) ? line : `${line}.`}` : head;
   const room = 300 - tail.length;
   text = plain(text);
+  if (!/[.!?]$/.test(text)) text += '.';
   if (text.length > room) text = `${text.slice(0, room - 3)}...`;
   return text + tail;
 }
@@ -233,9 +242,9 @@ export async function handleSms(request, db, { json, env = {}, now: clock = Date
   const phone = normalizePhone(body?.phone);
   const club = await db.first('SELECT id, name FROM clubs WHERE id = ?', [target.club_id]);
   if (!club) throw new HttpError(409, 'Start a club or join one first');
-  // Like email, an organizer can't add a number for someone who has never signed in (invited_at): otherwise a
-  // throwaway club could make Stoa's number text strangers.
-  if (!self && target.invited_at) throw new HttpError(409, `${target.name} needs to sign in once first`);
+  // An organizer may add a number for a member who hasn't signed in yet (the owner, Dec 20: "I can add the
+  // members' phone number for my club"). That's safe because the number gets only the one ask, which carries no
+  // organizer-typed link (askText), and askAllowed caps the asks; nothing else is sent until it replies YES.
   await setPhone(db, env, target, club, phone, { now, fetchImpl });
   return json({ on: true, ...statusOf(await row()) }, 200, PRIVATE);
 }

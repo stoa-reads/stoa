@@ -189,7 +189,7 @@ test('sms: texts stay within two segments and keep the link whole', () => {
   const long = smsText({ name: 'Porch Readers' }, { title: 'x'.repeat(400), body: 'y', url: 'https://stoareads.com/clubs/abc' });
   assert.ok(long.length <= 300);
   assert.ok(long.endsWith(' https://stoareads.com/clubs/abc Reply STOP to opt out.'));
-  assert.equal(smsText({ name: 'C' }, { title: 'T', body: 'C', url: '/clubs' }), 'StoaReads: C - T Reply STOP to opt out.');
+  assert.equal(smsText({ name: 'C' }, { title: 'T', body: 'C', url: '/clubs' }), 'StoaReads: C - T. Reply STOP to opt out.');
   // Plain characters only, so a text stays 160 a segment.
   assert.match(smsText({ name: 'Ana’s club' }, { title: 'Date set — “Walden”…', body: '' }), /^[\x20-\x7e]+$/);
 });
@@ -277,13 +277,28 @@ test('sms: a club can ask at most ten numbers a day', async () => {
   assert.equal(net.texts.length, 10);
 });
 
-test('sms: an organizer cannot add a number for someone who has never signed in', async () => {
-  const { org, net } = await club(TWILIO);
+test('sms: an organizer can add a number for someone who has not signed in yet, who gets texts after YES', async () => {
+  const { db, person, org, net } = await club(TWILIO);
   const added = await org('POST', '/api/club/members', { email: 'cy@example.com', name: 'Cy' });
   assert.equal(added.status, 201);
-  const put = await org('PUT', `/api/members/${added.body.member.id}/phone`, { phone: '4155550142' });
-  assert.equal(put.status, 409);
-  assert.equal(net.texts.length, 0);
+  const put = await org('PUT', `/api/members/${added.body.member.id}/phone`, { phone: '4155550177' });
+  assert.equal(put.status, 200);
+  assert.equal(net.texts.length, 1);
+  assert.match(net.texts[0].body, /^StoaReads: This number was added for Porch Readers/);
+  // Nothing more until YES.
+  const book = (await org('POST', '/api/books', { title: 'Meditations' })).body.book;
+  await org('POST', '/api/gatherings', { bookId: book.id, place: 'Porch', startsAt: T0 + 5 * DAY });
+  await runNotifications(db, { env: TWILIO, now: T0, fetchImpl: net.fetchImpl });
+  assert.equal(net.texts.filter((t) => t.to === '+14155550177').length, 1);
+  await reply(person, '+14155550177', 'YES');
+  // The next club news reaches Cy by text, though Stoa won't email an address nobody has confirmed.
+  const book2 = (await org('POST', '/api/books', { title: 'Walden' })).body.book;
+  await org('POST', '/api/gatherings', { bookId: book2.id, place: 'Porch', startsAt: T0 + 20 * DAY });
+  const sent = await runNotifications(db, { env: TWILIO, now: T0 + HOUR, fetchImpl: net.fetchImpl });
+  const cy = net.texts.filter((t) => t.to === '+14155550177');
+  assert.equal(cy.length, 2);
+  assert.match(cy[1].body, /^StoaReads: Porch Readers - .*Walden\. .*Reply STOP to opt out\.$/);
+  assert.ok(!sent.some((x) => x.to === 'cy@example.com'));
 });
 
 test('sms: the organizer-typed club name never carries a link, a domain or an address', () => {
@@ -294,4 +309,41 @@ test('sms: the organizer-typed club name never carries a link, a domain or an ad
   assert.equal(smsName('Mail me@evil.test'), 'Mail');
   assert.ok(smsName('x'.repeat(80)).length <= 40);
   assert.doesNotMatch(askText({ name: 'Win a free iPhone at evil.example' }), /evil|example/);
+});
+
+test('sms: saving the same unanswered number again re-sends the ask after ten minutes, within the caps', async () => {
+  const { ana, net, at } = await club(TWILIO);
+  assert.equal((await ana('PUT', '/api/me/phone', { phone: '4155550142' })).status, 200);
+  assert.equal(net.texts.length, 1);
+  at(T0 + 5 * 60 * 1000);
+  await ana('PUT', '/api/me/phone', { phone: '4155550142' });
+  assert.equal(net.texts.length, 1, 'not again within ten minutes');
+  at(T0 + 11 * 60 * 1000);
+  assert.equal((await ana('PUT', '/api/me/phone', { phone: '4155550142' })).status, 200);
+  assert.equal(net.texts.length, 2);
+  // A third ask the same day is over the cap.
+  at(T0 + 30 * 60 * 1000);
+  assert.equal((await ana('PUT', '/api/me/phone', { phone: '4155550142' })).status, 429);
+  assert.equal(net.texts.length, 2);
+});
+
+test("sms: a failed send logs Twilio's code and reason, never the number", async () => {
+  const { sendSms } = await import('../src/sms.js');
+  const logged = [];
+  const was = console.error;
+  console.error = (...a) => logged.push(a.join(' '));
+  try {
+    const ok = await sendSms(TWILIO, '+14155550142', 'hi', {
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ code: 21211, message: "The 'To' number +1 (415) 555-0142 is not a valid phone number." }), {
+          status: 400,
+        }),
+    });
+    assert.equal(ok, false);
+  } finally {
+    console.error = was;
+  }
+  assert.equal(logged.length, 1);
+  assert.match(logged[0], /21211/);
+  assert.doesNotMatch(logged[0], /555|0142|415/);
 });

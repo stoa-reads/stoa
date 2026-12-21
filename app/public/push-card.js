@@ -52,12 +52,12 @@ export function pushCard({ config }) {
   const card = h(
     'section',
     { class: 'card', id: 'phone-notifications', 'aria-labelledby': 'push-title' },
-    h('h2', { id: 'push-title' }, 'Notifications on this device'),
+    h('h2', { id: 'push-title' }, 'This device'),
     h(
       'p',
       { class: 'hint' },
       config.email
-        ? 'Get club dates, reminders, votes and announcements on this device too. The switches under Email updates choose which.'
+        ? 'Get club dates, reminders, votes and announcements on this device too. The switches above choose which.'
         : 'Get club dates, reminders, votes and announcements on this device.',
     ),
     body,

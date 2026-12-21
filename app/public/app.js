@@ -2249,7 +2249,7 @@ function emailUpdatesCard(m, clubName) {
     return h(
       'section',
       { class: 'card' },
-      h('h2', {}, 'Email updates'),
+      h('h2', {}, 'Notifications'),
       h(
         'p',
         { class: 'muted' },
@@ -2257,36 +2257,33 @@ function emailUpdatesCard(m, clubName) {
       ),
     );
   const prefs = m.emailPrefs || {};
-  const kinds = h(
-    'fieldset',
-    { class: 'email-kinds', disabled: m.emailUpdates === false },
-    h('legend', { class: 'sr-only' }, 'Which emails'),
-    Object.entries(EMAIL_KINDS).map(([kind, label]) =>
-      h(
-        'label',
-        { class: 'check' },
-        h('input', { type: 'checkbox', name: `kind-${kind}`, checked: prefs[kind] !== false }),
-        ` ${label}`,
-      ),
-    ),
-  );
+  // The topics come first and stand alone: they choose what email, this device and texts bring, so turning email off
+  // leaves them live (Juno on #33).
   return form(
     { class: 'card' },
     [
-      h('h2', {}, 'Email updates'),
+      h('h2', {}, 'Notifications'),
+      h('p', { class: 'hint' }, 'Choose what you hear about, by email, on this device and by text.'),
+      h(
+        'fieldset',
+        { class: 'email-kinds' },
+        h('legend', { class: 'sr-only' }, 'What you hear about'),
+        Object.entries(EMAIL_KINDS).map(([kind, label]) =>
+          h(
+            'label',
+            { class: 'check' },
+            h('input', { type: 'checkbox', name: `kind-${kind}`, checked: prefs[kind] !== false }),
+            ` ${label}`,
+          ),
+        ),
+      ),
       h(
         'label',
         { class: 'check' },
-        h('input', {
-          type: 'checkbox',
-          name: 'emailUpdates',
-          checked: m.emailUpdates !== false,
-          onchange: (e) => (kinds.disabled = !e.target.checked),
-        }),
+        h('input', { type: 'checkbox', name: 'emailUpdates', checked: m.emailUpdates !== false }),
         ' ',
         h('strong', {}, `Email me about ${clubName}`),
       ),
-      kinds,
       h(
         'p',
         { class: 'hint' },
@@ -2297,12 +2294,9 @@ function emailUpdatesCard(m, clubName) {
       h('button', { type: 'submit', class: 'secondary' }, 'Save'),
     ],
     async (data, status) => {
-      // With email off the kinds are greyed out (and left out of the form), so keep them as they were.
       await api('PATCH', '/api/me', {
         emailUpdates: Boolean(data.emailUpdates),
-        ...(data.emailUpdates
-          ? { emailPrefs: Object.fromEntries(Object.keys(EMAIL_KINDS).map((k) => [k, Boolean(data[`kind-${k}`])])) }
-          : {}),
+        emailPrefs: Object.fromEntries(Object.keys(EMAIL_KINDS).map((k) => [k, Boolean(data[`kind-${k}`])])),
       });
       status.textContent = 'Saved';
     },
