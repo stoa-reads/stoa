@@ -7,6 +7,7 @@ import { WORST_CASE_USD } from '../src/grok.js';
 import {
   AUDIENCE,
   ISSUER,
+  JEV_MODEL,
   JEV_PER_DAY,
   JEV_WORST_USD,
   JWKS_URL,
@@ -30,7 +31,6 @@ const ENV = {
   NEWSLETTER: 'on',
   NEWSLETTER_REPO_ID: '4242',
   NEWSLETTER_WORKFLOW_REF: FLOW,
-  NEWSLETTER_JEV_MODEL: 'fixture/jev-model',
 };
 const T0 = Date.parse('2026-12-22T09:05:00Z');
 const github = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -158,6 +158,7 @@ test('the X search: a fixed request, post links back, none of Grok’s text and 
   assert.equal(sent[0].body.model, 'fixture-grok-model');
   assert.equal(sent[0].body.instructions, X_INSTRUCTIONS);
   assert.equal(sent[0].body.store, false);
+  assert.equal(sent[0].body.parallel_tool_calls, false);
   assert.deepEqual(sent[0].body.tools, [{ type: 'x_search', allowed_x_handles: X.handles, from_date: X.from, to_date: X.to }]);
   // Booked under the newsletter and under Grok's own cap, at what it cost.
   for (const p of ['newsletter', 'xai']) assert.equal((await used(db, p, T0)).usdThisMonth.toFixed(8), '0.10853935', p);
@@ -197,7 +198,7 @@ test('a Jev decision: this route’s model, checked answers and the cost, nothin
     answers: { scope: { noul: 0.9 } },
     usage: { cost: 0.0001 },
   });
-  assert.deepEqual(sent[0].body, { model: 'fixture/jev-model', ...JEV });
+  assert.deepEqual(sent[0].body, { model: JEV_MODEL, ...JEV });
   assert.equal(sent[0].auth, `Bearer ${ENV.JEV_API_KEY_OPENROUTER}`);
   assert.equal((await used(db, 'newsletter', T0)).usdThisMonth.toFixed(6), '0.000100');
   const down = start({ jev: () => new Response('secret detail', { status: 401 }) });
@@ -246,12 +247,19 @@ test('requests it can’t use are refused before a provider or a limit is touche
   assert.equal(jevJob({ ...JEV, questions: { a: { type: 'score', instructions: 'x' } } }), null);
   assert.equal((await call('x', { handles: 5 })).status, 400);
   assert.equal((await call('jev', null)).status, 400);
+  for (const questions of [
+    { 'Bad name': JEV.questions.scope },
+    { a: { type: 'essay', instructions: 'x' } },
+    { a: { type: 'noul' } },
+    { a: null },
+  ])
+    assert.equal((await call('jev', { ...JEV, questions })).status, 400, JSON.stringify(questions));
   assert.equal((await call('jev', { ...JEV, pad: 'x'.repeat(20_000) })).status, 400);
   assert.equal(sent.length, 0);
   assert.equal(await db.first("SELECT 1 AS n FROM provider_usage WHERE provider = 'newsletter'").then(Boolean), false);
 });
 
-test('without its model or key a call answers 503', async () => {
-  assert.equal((await start({ env: { ...ENV, NEWSLETTER_JEV_MODEL: '' } }).call('jev', JEV)).status, 503);
+test('without its key a call answers 503', async () => {
+  assert.equal((await start({ env: { ...ENV, JEV_API_KEY_OPENROUTER: '' } }).call('jev', JEV)).status, 503);
   assert.equal((await start({ env: { ...ENV, XAI_API_KEY: '' } }).call('x', X)).status, 503);
 });

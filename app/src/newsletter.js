@@ -28,7 +28,7 @@ import {
   postsFromCitations,
 } from './grok.js';
 import { decide, jevKeyPresent } from './jev.js';
-import { AiUnavailable, modelId } from './ai.js';
+import { AiUnavailable } from './ai.js';
 import { PROVIDER as XAI } from './x-discover.js';
 import { reserve, settle } from './usage.js';
 import { DAY, MINUTE } from './limits.js';
@@ -40,10 +40,15 @@ export const PROVIDER = 'newsletter';
 export const MONTHLY_USD = 5;
 export const X_PER_DAY = 1;
 export const JEV_PER_DAY = 600;
-// 12,000 bytes is at most 12,000 tokens: about $0.0005 at Jev's $0.042 per million, and decide() may send it twice.
+// The model is fixed here, not in a setting, because the worst case below is worked out from its price: 12,000 bytes is
+// at most 12,000 tokens, about $0.0005 at $0.042 per million, and decide() may send it twice.
+export const JEV_MODEL = 'typesafe/jev-1.14-20261014';
 export const JEV_WORST_USD = 0.001;
 export const MAX_JEV_BYTES = 12_000;
 const MAX_BODY = 16_000;
+// What decide() accepts (jev.js), checked here first so a bad question is a 400 and uses up no call.
+const QUESTION_TYPES = new Set(['score', 'choice', 'noul']);
+const QUESTION_NAME = /^[a-z][a-z0-9_]{0,40}$/;
 const MAX_WINDOW_DAYS = 8;
 const X_TIMEOUT_MS = 60_000;
 const SKEW_S = 60;
@@ -155,6 +160,8 @@ async function searchX(env, job, fetchImpl) {
         store: false,
         max_turns: 3,
         max_output_tokens: 400,
+        // One search at a time, as grok.js asks, so a request stays inside WORST_CASE_USD.
+        parallel_tool_calls: false,
         instructions: X_INSTRUCTIONS,
         input: [{ role: 'user', content: 'Search the window now.' }],
         tools: [{ type: 'x_search', allowed_x_handles: job.handles, from_date: job.window.from, to_date: job.window.to }],
@@ -193,7 +200,7 @@ export function jevJob(body) {
   const asked = {};
   for (const n of names) {
     const { type, instructions, criteria } = questions[n] ?? {};
-    // decide() checks the names and types; a score needs its list of criteria and a choice its named ones.
+    if (!QUESTION_NAME.test(n) || !QUESTION_TYPES.has(type) || typeof instructions !== 'string') return null;
     if (type === 'score' && !(Array.isArray(criteria) && criteria.length > 1)) return null;
     if (type === 'choice' && !(criteria && typeof criteria === 'object' && !Array.isArray(criteria))) return null;
     asked[n] = { type, instructions, ...(criteria === undefined ? {} : { criteria }) };
@@ -240,14 +247,13 @@ export async function handleNewsletter(request, db, { json, env = {}, now: clock
     return answer(out);
   }
 
-  const model = modelId(env, 'NEWSLETTER_JEV_MODEL', null);
-  if (!jevKeyPresent(env) || !model) return answer({ error: 'Jev is off' }, 503);
+  if (!jevKeyPresent(env)) return answer({ error: 'Jev is off' }, 503);
   const job = jevJob(body);
   if (!job) return answer({ error: 'Bad request' }, 400);
   const own = await reserveCall(db, 'jev', { usd: JEV_WORST_USD, perDay: JEV_PER_DAY }, now);
   if (own.refused) return full(own.refused);
   try {
-    const r = await decide(env, { ...job, model, fetchImpl });
+    const r = await decide(env, { ...job, model: JEV_MODEL, fetchImpl });
     const spent = cost(r.costUsd);
     if (spent !== null) await settleCall(db, own.id, JEV_WORST_USD, spent);
     return answer({ model: r.model, answers: r.answers, usage: { cost: spent } });
