@@ -27,4 +27,4 @@ To switch the route off, take out `NEWSLETTER` and deploy.
 
 Counts and dollars in `provider_usage`, one row a day for each kind of call, under `newsletter`. No request, answer, post or token is stored or logged. The route reads nothing about readers or clubs.
 
-Statuses after a good token: 400 for a request it can't use, 402 at the monthly cap, 429 at the daily limit, 502 when Jev didn't answer, 503 when that key is missing.
+Statuses after a good token: 400 for a request it can't use, 402 at the monthly cap, 429 at the daily limit, 502 when Jev didn't answer (with a short `reason`, such as `status 402`; never the provider's own text), 503 when that key is missing.
