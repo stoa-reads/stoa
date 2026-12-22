@@ -18,6 +18,7 @@ import { handleRoom } from './room.js';
 import { handleBrand } from './brand.js';
 import { handleSignup, siteUrl } from './signup.js';
 import { handleInvites } from './invites.js';
+import { handlePostBooks } from './x-post-books.js';
 import { enabledProviders, handleOAuth } from './oauth.js';
 import { SESSION_COOKIE, clearedCookie, readCookie, sha256 } from './auth.js';
 import { handlePassword } from './password.js';
@@ -266,6 +267,9 @@ async function route(request, db, ctx) {
     if (oauth) return oauth;
     const invites = await handleInvites(request, db, { ...ctx, json });
     if (invites) return invites;
+    // One-off read of x-post-books leads, behind a bearer token; removed with the job.
+    const postBooks = await handlePostBooks(request, db, { ...ctx, json });
+    if (postBooks) return postBooks;
     const accounts = await handleAccounts(request, db, { ...ctx, json });
     if (accounts) return accounts;
     const explore = await handleExplore(request, db, { ...ctx, json });
