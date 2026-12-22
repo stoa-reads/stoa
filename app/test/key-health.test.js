@@ -159,3 +159,9 @@ test('lastKeyHealth gives statuses only, no amounts', async () => {
   assert.deepEqual(out, { checkedAt: '2026-12-22T21:00:00.000Z', finishedAt: 1, status: 'ok', keys: { jev: 'ok' } });
   assert.equal(await lastKeyHealth({ first: async () => null }), null);
 });
+
+test('KEY_HEALTH_RUN names an extra slot for a same-day re-check', () => {
+  const job = JOBS.find((j) => j.name === 'key-health');
+  assert.equal(job.slotKey({}), '');
+  assert.equal(job.slotKey({ KEY_HEALTH_RUN: ' jev-new-key ' }), 'jev-new-key');
+});
