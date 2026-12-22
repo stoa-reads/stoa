@@ -51,6 +51,7 @@ import { jevKeyPresent } from './jev.js';
 import { runDiagnostics } from './diagnostics.js';
 import { ytKeyPresent } from './youtube.js';
 import { lastRun } from './jobs.js';
+import { lastKeyHealth } from './key-health.js';
 import { isHosted } from './signup.js';
 import { clubSiteFor, envForSite, openHomeClub } from './club-sites.js';
 import { HttpError, ValidationError } from './validate.js';
@@ -244,6 +245,8 @@ async function route(request, db, ctx) {
         timerLastRanAt: cron ? Number(cron.value) : null,
         // The scheduled jobs' last runs (jobs.js): when and how they ended. No counts or contents.
         jobs: { youtube: await lastRun(db, 'youtube'), youtubeKey: await lastRun(db, 'youtube-key') },
+        // The daily model-key check (key-health.js): each provider's status only, never a key or an amount.
+        modelKeys: await lastKeyHealth(db),
         // Whether the Google Books key is set (cover-isbn.js): yes or no only, never any of its value.
         googleBooksKey: Boolean(ctx.env?.GOOGLE_BOOKS_API_KEY),
       });

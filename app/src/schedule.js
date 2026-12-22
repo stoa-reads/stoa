@@ -1,6 +1,8 @@
 // The jobs the */15 cron runs besides reminders (jobs.js), and when. Hours are UTC.
 //   - usage-sweep, daily from 04:00: drops provider usage rows older than about 13 months.
 //   - youtube-key, daily from 00:00: one 1-unit call showing whether YouTube accepts the key.
+//   - key-health, daily from 00:00 unless KEY_HEALTH is "off": one free key-status call each to OpenRouter (Jev), Anthropic
+//     and xAI; emails KEY_HEALTH_EMAIL when a key is refused, blocked, unreachable or low (key-health.js).
 //   - youtube, daily from 05:00: approved channels' new uploads and the 30-day re-check (youtube.js).
 //   - jev-eval, from 00:00 while its settings are set: the offline Jev eval bundle, once per run name a quarter
 //     hour, at most MAX_CALLS_PER_TICK calls and 8 minutes each, so a new JEV_EVAL_RUN starts on the next timer run
@@ -51,6 +53,7 @@ import { runXLookup, xLookupEnabled, xLookupSlot } from './x-lookup.js';
 import { weeklyEnv } from './x-weekly.js';
 import { runAccountErasure } from './account-delete.js';
 import { runClubCounts } from './club-counts-job.js';
+import { keyHealthEnabled, runKeyHealth } from './key-health.js';
 
 export const JOBS = [
   {
@@ -82,6 +85,7 @@ export const JOBS = [
     run: runQaPassword,
   },
   { name: 'youtube-key', every: 'day', fromHour: 0, enabled: ytKeyPresent, run: checkYouTubeKey },
+  { name: 'key-health', every: 'day', fromHour: 0, enabled: keyHealthEnabled, run: runKeyHealth },
   { name: 'youtube', every: 'day', fromHour: 5, enabled: ytKeyPresent, run: runYouTube },
   {
     name: 'jev-eval',
