@@ -141,6 +141,7 @@ test('the job: off without its settings; refused over the monthly Grok cap; a pr
   const bad = fake(ANSWER, { status: 400 });
   const out = await runPostBooks(db, { env: ENV, now: T0, fetchImpl: bad.fetchImpl });
   assert.equal(out.status, 'provider_error');
+  // A 400 is not billed by xAI; a timeout or 5xx keeps the whole cap on the ledger.
   assert.equal(out.books, 0);
   assert.equal((await db.first('SELECT COUNT(*) AS n FROM x_post_book_leads')).n, 0);
 });
@@ -208,4 +209,19 @@ test('parse: unknown sources fall back to text, only https non-X links are kept,
     ],
   );
   assert.equal(parsePostBooks('no json').answered, undefined);
+});
+
+test('the job: reserves the whole run cap, and an unknown charge settles at the cap', async () => {
+  const { db } = setup();
+  const failing = async () => new Response('{}', { status: 503 });
+  const out = await runPostBooks(db, { env: ENV, now: T0, fetchImpl: failing, sleep: async () => {} });
+  assert.equal(out.status, 'provider_error');
+  assert.equal(out.cost_usd, 0.5);
+  assert.equal((await used(db, PROVIDER, T0)).usdThisMonth, 0.5);
+  assert.equal(
+    (await runPostBooks(db, { env: { ...ENV, X_POST_BOOKS_RUN: 'x2', XAI_MONTHLY_USD_CAP: '0.9' }, now: T0, fetchImpl: failing }))
+      .status,
+    'over_budget',
+    '0.5 used + 0.5 reserved passes a 0.9 month',
+  );
 });

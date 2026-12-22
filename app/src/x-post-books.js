@@ -4,7 +4,8 @@
 //
 // - On only while wrangler.toml names the run (X_POST_BOOKS_RUN), the post (X_POST_BOOKS_ID) and a cap
 //   (X_POST_BOOKS_USD_CAP, at most $0.50), and Grok is on (grok.js). One request per run name, ever.
-// - The request reserves grok.js WORST_CASE_USD against Grok's monthly cap and settles to xAI's own charge.
+// - The request reserves the run's whole cap against Grok's monthly cap (v2's four turns, web_search and longer answer
+//   can pass grok.js WORST_CASE_USD, Forge) and settles to xAI's own charge, or to the cap when xAI gives none.
 // - Kept: the post id (in req_id), titles, authors, source (text, image or link) and link (x_post_book_leads), and
 //   the call's status and cost (x_discover_calls). Never the post's or the page's text, or Grok's reply.
 // - v1 (lenny-2127506882, $0.02) asked only for books named in the post's text and its own replies, and found none:
@@ -132,7 +133,7 @@ export async function runPostBooks(db, { env, now = Date.now(), fetchImpl = fetc
   if (!s) return { status: 'disabled' };
   const done = await db.first('SELECT status FROM x_discover_calls WHERE run = ? AND req_id = ?', [s.run, s.reqId]);
   if (done) return { status: 'done', run: s.run };
-  const id = await reserve(db, PROVIDER, { usd: WORST_CASE_USD, maxUsdPerMonth: grokMonthlyCap(env) }, now);
+  const id = await reserve(db, PROVIDER, { usd: s.cap, maxUsdPerMonth: grokMonthlyCap(env) }, now);
   if (!id) return { status: 'over_budget', run: s.run };
   const model = grokModel(env);
   const r = await grokParsed(env, buildPostRequest(model, s.postId), parsePostBooks, {
@@ -141,7 +142,7 @@ export async function runPostBooks(db, { env, now = Date.now(), fetchImpl = fetc
     timeoutMs: TIMEOUT_MS,
     ...(sleep ? { sleep } : {}),
   });
-  const charge = Number.isFinite(r.charge_usd) ? r.charge_usd : WORST_CASE_USD;
+  const charge = Number.isFinite(r.charge_usd) && !r.charge_estimated ? r.charge_usd : s.cap;
   await settle(db, id, { usd: charge }, now);
   const answered = r.parsed.answered === true;
   const status = r.status === 'empty' && answered ? 'ok' : r.status;
