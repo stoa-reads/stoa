@@ -104,6 +104,10 @@ X_API_MONTHLY_USD_CAP = "50"
 # tiny prompt, a few runs a day, no model output shown. Off. To run it again, set "on" with an
 # AI_DIAGNOSTICS_UNTIL date (UTC) a day or two away, in a reviewed PR, and turn it off after.
 AI_DIAGNOSTICS = "off"
+# The daily model-key check (src/key-health.js): one free key-status call each to OpenRouter (Jev), Anthropic and xAI,
+# results on /api/health, and an email here when a key is refused, blocked, unreachable or under $10 left.
+# KEY_HEALTH = "off" stops it.
+KEY_HEALTH_EMAIL = "hello@stoareads.app"
 
 # The owner's newsletter job (src/newsletter.js, docs/NEWSLETTER.md): one GitHub workflow may ask for a daily X search and
 # Jev scores, $5 a month at most, limits in code. Off here. NEWSLETTER, NEWSLETTER_REPO_ID and
