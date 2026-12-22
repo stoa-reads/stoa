@@ -507,6 +507,22 @@ export const SCHEMA = [
      at INTEGER NOT NULL,
      PRIMARY KEY (run, req_id, title_key)
    )`,
+  // One-off x-post-books leads (Dec 22): the books one X post names, with where each came from (the post's text, its
+  // image, or the page it links) and that book's link. Leads only; never the post's or the page's text.
+  `CREATE TABLE IF NOT EXISTS x_post_book_leads (
+     run TEXT NOT NULL,
+     req_id TEXT NOT NULL,
+     title_key TEXT NOT NULL,
+     title TEXT NOT NULL,
+     author TEXT,
+     source TEXT NOT NULL,
+     url TEXT,
+     rank INTEGER NOT NULL,
+     model TEXT NOT NULL,
+     prompt TEXT NOT NULL,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (run, req_id, title_key)
+   )`,
   // X API pilot: one row per recent-search request, counts and dollars only.
   `CREATE TABLE IF NOT EXISTS x_api_calls (
      run TEXT NOT NULL,

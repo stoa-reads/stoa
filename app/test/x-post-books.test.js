@@ -6,7 +6,14 @@ import { setup } from './helpers.js';
 import { used } from '../src/usage.js';
 import { PROVIDER } from '../src/x-discover.js';
 import { JOBS } from '../src/schedule.js';
-import { POST_INSTRUCTIONS, buildPostRequest, postBooksSettings, postDay, runPostBooks } from '../src/x-post-books.js';
+import {
+  POST_INSTRUCTIONS,
+  buildPostRequest,
+  parsePostBooks,
+  postBooksSettings,
+  postDay,
+  runPostBooks,
+} from '../src/x-post-books.js';
 
 const TOKEN = 'test-token-0123456789abcdefghijklmnopqrstuv';
 const ENV = {
@@ -41,9 +48,14 @@ function fake(text, { cost = 1_200_000_000, status = 200 } = {}) {
 
 const ANSWER = JSON.stringify({
   books: [
-    { title: 'The Mom Test', author: 'Rob Fitzpatrick' },
-    { title: 'High Output Management', author: 'Andrew S. Grove' },
-    { title: 'the mom test', author: 'Rob Fitzpatrick' },
+    { title: 'The Mom Test', author: 'Rob Fitzpatrick', source: 'image', url: null },
+    {
+      title: 'High Output Management',
+      author: 'Andrew S. Grove',
+      source: 'link',
+      url: 'https://www.lennysnewsletter.com/p/books',
+    },
+    { title: 'the mom test', author: 'Rob Fitzpatrick', source: 'text' },
   ],
 });
 
@@ -68,7 +80,9 @@ test('the request: x_search over a window around the post’s date, nothing stor
   const r = buildPostRequest('m', '2127506882172731486');
   assert.equal(r.store, false);
   assert.equal(r.instructions, POST_INSTRUCTIONS);
-  assert.deepEqual(r.tools, [{ type: 'x_search', from_date: '2026-11-29', to_date: '2026-12-07' }]);
+  assert.deepEqual(r.tools, [{ type: 'x_search', from_date: '2026-11-29', to_date: '2026-12-07' }, { type: 'web_search' }]);
+  assert.match(POST_INSTRUCTIONS, /images attached/);
+  assert.match(POST_INSTRUCTIONS, /links a page/);
   assert.deepEqual(JSON.parse(r.input[0].content), {
     post_id: '2127506882172731486',
     url: 'https://x.com/i/status/2127506882172731486',
@@ -83,12 +97,20 @@ test('the job: one request, titles and authors kept, spend settled, never a seco
   const out = await runPostBooks(db, { env: ENV, now: T0, fetchImpl: f.fetchImpl });
   assert.deepEqual(out, { status: 'ok', run: 'lenny-1', books: 2, cost_usd: 0.12 });
   assert.equal(f.sent.length, 1);
-  const rows = await db.all('SELECT * FROM grok_list_hits WHERE run = ? ORDER BY rank', ['lenny-1']);
+  const rows = await db.all('SELECT * FROM x_post_book_leads WHERE run = ? ORDER BY rank', ['lenny-1']);
   assert.deepEqual(
-    rows.map((r) => [r.req_id, r.title, r.author, r.rank, r.prompt]),
+    rows.map((r) => [r.req_id, r.title, r.author, r.source, r.url, r.rank, r.prompt]),
     [
-      ['post:2127506882172731486', 'The Mom Test', 'Rob Fitzpatrick', 1, 'x-post-books-v1'],
-      ['post:2127506882172731486', 'High Output Management', 'Andrew S. Grove', 2, 'x-post-books-v1'],
+      ['post:2127506882172731486', 'The Mom Test', 'Rob Fitzpatrick', 'image', null, 1, 'x-post-books-v2'],
+      [
+        'post:2127506882172731486',
+        'High Output Management',
+        'Andrew S. Grove',
+        'link',
+        'https://www.lennysnewsletter.com/p/books',
+        2,
+        'x-post-books-v2',
+      ],
     ],
   );
   const call = await db.first('SELECT * FROM x_discover_calls WHERE run = ?', ['lenny-1']);
@@ -119,8 +141,9 @@ test('the job: off without its settings; refused over the monthly Grok cap; a pr
   const bad = fake(ANSWER, { status: 400 });
   const out = await runPostBooks(db, { env: ENV, now: T0, fetchImpl: bad.fetchImpl });
   assert.equal(out.status, 'provider_error');
+  // A 400 is not billed by xAI; a timeout or 5xx keeps the whole cap on the ledger.
   assert.equal(out.books, 0);
-  assert.equal((await db.first('SELECT COUNT(*) AS n FROM grok_list_hits')).n, 0);
+  assert.equal((await db.first('SELECT COUNT(*) AS n FROM x_post_book_leads')).n, 0);
 });
 
 test('the read: 404 without the right token, the leads with it, never cached', async () => {
@@ -139,8 +162,13 @@ test('the read: 404 without the right token, the leads with it, never cached', a
   assert.equal(r.headers.get('cache-control'), 'no-store');
   const body = await r.json();
   assert.deepEqual(body.books, [
-    { title: 'The Mom Test', author: 'Rob Fitzpatrick' },
-    { title: 'High Output Management', author: 'Andrew S. Grove' },
+    { title: 'The Mom Test', author: 'Rob Fitzpatrick', source: 'image', url: null },
+    {
+      title: 'High Output Management',
+      author: 'Andrew S. Grove',
+      source: 'link',
+      url: 'https://www.lennysnewsletter.com/p/books',
+    },
   ]);
   assert.equal(body.post_url, 'https://x.com/i/status/2127506882172731486');
   assert.equal(body.call.status, 'ok');
@@ -159,4 +187,41 @@ test('the job is scheduled, and wrangler.toml names this run with a cap of at mo
   assert.equal(v('X_POST_BOOKS_ID'), '2127506882172731486');
   assert.ok(Number(v('X_POST_BOOKS_USD_CAP')) <= 0.5);
   assert.match(v('X_POST_BOOKS_READ_SHA256'), /^[0-9a-f]{64}$/);
+});
+
+test('parse: unknown sources fall back to text, only https non-X links are kept, at most one row per title', () => {
+  const m = parsePostBooks(
+    JSON.stringify({
+      books: [
+        { title: 'A', author: 'X', source: 'video', url: 'http://example.com/a' },
+        { title: 'B', author: null, source: 'link', url: 'https://t.co/abc' },
+        { title: 'b', source: 'image', url: 'https://example.com/b' },
+        { title: '  ', source: 'text' },
+      ],
+    }),
+  );
+  assert.equal(m.answered, true);
+  assert.deepEqual(
+    [...m.values()].map((b) => [b.title, b.source, b.url, b.rank]),
+    [
+      ['A', 'text', null, 1],
+      ['B', 'link', null, 2],
+    ],
+  );
+  assert.equal(parsePostBooks('no json').answered, undefined);
+});
+
+test('the job: reserves the whole run cap, and an unknown charge settles at the cap', async () => {
+  const { db } = setup();
+  const failing = async () => new Response('{}', { status: 503 });
+  const out = await runPostBooks(db, { env: ENV, now: T0, fetchImpl: failing, sleep: async () => {} });
+  assert.equal(out.status, 'provider_error');
+  assert.equal(out.cost_usd, 0.5);
+  assert.equal((await used(db, PROVIDER, T0)).usdThisMonth, 0.5);
+  assert.equal(
+    (await runPostBooks(db, { env: { ...ENV, X_POST_BOOKS_RUN: 'x2', XAI_MONTHLY_USD_CAP: '0.9' }, now: T0, fetchImpl: failing }))
+      .status,
+    'over_budget',
+    '0.5 used + 0.5 reserved passes a 0.9 month',
+  );
 });
