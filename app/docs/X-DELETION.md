@@ -6,15 +6,16 @@ Deleting real data needs the request itself as the go-ahead: a request from X, o
 
 ## By post (X asks us to remove a post)
 
-| Table             | Key                           |
-| ----------------- | ----------------------------- |
-| `x_posts`         | `post_id`                     |
-| `x_post_labels`   | `post_id`                     |
-| `x_book_hits`     | `post_id`                     |
-| `x_sweep_hits`    | `post_id`, and `root_post_id` |
-| `x_api_hits`      | `post_id`                     |
-| `x_lookup_checks` | `post_id`                     |
-| `grok_list_hits`  | `req_id` = `post:<post id>`   |
+| Table              | Key                           |
+| ------------------ | ----------------------------- |
+| `x_posts`          | `post_id`                     |
+| `x_post_labels`    | `post_id`                     |
+| `x_book_hits`      | `post_id`                     |
+| `x_sweep_hits`     | `post_id`, and `root_post_id` |
+| `x_api_hits`       | `post_id`                     |
+| `x_lookup_checks`  | `post_id`                     |
+| `grok_list_hits`   | `req_id` = `post:<post id>`   |
+| `x_discover_calls` | `req_id` = `post:<post id>`   |
 
 ```sql
 DELETE FROM x_posts WHERE post_id = ?1;
@@ -24,6 +25,7 @@ DELETE FROM x_sweep_hits WHERE post_id = ?1 OR root_post_id = ?1;
 DELETE FROM x_api_hits WHERE post_id = ?1;
 DELETE FROM x_lookup_checks WHERE post_id = ?1;
 DELETE FROM grok_list_hits WHERE req_id = 'post:' || ?1;
+DELETE FROM x_discover_calls WHERE req_id = 'post:' || ?1;
 ```
 
 ## By account (a person, or X, asks us to remove an account)
