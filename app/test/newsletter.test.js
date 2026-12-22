@@ -198,12 +198,13 @@ test('a Jev decision: this route’s model, checked answers and the cost, nothin
     answers: { scope: { noul: 0.9 } },
     usage: { cost: 0.0001 },
   });
-  assert.deepEqual(sent[0].body, { model: JEV_MODEL, ...JEV });
+  assert.deepEqual(sent[0].body, { model: JEV_MODEL, ...JEV, state: JEV.state.join('\n') });
   assert.equal(sent[0].auth, `Bearer ${ENV.JEV_API_KEY_OPENROUTER}`);
   assert.equal((await used(db, 'newsletter', T0)).usdThisMonth.toFixed(6), '0.000100');
   const down = start({ jev: () => new Response('secret detail', { status: 401 }) });
   const f = await down.call('jev', JEV);
   assert.equal(f.status, 502);
+  assert.equal(JSON.parse(f.text).reason, 'status 401');
   assert.ok(!f.text.includes('secret detail'));
   assert.equal((await used(down.db, 'newsletter', T0)).usdThisMonth, JEV_WORST_USD);
 });

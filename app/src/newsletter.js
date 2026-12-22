@@ -253,13 +253,15 @@ export async function handleNewsletter(request, db, { json, env = {}, now: clock
   const own = await reserveCall(db, 'jev', { usd: JEV_WORST_USD, perDay: JEV_PER_DAY }, now);
   if (own.refused) return full(own.refused);
   try {
-    const r = await decide(env, { ...job, model: JEV_MODEL, fetchImpl });
+    // One text, the plainest form of a state: a list is also how OpenRouter takes images.
+    const r = await decide(env, { ...job, state: job.state.join('\n'), model: JEV_MODEL, fetchImpl });
     const spent = cost(r.costUsd);
     if (spent !== null) await settleCall(db, own.id, JEV_WORST_USD, spent);
     return answer({ model: r.model, answers: r.answers, usage: { cost: spent } });
   } catch (e) {
     // A failed call may have been billed, so it keeps its worst case.
-    if (e instanceof AiUnavailable) return answer({ error: 'Jev did not answer' }, 502);
+    // The reason is one of jev.js's own short phrases ('status 402', 'call failed'), never what the provider wrote.
+    if (e instanceof AiUnavailable) return answer({ error: 'Jev did not answer', reason: e.message }, 502);
     throw e;
   }
 }
