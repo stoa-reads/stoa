@@ -79,6 +79,14 @@ X_TYPING = "off"
 # "off" (the sweep's hits then stay ungated leads). To stop the weekly sweep, set X_WEEKLY to "off".
 X_WEEKLY = "on"
 X_WEEKLY_X = "on"
+# One-off for the owner (Theo, Dec 22): which books does Lenny's post 2127506882172731486 name? One Grok x_search
+# request (src/x-post-books.js), at most $0.50, keeping the post id, titles and authors only, never the post's text.
+# Read back once at GET /api/x-post-books with a bearer token whose SHA-256 is below (the token is not in this repo).
+# These lines, the job and the read are removed together in the follow-up PR.
+X_POST_BOOKS_RUN = "lenny-2127506882"
+X_POST_BOOKS_ID = "2127506882172731486"
+X_POST_BOOKS_USD_CAP = "0.5"
+X_POST_BOOKS_READ_SHA256 = "36f0e735e8140b8afc8bcad4db87e9b3fa59e960afb2bca51f1fa3d6b3824738"
 # bf-2026-11-22 (x5, book-first Grok pass for the recency gap, #678) finished Nov 22 at 23:00 UTC: 201 requests,
 # $9.68, 567 leads on 138 books. Its run lines were removed the same day.
 # gate-bf-2026-11-22 (X post lookup over those leads, #680) finished Nov 23 at 00:00 UTC: 6 requests, $7.18, 567 posts
