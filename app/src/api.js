@@ -18,6 +18,7 @@ import { handleRoom } from './room.js';
 import { handleBrand } from './brand.js';
 import { handleSignup, siteUrl } from './signup.js';
 import { handleInvites } from './invites.js';
+import { handleNewsletter } from './newsletter.js';
 import { handlePostBooks } from './x-post-books.js';
 import { enabledProviders, handleOAuth } from './oauth.js';
 import { SESSION_COOKIE, clearedCookie, readCookie, sha256 } from './auth.js';
@@ -214,6 +215,12 @@ async function route(request, db, ctx) {
       if (site || ctx.env?.HOME_CLUB) return error('Not found', 404);
       const embed = await handleEmbed(request, db, { ...ctx, json });
       if (embed) return embed;
+    }
+    // The owner's newsletter job (newsletter.js): a GitHub identity token only, never the cookie. Stoa's own address only.
+    if (path.startsWith('/api/newsletter/')) {
+      if (site || ctx.env?.HOME_CLUB) return error('Not found', 404);
+      const newsletter = await handleNewsletter(request, db, { ...ctx, json });
+      if (newsletter) return newsletter;
     }
     // The page's club id, when it sends one, must be the session's open club (club-guard.js): before any route.
     const refused = await clubGuard(request, db, path);
