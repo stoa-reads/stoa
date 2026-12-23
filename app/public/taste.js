@@ -1,4 +1,4 @@
-// Your taste (/taste; /settings/reading comes here): the shared page (public/taste/, from stoareads-website) for
+// Your taste (/taste; /settings/reading comes here): the shared page (public/taste/, from shared/taste/) for
 // rating, genres, the dials, Beyond your usual and your top 5, then the app's own: whether Stoa learns from what you do, what it has
 // learned so far (each item removable), whether your leanings may shape your club's suggestions, and a reset.
 // API: src/signals.js.
@@ -49,7 +49,7 @@ export function bookName(ref) {
 
 /**
  * The app's side of Your taste (SPEC-MYBOOKS-M §M3): the adapter the shared page (public/taste/taste.js, copied from
- * stoareads-website shared/taste/) talks to. Rating is the app's own §E strip, the top 5 is For you's engine order
+ * shared/taste/) talks to. Rating is the app's own §E strip, the top 5 is For you's engine order
  * (no model, M0), and a book in it opens on For you.
  */
 export function appTaste({ navigate, config = {} }, appSite) {

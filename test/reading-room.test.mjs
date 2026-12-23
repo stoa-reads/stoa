@@ -210,10 +210,10 @@ test('the header has one menu, Discover (DIRECTION §1), and the footer is the t
   assert.doesNotMatch(on, /Open the app/);
   const footer = on.slice(on.indexOf('<footer'), on.indexOf('</footer>'));
   assert.deepEqual([...footer.matchAll(/<nav[\s\S]*?<\/nav>/g)].length, 1);
-  assert.deepEqual([...footer.matchAll(/<a href="[^"]+">([^<]+)<\/a>/g)].map((m) => m[1]), ['Book of the month', 'About', ...((await import('../scripts/grade.mjs')).gradesOn() ? ['How Stoa grades'] : []), 'Help', 'Privacy', 'Terms', 'Contact']); // How Stoa grades once grades show (site-footer.mjs); SPEC-SHELL §4, plus Help (UX-14, Juno); the Society is parked and linked from nowhere
+  assert.deepEqual([...footer.matchAll(/<a href="[^"]+">([^<]+)<\/a>/g)].map((m) => m[1]), ['Book of the month', 'About', ...((await import('../scripts/grade.mjs')).gradesOn() ? ['How Stoa grades'] : []), 'Help', 'Privacy', 'Terms', 'Contact', 'Open source']); // How Stoa grades once grades show (site-footer.mjs); SPEC-SHELL §4, plus Help (UX-14, Juno); the Society is parked and linked from nowhere; Open source is the public repo (owner, Dec 20)
   assert.match(footer, /<p class="ft-tag">Where great minds meet\.<\/p>/);
   // Leaving the top level: the Account menu holds it above Settings first.
-  // Invite friends and Developer keys (Seph, Dec 9) may come first; each is a part of Settings.
+  // Invite friends and Developer keys (owner, Dec 9) may come first; each is a part of Settings.
   assert.match(header, /<div class="dm am" id="am" hidden><a class="am-taste" href="\/taste">Your taste<\/a>(?:<a href="[^"]*\/settings#[a-z-]+">[^<]+<\/a>)*<a href="[^"]*\/settings">Settings<\/a>/);
 });
 
@@ -224,7 +224,7 @@ test('every link on Discover goes to a page the build writes', () => {
     // Pages the build writes, or hand-written ones in site/ (/start).
     return p === '' || Boolean(files[`site${p}/index.html`] || files[`site${p}`]) || existsSync(new URL(`../site${p}/index.html`, import.meta.url));
   };
-  const internal = [...on.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).filter((h) => !/^\/(fonts|css|img|favicon|api)\b/.test(h) && !h.startsWith('//') && !['/clubs', '/help', '/explore', '/clubs/new', '/settings', '/today'].includes(h.split(/[?#]/)[0]) && !/^\/(save|read|finished)\//.test(h)); // the app's, in the one-site mode (worker/one-site.js): /clubs, /help, Read with others' /explore and /clubs/new (P1 #1), and each book's /save/, /read/ and /finished/ (F7)
+  const internal = [...on.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).filter((h) => !/^\/(fonts|css|img|favicon|api)\b/.test(h) && !h.startsWith('//') && !['/clubs', '/help', '/explore', '/clubs/new', '/settings', '/today', '/open-source'].includes(h.split(/[?#]/)[0]) && !/^\/(save|read|finished)\//.test(h)); // the app's, in the one-site mode (worker/one-site.js): /clubs, /help, Read with others' /explore and /clubs/new (P1 #1), and each book's /save/, /read/ and /finished/ (F7); /open-source redirects to the public repo (catalog-redirects.mjs)
   const missing = [...new Set(internal)].filter((h) => !exists(h));
   assert.deepEqual(missing, []);
 });

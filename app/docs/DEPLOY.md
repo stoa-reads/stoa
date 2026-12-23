@@ -172,7 +172,7 @@ WantedBy=multi-user.target
 
 ## Scheduling and Venn
 
-Stoa schedules gatherings with Venn polls at `https://venn.day` by default. Venn is a separate open source app ([sephmard/venn](https://github.com/sephmard/venn)), and you can run your own copy and point `VENN_URL` at it. Venn tells Stoa the moment a date is picked, but only when Stoa is served over HTTPS. Otherwise Stoa checks the poll whenever someone opens the gathering.
+Stoa schedules gatherings with Venn polls at `https://venn.day` by default. Venn is a separate open source app, and you can run your own copy and point `VENN_URL` at it. Venn tells Stoa the moment a date is picked, but only when Stoa is served over HTTPS. Otherwise Stoa checks the poll whenever someone opens the gathering.
 
 ### Polls in the club's look
 

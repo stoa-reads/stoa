@@ -1,9 +1,9 @@
-// "How your club reads" in Club settings (Seph 13:21Z Dec 9 2026): one book together, or each member their own.
+// "How your club reads" in Club settings (owner 13:21Z Dec 9 2026): one book together, or each member their own.
 // Its own file, imported when Club settings opens, so the first load doesn't carry it.
 import { h, api, form } from './ui.js';
 
 /**
- * Organizers: how the club reads (Seph 13:21Z Dec 9 2026). "Each reads their own" makes Your own pick the first choice
+ * Organizers: how the club reads (owner 13:21Z Dec 9 2026). "Each reads their own" makes Your own pick the first choice
  * on the pick sheet and Home; a club can still pick one book together for any round, and the other way round.
  */
 export function readFormatSection(club) {

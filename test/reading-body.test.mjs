@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readingBody } from '../site/search.js';
 
-// stoareads-app src/interpret.js JSON.parses the body and reads body.q; a raw query gets 400 (Vera, #156).
+// app/src/interpret.js JSON.parses the body and reads body.q; a raw query gets 400 (Vera, #156).
 test('the query reading request sends { q } as JSON', () => {
   assert.deepEqual(JSON.parse(readingBody('recent books about economic history')), { q: 'recent books about economic history' });
   assert.equal(readingBody('a "quoted" word'), '{"q":"a \\"quoted\\" word"}');

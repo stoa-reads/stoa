@@ -1,4 +1,4 @@
-// The shared pieces, copied byte-identical from stoareads-website so both sites draw the same thing. Edit them there,
+// The shared pieces, copied byte-identical from the repo root so both sites draw the same thing. Edit them there,
 // never here: Discover (SPEC-DISCOVER-SYSTEM §10, shared/discover/) and first-run onboarding (SPEC-PRE-SPRINT §I, §E,
 // shared/onboarding/, with the rate step's books from .com's build, site/onboarding/rate-books.json), and My books
 // (shared/library/, SPEC-MYBOOKS-M).
@@ -19,7 +19,7 @@ const out = new URL('../public/discover/', import.meta.url);
 const outOnboarding = new URL('../public/onboarding/', import.meta.url);
 const bestFile = new URL('../public/discover-best.js', import.meta.url);
 
-/** Where each copy comes from in stoareads-website. typo.js is the sheet's one import from site/. */
+/** Where each copy comes from in the site. typo.js is the sheet's one import from site/. */
 export const FILES = {
   'subjects.mjs': 'shared/discover/subjects.mjs',
   'discover-parts.mjs': 'shared/discover/discover-parts.mjs',
@@ -55,7 +55,7 @@ export const FILES = {
   'book-of-month.json': 'data/book-of-month.json',
 };
 
-/** The onboarding copies (stoareads-website #355). rate-books.json is .com's build output, committed there. */
+/** The onboarding copies (site #355). rate-books.json is .com's build output, committed there. */
 export const ONBOARDING_FILES = {
   'onboarding.js': 'shared/onboarding/onboarding.js',
   'stars.js': 'shared/onboarding/stars.js',

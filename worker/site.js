@@ -22,7 +22,7 @@ import { JOIN_GONE, JOIN_TEMPLATE, fillJoin, joinCodeOf } from './join.js';
 import { INVITE_GONE, INVITE_TEMPLATE, LANDING_DIR, fillInvite, inviteCodeOf } from './invite.js';
 import { APP_CLUBS, CANARY_PATH, CLUB_NOT_FOUND_HEADER, ONE_SITE_HEADER, ONE_SITE_MARK, canaryAnswer, heldAnswer, inOneSite, logoutAnswer, scrubbedSignIn, pathClass, signedOutDoor, toApp, withMirror, signedOutCookies, SESSION_COOKIE } from './one-site.js';
 
-/** What stoareads.com may reach on the app (R3). Kept in step with siteAllowed in stoareads-app. */
+/** What stoareads.com may reach on the app (R3). Kept in step with siteAllowed in the app. */
 export function allowed(method, path) {
   if (path === '/api/session/start') return method === 'GET';
   if (path === '/api/session/claim') return method === 'POST';

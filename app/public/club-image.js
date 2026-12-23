@@ -1,4 +1,4 @@
-// A club's photo or logo (Juno's audit C1, Seph 23:53 UTC Nov 23 2026). Organizers set it in Club settings, from the
+// A club's photo or logo (Juno's audit C1, owner 23:53 UTC Nov 23 2026). Organizers set it in Club settings, from the
 // setup steps, when starting a club, or by tapping the club's tile in the header; every place the club appears shows
 // it (the header, the club switcher, Your clubs, the join page). Colours and fonts stay on a club's own address.
 //

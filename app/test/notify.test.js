@@ -396,7 +396,7 @@ test('a Stoa pick counts its own questions; no book, notes or questions adds not
   assert.doesNotMatch(social.text, /Come even if|questions to think about|From Rowan:/);
 });
 
-// Seph (Dec 20): reminders before a club meeting cover two weeks out, RSVPs, the day, time and place, and rating the
+// The owner (Dec 20): reminders before a club meeting cover two weeks out, RSVPs, the day, time and place, and rating the
 // book ahead of the meeting.
 test('two weeks out, a week out, an RSVP nudge, a rating nudge, then tomorrow, never two in a day', async () => {
   const { org, ana, run, at, mail } = await club();

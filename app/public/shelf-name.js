@@ -1,8 +1,8 @@
-// "My books" is now "My Shelf" (SPEC-MY-SHELF-AND-CLUBS §1, Seph 02:54 UTC Nov 14). On a club's own address
-// (cltbb.com, config.home) the whole rename waits for Seph's yes, so the nav, the tab bar, the page's h1 and its title
+// "My books" is now "My Shelf" (SPEC-MY-SHELF-AND-CLUBS §1, owner 02:54 UTC Nov 14). On a club's own address
+// (cltbb.com, config.home) the whole rename waits for the owner's yes, so the nav, the tab bar, the page's h1 and its title
 // never disagree there (Juno, Vera 04:04). The address moves everywhere: /me/shelf (routes.js shelfMove).
 
-// Seph said yes on his card (12:17 UTC Nov 14): the club door takes My Shelf and /me/shelf too. False holds it again.
+// The owner said yes on his card (12:17 UTC Nov 14): the club door takes My Shelf and /me/shelf too. False holds it again.
 export const SHELF_ON_CLUB_SITES = true;
 
 let held = false;

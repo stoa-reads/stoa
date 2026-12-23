@@ -17,7 +17,7 @@ export default [
       'public/discover/cover-box.js',
       'public/discover/typo.js',
       'public/discover/clubs-menu.js', // synced from stoareads-website shared/, checked by MANIFEST.json
-      // Copies of stoareads-website shared/onboarding/ (scripts/discover-sync.js), checked byte for byte.
+      // Copies of shared/onboarding/ (scripts/discover-sync.js), checked byte for byte.
       'public/onboarding/onboarding.js',
       'public/onboarding/stars.js',
       'public/onboarding/dom.js',

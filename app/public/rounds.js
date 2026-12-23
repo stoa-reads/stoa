@@ -13,7 +13,7 @@ import { audit2Held, audit3Held } from './door-hold.js';
 const clubPath = (config = {}) => paths(Boolean(config.site) && !config.home).club;
 
 /**
- * Whether "Your own pick" shows here. On everywhere: Seph said yes to it on a club's own address (cltbb.com) at 04:28
+ * Whether "Your own pick" shows here. On everywhere: the owner said yes to it on a club's own address (cltbb.com) at 04:28
  * UTC Nov 14, with One book still the default. Set this false to take it off a club's own address again.
  */
 const ON_CLUB_SITES = true;
@@ -179,7 +179,7 @@ export async function loadShelfRounds() {
 export const SHAREBACK_MAX = 600;
 
 /**
- * A member's laurels for their own pick (Seph, Dec 9: "still a way to rank and review"). Offered once the club has met,
+ * A member's laurels for their own pick (owner, Dec 9: "still a way to rank and review"). Offered once the club has met,
  * or whenever they've already rated. Who sees it is the server's call: the club, beside a shown pick, after the meeting.
  */
 export const canRate = (r) => Boolean(r?.mine && !r.mine.skipped && (r.shareOpen || r.mine.rating != null));
@@ -389,7 +389,7 @@ export const roundHeading = (theme) =>
       : [h('p', { class: 'eyebrow' }, 'This round'), h('h2', {}, 'Your own pick')];
 
 /**
- * Home's card in a club set to "Each reads their own" (Seph, Dec 9) with nothing up next and no round open: "Next round"
+ * Home's card in a club set to "Each reads their own" (owner, Dec 9) with nothing up next and no round open: "Next round"
  * (Juno), since there's no single next book, and the way to start it for organizers. False for a one-book club.
  */
 export const noRoundCard = (club, me) =>
@@ -468,7 +468,7 @@ export function roundCard(round, { timeZone, organizer = false }) {
                   ? h('p', { class: 'muted round-show-why' }, 'Show your pick so you can tell the club about it after.')
                   : null,
               ),
-        // Laurels for your own book once the club has met, or as soon as you've rated it (Seph, Dec 9).
+        // Laurels for your own book once the club has met, or as soon as you've rated it (owner, Dec 9).
         canRate(r) ? ownRating(r) : null,
         // After the club meets: one prompt, gone after Share or Not now (B6).
         canShare(r) && !mine.promptDone && !mine.shareback ? sharebackForm(r, { onDone: draw, notNow: true }) : null,
@@ -503,7 +503,7 @@ function nextRound(r, ending, draw, { second = false } = {}) {
     'div',
     { class: 'round-next' },
     // One primary per block (Juno, audit 2): when the organizer still has their own "Pick your book" above, that stays the
-    // primary and this is the outline one. Held on a club's own address until Seph's yes (DOOR_AUDIT2).
+    // primary and this is the outline one. Held on a club's own address until the owner's yes (DOOR_AUDIT2).
     h(
       'a',
       { href: '/shelf/pick?format=own', 'data-link': true, class: second && !audit2Held() ? 'button secondary' : 'button' },
@@ -548,7 +548,7 @@ async function addToNextUp(book) {
   }
 }
 
-// Held on club sites (cltbb.com shows nothing new until Seph sees it there): flip after his OK.
+// Held on club sites (cltbb.com shows nothing new until the owner sees it there): flip after his OK.
 const NEXT_UP_ON_CLUB_SITES = false;
 const nextUpHere = (config) => NEXT_UP_ON_CLUB_SITES || !config.home;
 

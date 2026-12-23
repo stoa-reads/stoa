@@ -41,7 +41,7 @@ export const TITLE_IS = `replace(replace(replace(replace(${FOLDED}, '’', '''')
 
 export const STATUSES = ['nominated', 'up_next', 'read'];
 const OPEN_LIBRARY = 'https://openlibrary.org';
-const USER_AGENT = 'Stoa book club app (https://github.com/stoa-reads/stoareads-app)';
+const USER_AGENT = 'Stoa book club app (https://github.com/stoa-reads/stoa)';
 
 // Search results, per server or Worker isolate: Open Library asks callers to be gentle.
 const searchCache = new Map();

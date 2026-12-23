@@ -1,4 +1,4 @@
-// A club book's way to its own page on stoareads.com (Seph 12:46Z Dec 1). No imports, so tests can load it.
+// A club book's way to its own page on stoareads.com (owner 12:46Z Dec 1). No imports, so tests can load it.
 
 /**
  * A club book's page on stoareads.com (/book/<id>/), or null: Stoa doesn't have the book (no stoaId), or this address

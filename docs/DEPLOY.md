@@ -6,7 +6,7 @@ attaches **stoareads.com** and **www.stoareads.com** as custom domains, so Cloud
 the DNS records and certificates itself on the first deploy. The one thing code can't do is
 send www to the bare domain, so step 4 adds a redirect rule.
 
-It is the same flow as the `stoa` Worker on stoareads.app (see stoareads-app `docs/DEPLOY.md`).
+It is the same flow as the `stoa` Worker on stoareads.app (see `app/docs/DEPLOY.md`).
 
 ## 0. Before you start (GitHub, 2 minutes)
 
@@ -79,5 +79,5 @@ Every merge to `main` redeploys automatically. Pull requests get preview builds 
 them on under the Worker's **Settings > Build > Branch control** (same as stoareads.app).
 
 The site's sign-up form posts to `https://stoareads.app/api/accounts`, so it only works
-once the matching stoareads-app change (accounts before clubs) is merged and the `stoa`
+once the matching app change (accounts before clubs) is merged and the `stoa`
 Worker has redeployed.

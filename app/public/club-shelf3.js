@@ -1,13 +1,13 @@
 // Shelf v3 on a club's Shelf (SPEC-SHELF-v3 §11, SPEC-MY-SHELF-AND-CLUBS §2, slice 7): the club's past reads as
 // spines on stone, in meeting order, a carved block before each year, long years folded. It draws in the club's own
 // tokens (.club-space maps --lib-* to them, styles.css). The sheet shows the book, when the club met for it, the
-// club's average and how each member rated it (Seph, Nov 21: fellow members see each other's club ratings; nobody
+// club's average and how each member rated it (owner, Nov 21: fellow members see each other's club ratings; nobody
 // outside the club does, and a reader's private shelf rating never shows here).
 //
-// Behind CLUB_SHELF3, a constant in code (a new Worker var goes to Seph, Forge on site #534). On since slice 7 shipped
+// Behind CLUB_SHELF3, a constant in code (a new Worker var goes to the owner, Forge on site #534). On since slice 7 shipped
 // for club pages on stoareads.com (Atlas, Nov 14); turning it off again puts every club back on today's list and wall,
 // and `stoa:clubshelf3` set to 1 still opts one browser in for QA. Never on a club's own address (config.home,
-// cltbb.com) until Seph has seen a still and said yes. Replace before remove (WS-57): "Show as a list" brings back the wall as it
+// cltbb.com) until the owner has seen a still and said yes. Replace before remove (WS-57): "Show as a list" brings back the wall as it
 // is today, and the choice is remembered on this device.
 
 import { h, api, countTag, plainError, authorList } from './ui.js';
@@ -31,7 +31,7 @@ const stored = (key, store) => {
   }
 };
 
-/** Whether the club Shelf draws its past reads as shelf v3 here. On a club's own address too since Seph's yes on cltbb
+/** Whether the club Shelf draws its past reads as shelf v3 here. On a club's own address too since the owner's yes on cltbb
  * card 2 (20:03 UTC Nov 14). */
 export function clubShelf3On(_config = {}, store = globalThis.localStorage) {
   return CLUB_SHELF3 || stored(OPT_IN, store);
@@ -353,7 +353,7 @@ export async function topSection(me, { books, currentId, navigate, cover, keep, 
   const timeZone = me.club?.timezone;
   const all = [...reading, ...next];
   // VA9 (Vera A, Juno): with a book being read and nothing after it, "Next book" isn't an empty plank but one line
-  // under the shelf, with the way to suggest one. Held on a club's own address until Seph's yes (DOOR_AUDIT2).
+  // under the shelf, with the way to suggest one. Held on a club's own address until the owner's yes (DOOR_AUDIT2).
   const noNext = !next.length && !audit2Held();
   // C11 (Juno): one or two books stand on a ledge sized to them, not a bare wall across the page.
   const few = all.length <= 2 && !audit2Held() ? `cs3-few cs3-few-${all.length}` : '';

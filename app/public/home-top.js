@@ -1,8 +1,8 @@
 // The cover-led top of Home (SPEC-HOME, UX audit P0 3): the hero, Stoa's best, Ways in cards and the lead eight
-// Genre tiles (SPEC-GENRES-SWITCH §2), drawn by the shared home.mjs (public/discover/, copied from stoareads-website) from the rows .com's build
+// Genre tiles (SPEC-GENRES-SWITCH §2), drawn by the shared home.mjs (public/discover/, copied from the repo root) from the rows .com's build
 // writes (site/home-rows.json, copied to public/collections/ by scripts/collections-sync.js). This file is the app's
 // side: the parts home.mjs takes, which of the day's homes to show, and the app's links. The rails below come from
-// stoareads-website's shared module when it has them; nothing here draws a book tile of its own.
+// the site's shared module when it has them; nothing here draws a book tile of its own.
 
 import { asset } from './base.js';
 import { hero, bestRail, wayCards, genreTiles, homeRails, featureBand } from './discover/home.mjs';

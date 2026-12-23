@@ -1,5 +1,5 @@
 // The app's own side of the shared search sheet (SPEC-DISCOVER-SYSTEM §4-5, §10): search-sheet.js, copied from
-// stoareads-website, imports sheetFind from './search.js'. On stoareads.com that is the site's runtime over its
+// the site, imports sheetFind from './search.js'. On stoareads.com that is the site's runtime over its
 // sharded index; here it is this adapter over the app's copy of the same index (public/search/books.json), with the
 // same search core and the same answer shape. This file is the app's, not a copy: it is not in MANIFEST.json.
 
@@ -8,7 +8,7 @@ import { orderedSearch } from '../search/search-order.js';
 import { authorsIn } from './search-sheet.js';
 
 /**
- * A row's proof line from the index core, in both core formats: since stoareads-website #694 the core keeps trust[i]
+ * A row's proof line from the index core, in both core formats: since site #694 the core keeps trust[i]
  * only where it differs from basis[i] (tb: 1, and 0 means none); an older core holds every line in trust. This is
  * site/search-core.js trustAt, kept here so it works whichever search-core.js the app has vendored.
  */

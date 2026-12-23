@@ -15,7 +15,8 @@ const published = read('data/published-urls.txt').split('\n').filter((l) => l.st
 const all = rules();
 // Clubs left .com in WS-23: their pages go to the app, the one other site a published address may end on. That
 // one is a 302, never a 301, because ONE_SITE serves club pages here again and browsers keep a 301 for good.
-const APP_TARGETS = new Set(['https://stoareads.app/']);
+// The old /open-source page now goes to the public repo (Dec 20), also by 302 (it was a 301 to /about before).
+const APP_TARGETS = new Set(['https://stoareads.app/', 'https://github.com/stoa-reads/stoa']);
 const ok = (r) => r && ((r[1] === '301' && live().has(r[0])) || (GALLERY_SITE && APP_TARGETS.has(r[0]) && r[1] === '302'));
 let pages;
 const live = () => (pages ||= new Set(builtPages()));
