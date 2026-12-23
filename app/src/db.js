@@ -599,6 +599,20 @@ export const SCHEMA = [
      at INTEGER NOT NULL,
      PRIMARY KEY (post_id, book_id)
    )`,
+  // X autopilot (x-autopilot.js, argmax docs/x-autopilot.md): one row per queued read the Worker sent, counts and
+  // dollars only. target is a listed handle, a catalog book id, or (recheck) the post id x-read checked.
+  `CREATE TABLE IF NOT EXISTS x_autopilot_calls (
+     run TEXT NOT NULL,
+     req_id TEXT NOT NULL,
+     kind TEXT NOT NULL,
+     target TEXT NOT NULL,
+     at INTEGER NOT NULL,
+     status TEXT NOT NULL,
+     posts_read INTEGER NOT NULL,
+     cost_usd REAL NOT NULL,
+     picks INTEGER NOT NULL DEFAULT 0,
+     PRIMARY KEY (run, req_id)
+   )`,
   // X post lookups (x-lookup.js, Atlas 22:45 UTC Nov 9): one row per lookup request, counts and dollars only.
   `CREATE TABLE IF NOT EXISTS x_lookup_calls (
      run TEXT NOT NULL,

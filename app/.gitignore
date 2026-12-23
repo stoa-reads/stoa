@@ -37,6 +37,7 @@ public/.collections-prev/
 /src/search-rerank.js
 /src/society-data.js
 /src/x-api.js
+/src/x-autopilot.js
 /src/x-discover.js
 /src/x-evidence.js
 /src/x-label.js
@@ -63,6 +64,7 @@ public/.collections-prev/
 /test/search-rerank.test.js
 /test/tune.test.js
 /test/x-api.test.js
+/test/x-autopilot.test.js
 /test/x-discover.test.js
 /test/x-evidence.test.js
 /test/x-followed-sweep.test.js

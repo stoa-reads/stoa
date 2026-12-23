@@ -20,6 +20,7 @@ import { handleSignup, siteUrl } from './signup.js';
 import { handleInvites } from './invites.js';
 import { handlePostBooks } from './x-post-books.js';
 import { handleXRead } from './x-read.js';
+import { handleXAutopilot } from './x-autopilot.js';
 import { xApiKeyPresent } from './x-api.js';
 import { handleNewsletter } from './newsletter.js';
 import { enabledProviders, handleOAuth } from './oauth.js';
@@ -286,6 +287,8 @@ async function route(request, db, ctx) {
     if (postBooks) return postBooks;
     const xRead = await handleXRead(request, db, { ...ctx, json });
     if (xRead) return xRead;
+    const xAutopilot = await handleXAutopilot(request, db, { ...ctx, json });
+    if (xAutopilot) return xAutopilot;
     const accounts = await handleAccounts(request, db, { ...ctx, json });
     if (accounts) return accounts;
     const explore = await handleExplore(request, db, { ...ctx, json });
