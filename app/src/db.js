@@ -507,7 +507,7 @@ export const SCHEMA = [
      at INTEGER NOT NULL,
      PRIMARY KEY (run, req_id, title_key)
    )`,
-  // Leads from the removed one-off x-post-books job (Dec 22, stoa #36): the books one X post names, with where each came from (the post's text, its
+  // Leads from the one-off x-post-books job (Dec 22, stoa #36; v3 Dec 23): the books one X post names, with where each came from (the post's text, its
   // image, or the page it links) and that book's link. Leads only; never the post's or the page's text.
   `CREATE TABLE IF NOT EXISTS x_post_book_leads (
      run TEXT NOT NULL,

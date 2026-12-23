@@ -27,7 +27,8 @@ DELETE FROM x_api_hits WHERE post_id = ?1;
 DELETE FROM x_lookup_checks WHERE post_id = ?1;
 DELETE FROM grok_list_hits WHERE req_id = 'post:' || ?1;
 DELETE FROM x_post_book_leads WHERE req_id = 'post:' || ?1;
-DELETE FROM x_discover_calls WHERE req_id = 'post:' || ?1;
+DELETE FROM x_discover_calls WHERE req_id IN ('post:' || ?1, 'ask:' || ?1);
+DELETE FROM x_post_book_leads WHERE url = ?1;
 ```
 
 ## By account (a person, or X, asks us to remove an account)
