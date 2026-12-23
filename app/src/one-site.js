@@ -55,6 +55,7 @@ export const ONE_SITE_ROUTES = {
   // The one-off read of x-post-books leads (Dec 23), behind its own token, on stoareads.app only; removed with the job.
   '/api/x-post-books': false,
   '/api/x-read': false,
+  '/api/x-autopilot': false,
   // Refused: the owner's newsletter job (newsletter.js) calls stoareads.app itself, with a GitHub identity token.
   '/api/newsletter': false,
   // The shell asks GET /api/setup on every signed-out page; refusing it broke /login on stoareads.com (Vera, canary,

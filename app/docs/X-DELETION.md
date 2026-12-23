@@ -21,6 +21,7 @@ Deleting real data needs the request itself as the go-ahead: a request from X, o
 | `x_read_books`      | `post_id`, `source_post_id`   |
 | `x_read_calls`      | `post_id`                     |
 | `x_read_leads`      | `post_id`, `source_post_id`   |
+| `x_autopilot_calls` | `target` on recheck rows      |
 
 ```sql
 DELETE FROM x_posts WHERE post_id = ?1;
@@ -37,6 +38,7 @@ DELETE FROM x_read_books WHERE post_id = ?1 OR source_post_id = ?1;
 DELETE FROM x_read_leads WHERE post_id = ?1 OR source_post_id = ?1;
 DELETE FROM x_reads WHERE post_id = ?1;
 DELETE FROM x_read_calls WHERE post_id = ?1;
+DELETE FROM x_autopilot_calls WHERE kind = 'recheck' AND target = ?1;
 ```
 
 ## By account (a person, or X, asks us to remove an account)
@@ -55,6 +57,7 @@ You need both the handle and the X user id. `x_handle_checks` and `x_followed` m
 | `x_posts`                | `author` (the handle)                                       |
 | `x_api_hits`             | `author_id`                                                 |
 | `x_lookup_checks`        | `author_id`                                                 |
+| `x_autopilot_calls`      | `target` on recommender rows (the handle, lowercase)        |
 
 ```sql
 -- ?1 = X user id, ?2 = handle (compared case-insensitively)
@@ -62,6 +65,7 @@ DELETE FROM x_book_hits WHERE post_id IN (SELECT post_id FROM x_posts WHERE lowe
 DELETE FROM x_post_labels WHERE post_id IN (SELECT post_id FROM x_posts WHERE lower(author) = lower(?2));
 DELETE FROM x_sweep_hits WHERE post_id IN (SELECT post_id FROM x_posts WHERE lower(author) = lower(?2));
 DELETE FROM x_posts WHERE lower(author) = lower(?2);
+DELETE FROM x_autopilot_calls WHERE kind = 'recheck' AND target IN (SELECT post_id FROM x_api_hits WHERE author_id = ?1);
 DELETE FROM x_api_hits WHERE author_id = ?1;
 DELETE FROM x_lookup_checks WHERE author_id = ?1;
 DELETE FROM x_followed WHERE x_user_id = ?1 OR lower(handle) = lower(?2);
@@ -74,6 +78,7 @@ DELETE FROM x_read_leads WHERE post_id IN (SELECT post_id FROM x_reads WHERE aut
 DELETE FROM x_read_books WHERE post_id IN (SELECT post_id FROM x_reads WHERE author_id = ?1 OR handle = lower(?2));
 DELETE FROM x_read_calls WHERE post_id IN (SELECT post_id FROM x_reads WHERE author_id = ?1 OR handle = lower(?2));
 DELETE FROM x_reads WHERE author_id = ?1 OR handle = lower(?2);
+DELETE FROM x_autopilot_calls WHERE kind = 'recommender' AND target = lower(?2);
 ```
 
 The account also has to come out of `src/eval/x-handles.json` (and Theo's sheets in the project folder) through a PR merged the same day.

@@ -4,6 +4,8 @@
 //   - key-health, daily from 00:00 unless KEY_HEALTH is "off": one free key-status call each to OpenRouter (Jev), Anthropic
 //     and xAI; emails KEY_HEALTH_EMAIL when a key is refused, blocked, unreachable or low (key-health.js). A new
 //     KEY_HEALTH_RUN name runs it again the same day.
+//   - x-autopilot, from 08:00 while X_AUTOPILOT is "on" and argmax's queue (eval/x-queue.json) covers this week: the
+//     reads the planner chose by expected value per dollar, then rechecks of the week's picks (x-autopilot.js).
 //   - youtube, daily from 05:00: approved channels' new uploads and the 30-day re-check (youtube.js).
 //   - jev-eval, from 00:00 while its settings are set: the offline Jev eval bundle, once per run name a quarter
 //     hour, at most MAX_CALLS_PER_TICK calls and 8 minutes each, so a new JEV_EVAL_RUN starts on the next timer run
@@ -53,6 +55,7 @@ import { recheckXApiPosts, runXApi, xApiEnabled, xApiSlot } from './x-api.js';
 import { runXLookup, xLookupEnabled, xLookupSlot } from './x-lookup.js';
 import { postBooksEnabled, postBooksSettings, runPostBooks } from './x-post-books.js';
 import { weeklyEnv } from './x-weekly.js';
+import { autopilotSettings, queueWeek, phaseAt, runAutopilot } from './x-autopilot.js';
 import { runAccountErasure } from './account-delete.js';
 import { runClubCounts } from './club-counts-job.js';
 import { keyHealthEnabled, runKeyHealth } from './key-health.js';
@@ -195,6 +198,21 @@ export const JOBS = [
     enabled: xApiEnabled,
     slotKey: xApiSlot,
     run: runXApi,
+  },
+  {
+    // The X autopilot (x-autopilot.js): argmax's weekly queue, reads Monday to Wednesday and rechecks Thursday to
+    // Sunday, from 08:00 UTC, inside the X API's shared monthly cap. A new slot each quarter hour while there is work,
+    // so a week that stops on the 8-minute tick budget resumes on the next timer run.
+    name: 'x-autopilot',
+    every: 'day',
+    fromHour: 8,
+    enabled: (env, now) => autopilotSettings(env) !== null && queueWeek(undefined, now) !== null,
+    slotKey: (env, now = Date.now()) => {
+      const d = new Date(now);
+      const w = queueWeek(undefined, now);
+      return w ? `${w.run}:${phaseAt(now)}:${d.toISOString().slice(11, 13)}${Math.floor(d.getUTCMinutes() / 15)}` : '';
+    },
+    run: runAutopilot,
   },
   {
     // Off (Atlas ruling 22:45 UTC Nov 9): its re-check used oEmbed, which X's robots.txt disallows. See x-lookup.
