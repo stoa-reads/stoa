@@ -58,6 +58,7 @@ You need both the handle and the X user id. `x_handle_checks` and `x_followed` m
 | `x_api_hits`             | `author_id`                                                 |
 | `x_lookup_checks`        | `author_id`                                                 |
 | `x_autopilot_calls`      | `target` on recommender rows (the handle, lowercase)        |
+| `x_autopilot_plans`      | the handle inside `reads` (whole weekly plans go)           |
 
 ```sql
 -- ?1 = X user id, ?2 = handle (compared case-insensitively)
@@ -79,9 +80,13 @@ DELETE FROM x_read_books WHERE post_id IN (SELECT post_id FROM x_reads WHERE aut
 DELETE FROM x_read_calls WHERE post_id IN (SELECT post_id FROM x_reads WHERE author_id = ?1 OR handle = lower(?2));
 DELETE FROM x_reads WHERE author_id = ?1 OR handle = lower(?2);
 DELETE FROM x_autopilot_calls WHERE kind = 'recommender' AND target = lower(?2);
+DELETE FROM x_autopilot_plans WHERE instr(reads, '"target":"' || lower(?2) || '"') > 0;
 ```
 
-The account also has to come out of `src/eval/x-handles.json` (and Theo's sheets in the project folder) through a PR merged the same day.
+Deleting a plan is safe: the autopilot re-plans the week on its next tick, from the calls that are left, so what it
+learned about the account goes with them.
+
+The account also has to come out of `src/eval/x-handles.json` (and Theo's sheets in the project folder) through a PR merged the same day, and out of the autopilot's pool: argmax `node scripts/x-plan.mjs --write` after the bundle change, in the same PR.
 
 ## When adding a table
 

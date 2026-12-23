@@ -38,6 +38,7 @@ public/.collections-prev/
 /src/society-data.js
 /src/x-api.js
 /src/x-autopilot.js
+/src/x-plan-core.js
 /src/x-discover.js
 /src/x-evidence.js
 /src/x-label.js

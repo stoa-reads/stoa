@@ -613,6 +613,15 @@ export const SCHEMA = [
      picks INTEGER NOT NULL DEFAULT 0,
      PRIMARY KEY (run, req_id)
    )`,
+  // The X autopilot's weekly plan (x-autopilot.js weekPlan): what it learned from the finished weeks and the reads it
+  // chose, stored once per week so every tick runs the same plan. reads: handles, book ids, queries; no post ids.
+  `CREATE TABLE IF NOT EXISTS x_autopilot_plans (
+     run TEXT PRIMARY KEY,
+     at INTEGER NOT NULL,
+     runs_learned INTEGER NOT NULL,
+     shares TEXT NOT NULL,
+     reads TEXT NOT NULL
+   )`,
   // X post lookups (x-lookup.js, Atlas 22:45 UTC Nov 9): one row per lookup request, counts and dollars only.
   `CREATE TABLE IF NOT EXISTS x_lookup_calls (
      run TEXT NOT NULL,
