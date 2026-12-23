@@ -8,9 +8,10 @@
 //
 // - On only while wrangler.toml names the run (X_POST_BOOKS_RUN), the posts (X_POST_BOOKS_POSTS, "handle:id" pairs,
 //   at most 4) and a cap for the whole run (X_POST_BOOKS_USD_CAP, at most $0.50), and Grok is on (grok.js).
-// - One request per asked post, ever. Each reserves its share of the cap against Grok's monthly cap and settles to
-//   xAI's own charge, or to that share when xAI gives none. A request is not sent when the run's spend so far plus
-//   its share would pass the cap (Forge, #42).
+// - One request per asked post, ever. Each request reserves everything the run has left (cap minus its spend so far)
+//   against Grok's monthly cap, and settles to xAI's own charge, or to that reserve when xAI gives none. A request is
+//   sent only while what is left covers grok.js WORST_CASE_USD, so no request can take the run past its cap (Forge
+//   and Vera, #42).
 // - Kept, in x_post_book_leads: the id of the post that names the book (req_id 'post:<id>'), title, author, source
 //   (text or image), the asked post's id (url) and the poster's handle. The call's status and cost in x_discover_calls (req_id
 //   'ask:<id>'). Never a post's text or Grok's reply.
@@ -18,7 +19,7 @@
 //
 // The job, this file and the read are removed together once Theo has the lists.
 
-import { grokEnabled, grokModel, grokMonthlyCap } from './grok.js';
+import { WORST_CASE_USD, grokEnabled, grokModel, grokMonthlyCap } from './grok.js';
 import { PROVIDER } from './x-discover.js';
 import { grokParsed } from './x-label.js';
 import { titleKey } from './x-sweep.js';
@@ -128,7 +129,8 @@ export function postBooksSettings(env = {}) {
   if (!RUN.test(run) || !(cap > 0 && cap <= MAX_USD) || !posts.length || posts.length > MAX_POSTS) return null;
   if (posts.some((p) => !HANDLE.test(p.handle) || !ID.test(p.postId) || !postDay(p.postId))) return null;
   if (new Set(posts.map((p) => p.postId)).size !== posts.length) return null;
-  return { run, cap, share: cap / posts.length, posts: posts.map((p) => ({ ...p, reqId: `ask:${p.postId}` })) };
+  if (cap < WORST_CASE_USD) return null;
+  return { run, cap, posts: posts.map((p) => ({ ...p, reqId: `ask:${p.postId}` })) };
 }
 
 export const postBooksEnabled = (env) => postBooksSettings(env) !== null;
@@ -171,11 +173,12 @@ export async function runPostBooks(db, { env, now = Date.now(), fetchImpl = fetc
   for (const p of s.posts) {
     if (await db.first('SELECT 1 AS x FROM x_discover_calls WHERE run = ? AND req_id = ?', [s.run, p.reqId])) continue;
     const spent = await db.first('SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM x_discover_calls WHERE run = ?', [s.run]);
-    if (Number(spent?.usd || 0) + s.share > s.cap + 1e-9) {
+    const left = Math.round((s.cap - Number(spent?.usd || 0)) * 1e6) / 1e6;
+    if (left < WORST_CASE_USD) {
       out.status = 'run_cap';
       break;
     }
-    const id = await reserve(db, PROVIDER, { usd: s.share, maxUsdPerMonth: grokMonthlyCap(env) }, now);
+    const id = await reserve(db, PROVIDER, { usd: left, maxUsdPerMonth: grokMonthlyCap(env) }, now);
     if (!id) {
       out.status = 'over_budget';
       break;
@@ -186,7 +189,7 @@ export async function runPostBooks(db, { env, now = Date.now(), fetchImpl = fetc
       timeoutMs: TIMEOUT_MS,
       ...(sleep ? { sleep } : {}),
     });
-    const charge = Number.isFinite(r.charge_usd) && !r.charge_estimated ? r.charge_usd : s.share;
+    const charge = Number.isFinite(r.charge_usd) && !r.charge_estimated ? r.charge_usd : left;
     await settle(db, id, { usd: charge }, now);
     const parsed = Array.isArray(r.parsed) ? r.parsed : [];
     const status = r.status === 'empty' && parsed.answered === true ? 'ok' : r.status;

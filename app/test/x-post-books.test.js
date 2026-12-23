@@ -66,7 +66,6 @@ const ANSWERS = {
 test('settings: Grok on, a run name, 1 to 4 distinct handle:id posts and a run cap of at most $0.50', () => {
   const s = postBooksSettings(ENV);
   assert.equal(s.run, 'v3-test');
-  assert.equal(s.share, 0.25);
   assert.deepEqual(
     s.posts.map((p) => [p.handle, p.postId, p.reqId]),
     [
@@ -77,6 +76,7 @@ test('settings: Grok on, a run name, 1 to 4 distinct handle:id posts and a run c
   assert.equal(postBooksSettings({ ...ENV, XAI_API_KEY: '' }), null, 'no Grok');
   assert.equal(postBooksSettings({ ...ENV, X_POST_BOOKS_RUN: 'Bad!' }), null);
   assert.equal(postBooksSettings({ ...ENV, X_POST_BOOKS_USD_CAP: '0.51' }), null);
+  assert.equal(postBooksSettings({ ...ENV, X_POST_BOOKS_USD_CAP: '0.3' }), null, 'below one request’s worst case');
   assert.equal(postBooksSettings({ ...ENV, X_POST_BOOKS_POSTS: '' }), null);
   assert.equal(postBooksSettings({ ...ENV, X_POST_BOOKS_POSTS: `bad-handle!:${LENNY}` }), null);
   assert.equal(postBooksSettings({ ...ENV, X_POST_BOOKS_POSTS: 'lennysan:12' }), null, 'not a snowflake id');
@@ -163,7 +163,7 @@ test('the job: one request per asked post, leads kept, spend settled, never aske
   assert.equal(f.sent.length, 2, 'no second request');
 });
 
-test('the job: off without settings; each request reserves its share; an unknown charge settles at the share', async () => {
+test('the job: off without settings; a request reserves what the run has left; an unknown charge settles at it', async () => {
   const { db } = setup();
   assert.deepEqual(await runPostBooks(db, { env: { ...ENV, X_POST_BOOKS_RUN: '' } }), { status: 'disabled' });
   const tight = await runPostBooks(db, {
@@ -229,4 +229,16 @@ test('the job: the run cap holds across requests; a costly first call stops the 
   assert.equal(out.cost_usd, 0.4);
   assert.equal((await runPostBooks(db, { env: ENV, now: T0 + 1, fetchImpl: f.fetchImpl })).status, 'run_cap');
   assert.equal(f.sent.length, 1);
+});
+
+test('the job: a second request goes only while what is left covers one request’s worst case (Vera, #42)', async () => {
+  const { db } = setup();
+  const f = fake(ANSWERS, { cost: 2_000_000_000 });
+  const out = await runPostBooks(db, { env: ENV, now: T0, fetchImpl: f.fetchImpl });
+  assert.equal(out.status, 'run_cap', '$0.30 left is under the $0.35 worst case');
+  assert.equal(f.sent.length, 1);
+  const cheap = fake(ANSWERS, { cost: 100_000_000 });
+  const { db: db2 } = setup();
+  assert.equal((await runPostBooks(db2, { env: ENV, now: T0, fetchImpl: cheap.fetchImpl })).status, 'done');
+  assert.equal(cheap.sent.length, 2, '$0.49 left covers it');
 });
