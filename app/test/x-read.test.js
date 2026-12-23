@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setup } from './helpers.js';
 import { used } from '../src/usage.js';
-import { postIdOf, readLookupUrl, readPost, repliesUrl, storedRead, xReadSettings } from '../src/x-read.js';
+import { bookLines, postIdOf, readLookupUrl, readPost, repliesUrl, storedRead, xReadSettings } from '../src/x-read.js';
 
 const TOKEN = 'test-token-0123456789abcdefghijklmnopqrstuv';
 const POST = '2135465868285157445';
@@ -42,7 +42,7 @@ const LOOKUP = {
 const REPLIES = {
   data: [
     { id: '2135465868285157500', text: `Add The Almanack of Naval Ravikant! ${SECRET_TEXT}`, author_id: '555' },
-    { id: '2135465868285157501', text: 'Great list', author_id: '556' },
+    { id: '2135465868285157501', text: 'Great list! Also:\n1. The Quiet Engine by Mara Lindqvist\n2. Sapiens', author_id: '556' },
     { id: '2135465868285157502', text: 'Algorithms to Live By is the best', author_id: '557' },
   ],
 };
@@ -128,7 +128,10 @@ test('a read: metrics, books from the post and its replies, settled cost; no tex
     ],
   );
   // Nothing of the text is stored.
-  for (const t of ['x_reads', 'x_read_books', 'x_read_calls'])
+  assert.deepEqual(r.unmatched, [
+    { title: 'The Quiet Engine', author: 'Mara Lindqvist', in_post: false, post_id: '2135465868285157501' },
+  ]);
+  for (const t of ['x_reads', 'x_read_books', 'x_read_calls', 'x_read_leads'])
     assert.doesNotMatch(JSON.stringify(await db.all(`SELECT * FROM ${t}`)), /secret|loved|Great list/i, t);
   // A second ask within the hour is answered from D1.
   const again = await readPost(db, POST, { env: ENV, now: NOW + 60_000, fetchImpl: f.fetchImpl });
@@ -223,5 +226,40 @@ test('wrangler.toml turns reads on inside the $50 monthly cap, and the deletion 
   assert.ok(Number(v('X_API_MONTHLY_USD_CAP')) <= 50);
   assert.doesNotMatch(toml, /X_BEARER_TOKEN = /, 'the token is a secret, never a var');
   const doc = readFileSync(new URL('../docs/X-DELETION.md', import.meta.url), 'utf8');
-  for (const t of ['x_reads', 'x_read_books', 'x_read_calls']) assert.match(doc, new RegExp(`DELETE FROM ${t} WHERE`), t);
+  for (const t of ['x_reads', 'x_read_books', 'x_read_calls', 'x_read_leads'])
+    assert.match(doc, new RegExp(`DELETE FROM ${t} WHERE`), t);
+});
+
+test('book-shaped lines: list lines and quoted titles with an author; never a bare quote, a sentence or an over-long title (Forge)', () => {
+  const text = [
+    'My top reads this year:',
+    '1. The Quiet Engine by Mara Lindqvist',
+    '• Working Backwards – Colin Bryar',
+    '- some lowercase thing by nobody',
+    'Loved "Seeing Like a State" by James C. Scott, and "a phrase with no author" too.',
+    'I was moved by Jane Doe at the conference',
+    'Elegant Puzzle by Will Larson',
+    `2. ${'Word '.repeat(17).trim()} by Long Title`,
+    `3. A Fine Title by ${'Name '.repeat(7).trim()}`,
+    `4. ${'x'.repeat(121)} by Short Name`,
+  ].join('\n');
+  assert.deepEqual(bookLines(text), [
+    { title: 'The Quiet Engine', author: 'Mara Lindqvist', line: 1 },
+    { title: 'Working Backwards', author: 'Colin Bryar', line: 2 },
+    { title: 'Seeing Like a State', author: 'James C. Scott', line: 4 },
+    { title: 'Elegant Puzzle', author: 'Will Larson', line: 6 },
+  ]);
+  assert.deepEqual(bookLines('"Just a quoted phrase" was great'), [], 'a bare quoted phrase is not a book');
+});
+
+test('unmatched leads: at most 20 a read, and none for a book already in the catalog', async () => {
+  const { db } = setup();
+  const lookup = structuredClone(LOOKUP);
+  lookup.data[0].text = Array.from({ length: 30 }, (_, i) => `${i + 1}. Made Up Volume ${i + 1} by Ann Author`)
+    .concat(['31. Algorithms to Live By by Brian Christian'])
+    .join('\n');
+  const out = await readPost(db, POST, { env: ENV, now: NOW, fetchImpl: fake({ lookup, replies: {} }).fetchImpl });
+  assert.equal(out.read.unmatched.length, 20);
+  assert.ok(!out.read.unmatched.some((u) => /Algorithms/.test(u.title)));
+  assert.equal(out.read.books[0].book_id, 'algorithms-to-live-by-christian');
 });

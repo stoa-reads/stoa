@@ -556,6 +556,19 @@ export const SCHEMA = [
      at INTEGER NOT NULL,
      PRIMARY KEY (post_id, book_id, source_post_id)
    )`,
+  // Books a read post or reply names that are not in the catalog (Theo's ruling, Forge's guardrails, Dec 23): the
+  // title, author and line index of a book-shaped line, never the line itself. Internal leads, never shown.
+  `CREATE TABLE IF NOT EXISTS x_read_leads (
+     post_id TEXT NOT NULL,
+     source_post_id TEXT NOT NULL,
+     line INTEGER NOT NULL,
+     title TEXT NOT NULL,
+     author TEXT NOT NULL,
+     source TEXT NOT NULL,
+     source_author_id TEXT,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (post_id, source_post_id, line, title)
+   )`,
   // One row per single-post read: the daily limit and the dollars, nothing else.
   `CREATE TABLE IF NOT EXISTS x_read_calls (
      post_id TEXT NOT NULL,

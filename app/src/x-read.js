@@ -15,6 +15,10 @@
 //     handle, date, public metrics, image count, and the catalog books it or a reply names (with that reply's id and
 //     author id). Deletion: docs/X-DELETION.md.
 //   - A post whose only clue is an image is marked needs_image_read; Grok's X read handles those (x-post-books.js).
+//   - Books not in the catalog (Theo's ruling, Forge's guardrails, Dec 23): book-shaped lines only ("Title by Author",
+//     a list line with an author, or a quoted title followed by "by Author"), title at most 16 words and 120
+//     characters, author at most 6 words and 80, 20 at most a read; kept as {title, author, line index} with the post
+//     or reply id, never the line around it. Internal leads, never shown.
 
 import { CATALOG_ROWS } from './catalog-data.js';
 import { MAX_MONTHLY_USD, PROVIDER, USD_PER_POST, catalogMatcher, xApiKeyPresent, xApiMonthlyCap } from './x-api.js';
@@ -31,6 +35,11 @@ export const MAX_DAILY = 200;
 export const REREAD_MS = 60 * 60_000;
 export const RECENT_SEARCH_MS = 7 * 24 * 60 * 60_000;
 export const LIST_LIMIT = 50;
+export const MAX_LEADS = 20;
+const TITLE_WORDS = 16;
+const TITLE_CHARS = 120;
+const AUTHOR_WORDS = 6;
+const AUTHOR_CHARS = 80;
 const TIMEOUT_MS = 20_000;
 const DAY_MS = 24 * 60 * 60_000;
 const ID = /^[0-9]{1,20}$/;
@@ -137,6 +146,81 @@ function textsOf(p) {
   return out.join('\n');
 }
 
+// A name: 1 to 6 words, the first and last capitalised (initials allowed), small particles between.
+const NAME_WORD = /^(?:\p{Lu}[\p{L}'’.-]*|\p{Lu}\.)$/u;
+const PARTICLE = /^(?:de|da|van|von|der|del|la|le|di|du|bin|al|el|y|and|&)$/i;
+function cleanAuthor(a) {
+  const s = String(a)
+    .replace(/[([{].*$/, '')
+    // A sentence ends after a word of two letters or more ("Scott. Next"), never after an initial ("C. Scott").
+    .replace(/(\p{L}{2,})\.\s.*$/u, '$1')
+    .replace(/[\s,;:!?.…"“”'‘’)*_~-]+$/u, '')
+    .replace(/^[\s"“”'‘’*_~-]+/u, '')
+    .trim();
+  const words = s.split(/\s+/).filter(Boolean);
+  if (!words.length || words.length > AUTHOR_WORDS || s.length > AUTHOR_CHARS) return null;
+  if (!NAME_WORD.test(words[0]) || !NAME_WORD.test(words[words.length - 1])) return null;
+  if (!words.every((w) => NAME_WORD.test(w) || PARTICLE.test(w))) return null;
+  return s;
+}
+function cleanTitle(t) {
+  const s = String(t)
+    .replace(/^[\s"“”'‘’*_~📚📖👉•·-]+/u, '')
+    .replace(/[\s"“”'‘’*_~,;:–—-]+$/u, '')
+    .trim();
+  const words = s.split(/\s+/).filter(Boolean);
+  if (!words.length || words.length > TITLE_WORDS || s.length > TITLE_CHARS) return null;
+  if (!/\p{L}/u.test(s) || /https?:|@|#/.test(s)) return null;
+  return s;
+}
+// Title case: most of the title's longer words start with a capital ("The Mom Test", not "This was written").
+function titleCased(t) {
+  const long = String(t)
+    .replace(/["“”]/g, '')
+    .split(/\s+/)
+    .filter((w) => w.replace(/\P{L}/gu, '').length >= 4);
+  return (
+    long.length > 0 &&
+    long.filter((w) => /^\p{Lu}/u.test(w)).length * 2 > long.length &&
+    /^\p{Lu}/u.test(String(t).replace(/^["“]/, ''))
+  );
+}
+const LIST_MARK = /^\s*(?:\d{1,3}[.)]|[-–—•·*▪◦➤→]|\p{Extended_Pictographic}\uFE0F?)\s*/u;
+const QUOTED_BY = /["“]([^"“”]{1,140})["”]\s*,?\s+by\s+([^,;!?()\n]{1,90})/gu;
+
+/**
+ * Book-shaped lines in a text, in memory: a quoted title followed by "by Author" anywhere; and, on a list line (or a
+ * line that is nothing but the pair), "Title by Author" or "Title – Author". Each as { title, author, line }.
+ */
+export function bookLines(text) {
+  const out = [];
+  const lines = String(text || '').split(/\r?\n/);
+  lines.forEach((raw, line) => {
+    let found = false;
+    for (const m of raw.matchAll(QUOTED_BY)) {
+      const title = cleanTitle(m[1]);
+      const author = cleanAuthor(m[2]);
+      if (title && author) {
+        out.push({ title, author, line });
+        found = true;
+      }
+    }
+    if (found) return;
+    const isList = LIST_MARK.test(raw);
+    const body = raw.replace(LIST_MARK, '').trim();
+    const m = /^(.+?)\s+(?:by|–|—|-)\s+(.+)$/u.exec(body);
+    if (!m) return;
+    // A plain sentence ("I was moved by Jane Doe") is not a list line: only a list line, or a short line that is the
+    // pair and nothing else, counts.
+    if (!isList && body.split(/\s+/).length > TITLE_WORDS + AUTHOR_WORDS) return;
+    if (!isList && !titleCased(m[1])) return;
+    const title = cleanTitle(m[1]);
+    const author = cleanAuthor(m[2]);
+    if (title && author) out.push({ title, author, line });
+  });
+  return out;
+}
+
 const numOrNull = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Math.max(0, Math.floor(Number(v))) : null);
 
 /**
@@ -190,6 +274,16 @@ export async function readPost(db, postId, { env = {}, now = Date.now(), fetchIm
   const m = p.public_metrics || {};
   const found = []; // [book_id, source_post_id, source, source_author_id]
   for (const b of match(textsOf(p))) found.push([b, postId, 'post', authorId]);
+  const leads = []; // [title, author, line, source_post_id, source, source_author_id]
+  const addLeads = (text, src, source, srcAuthor) => {
+    for (const l of bookLines(text)) {
+      if (leads.length >= MAX_LEADS) return;
+      if (match(`${l.title} by ${l.author}`).length) continue; // in the catalog: it is a book row above
+      if (leads.some((x) => x[3] === src && x[0].toLowerCase() === l.title.toLowerCase())) continue;
+      leads.push([l.title, l.author, l.line, src, source, srcAuthor]);
+    }
+  };
+  addLeads(textsOf(p), postId, 'post', authorId);
 
   // Replies: one recent search. A failure after sending keeps the worst case, since X may have billed it.
   let repliesRead = 0;
@@ -204,6 +298,7 @@ export async function readPost(db, postId, { env = {}, now = Date.now(), fetchIm
     for (const r of posts) {
       const rAuthor = ID.test(String(r.author_id || '')) ? String(r.author_id) : null;
       for (const b of match(textsOf(r))) found.push([b, String(r.id), 'reply', rAuthor]);
+      addLeads(textsOf(r), String(r.id), 'reply', rAuthor);
     }
   } else {
     repliesStatus = rep.status;
@@ -236,7 +331,14 @@ export async function readPost(db, postId, { env = {}, now = Date.now(), fetchIm
       ],
     ],
     ['DELETE FROM x_read_books WHERE post_id = ?', [postId]],
+    ['DELETE FROM x_read_leads WHERE post_id = ?', [postId]],
   ];
+  for (const [title, author, line, src, source, srcAuthor] of leads)
+    writes.push([
+      `INSERT OR IGNORE INTO x_read_leads (post_id, source_post_id, line, title, author, source, source_author_id, at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [postId, src, line, title, author, source, srcAuthor, now],
+    ]);
   const seen = new Set();
   for (const [book, src, source, srcAuthor] of found) {
     const k = `${book}|${src}`;
@@ -256,6 +358,7 @@ export async function readPost(db, postId, { env = {}, now = Date.now(), fetchIm
 export async function forgetPost(db, postId) {
   await db.batch([
     ['DELETE FROM x_read_books WHERE post_id = ? OR source_post_id = ?', [postId, postId]],
+    ['DELETE FROM x_read_leads WHERE post_id = ? OR source_post_id = ?', [postId, postId]],
     ['DELETE FROM x_reads WHERE post_id = ?', [postId]],
   ]);
 }
@@ -283,6 +386,12 @@ export async function storedRead(db, postId) {
     else e.replies.push(b.source_post_id);
     books.set(b.book_id, e);
   }
+  const unmatched = (
+    await db.all(
+      'SELECT source_post_id, source, title, author FROM x_read_leads WHERE post_id = ? ORDER BY source DESC, source_post_id, line',
+      [postId],
+    )
+  ).map((l) => ({ title: l.title, author: l.author, in_post: l.source === 'post', post_id: l.source_post_id }));
   return {
     post_id: r.post_id,
     url: `https://x.com/${r.handle || 'i'}/status/${r.post_id}`,
@@ -296,6 +405,7 @@ export async function storedRead(db, postId) {
     replies_status: r.replies_status,
     replies_partial: Boolean(r.replies_partial),
     read_at: new Date(Number(r.read_at)).toISOString(),
+    unmatched,
     books: [...books.values()].sort((a, b) => Number(b.in_post) - Number(a.in_post) || b.replies.length - a.replies.length),
   };
 }
