@@ -10,7 +10,7 @@ import { withPathLink, readPaths, pathsFrom, pathsIndexMain, pathMain, pathPath,
 import { readNextShards } from './read-next.mjs';
 import { compareMain, COMPARE_PATH, COMPARE_TITLE, COMPARE_DESCRIPTION, COMPARE_EXTRA } from './compare.mjs';
 import { gradeOf, gradesOn } from './grade.mjs';
-import { modulePreloads } from './module-graph.mjs';
+import { moduleGraph, modulePreloads } from './module-graph.mjs';
 import { brandTitle } from './page-title.mjs';
 import { defaultRecognitionLine, pendingAsOf, houseDate } from './row.mjs';
 import { readAnalysis, defaultUnranked, whyLine, analysisBlock } from './analysis.mjs';
@@ -2995,7 +2995,15 @@ export function build(
     // Discover (DIRECTION §3, first slice): the same search and filters with quick starts and subjects first. /browse stays
     // until the flip (WS-57: nothing goes before its replacement is live).
     if (readingRoom) {
-      const discoverHead = { ...browseHead, title: 'Discover nonfiction books', description: 'Find the best nonfiction books by subject, recency or prize, or search by title and author.', path: '/discover', botm: currentBotm(readBotm(), botmNow())?.month || '' };
+      // Discover's signed-in rows (For you, "Your club is reading") load by dynamic import from site.js, so the browser only
+      // found them once site.js's whole graph had run, then waited one more round trip before their API calls could start
+      // (Discover first-visit watch, Dec 23). Preloading them, minus what search.js and site.js already pull in, takes that trip off.
+      const known = new Set(moduleGraph(['/search.js', '/rec-web/prompts.js', '/site.js']));
+      const signedInRows = moduleGraph(['/my-clubs.js', '/discover-for-you.js'])
+        .filter((p) => !known.has(p))
+        .map((p) => `\n    <link rel="modulepreload" href="${p}" />`)
+        .join('');
+      const discoverHead = { ...browseHead, extra: browseHead.extra + signedInRows, title: 'Discover nonfiction books', description: 'Find the best nonfiction books by subject, recency or prize, or search by title and author.', path: '/discover', botm: currentBotm(readBotm(), botmNow())?.month || '' };
       discoverPage = (cards, asks = []) => `${readingRoomHead(discoverHead)}${readingRoomHeader({ current: 'list' })}${roomBrowseMain({ count, subjects: browseSubjects, map: SUBJECT_OF, discover: true, asks, home: { ...((c) => ({ ...c, feature: featureHtml(c.fans, homeParts()).replace('class="w sec dh-best dh-feat"', 'class="dz-s dh-sec dh-best dh-feat"') }))(discoverCoversFor(topics, { shelved, picks: gPicks, ranking, asOf, cards })), parts: homeParts(), forYouBest: readingRoomDiscover(topics, { shelved, picks: gPicks, ranking, asOf, asData: true }).ranked.slice(0, 10), lists: listPages?.discover || null, ways: discoverWays(topics, { shelved, works: catalog.works, picks: gPicks, ranking, asOf, cards, people: listPages?.discover?.people || [], best: bestNow && bestNow.rows.length >= 5 ? { href: bestPath(bestNow.year), n: bestNow.rows.length } : null }) }, best: bestNow && bestNow.rows.length >= 5 ? { href: bestPath(bestNow.year), label: bestTitle(bestNow.year, bestNow.rows.length, ranking.as_of) } : null })}${readingRoomFooter()}`;
     }
     else files['site/browse/index.html'] = `${galleryHead(browseHead)}${galleryHeader(G_SUBJECTS, '')}${browseMain({ count, subjects: browseSubjects, map: SUBJECT_OF })}${galleryFooter(G_SUBJECTS)}`;
