@@ -380,7 +380,7 @@ function doorTo() {
 
 /**
  * One site, signed out: signing in is the site's own light /login page (the site Worker sends /login there), never
- * the shell drawing its sign-in in place, which was slow (owner, Nov 12). A full page load, carrying the page they were
+ * the shell drawing its sign-in in place, which was slow (Nov 12). A full page load, carrying the page they were
  * on as ?to= when it is a safe path on this site. Only ever called when BASE: stoareads.app, a club's own address
  * (cltbb.com) and ONE_SITE off keep the shell's sign-in exactly as it is.
  */
@@ -1879,7 +1879,7 @@ async function clubSettingsPage(me) {
   const [theClub, nextBook, look, club, lobby, image, readFormat] = await Promise.all([
     clubSection(),
     nextBookSection(),
-    // The club's look is edited only on its own address (owner, Nov 11): stoareads.com's Club settings leaves it out.
+    // The club's look is edited only on its own address (Nov 11): stoareads.com's Club settings leaves it out.
     hosted() ? null : clubLookSection(navigate).catch(() => null),
     api('GET', '/api/club'),
     lobbyMod(),
@@ -1902,7 +1902,7 @@ async function clubSettingsPage(me) {
       ),
       setupAgain(club.setup),
       theClub,
-      // C1 (owner, 23:53 UTC Nov 23 2026): the club's photo or logo on stoareads.com too. Its colours and fonts stay
+      // C1 (23:53 UTC Nov 23 2026): the club's photo or logo on stoareads.com too. Its colours and fonts stay
       // in the full look editor below, on the club's own address only.
       image ? image.clubImageSection(club.club) : null,
       // Public or private: only on a hosted Stoa's own address, where Explore lists public clubs.
