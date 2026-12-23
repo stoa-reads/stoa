@@ -9,9 +9,10 @@
 // - On only while wrangler.toml names the run (X_POST_BOOKS_RUN), the posts (X_POST_BOOKS_POSTS, "handle:id" pairs,
 //   at most 4) and a cap for the whole run (X_POST_BOOKS_USD_CAP, at most $0.50), and Grok is on (grok.js).
 // - One request per asked post, ever. Each reserves its share of the cap against Grok's monthly cap and settles to
-//   xAI's own charge, or to that share when xAI gives none.
+//   xAI's own charge, or to that share when xAI gives none. A request is not sent when the run's spend so far plus
+//   its share would pass the cap (Forge, #42).
 // - Kept, in x_post_book_leads: the id of the post that names the book (req_id 'post:<id>'), title, author, source
-//   (text or image) and the asked post's id (url). The call's status and cost in x_discover_calls (req_id
+//   (text or image), the asked post's id (url) and the poster's handle. The call's status and cost in x_discover_calls (req_id
 //   'ask:<id>'). Never a post's text or Grok's reply.
 // - Read back with GET /api/x-post-books, which answers only a bearer token whose SHA-256 is X_POST_BOOKS_READ_SHA256.
 //
@@ -169,6 +170,11 @@ export async function runPostBooks(db, { env, now = Date.now(), fetchImpl = fetc
   const model = grokModel(env);
   for (const p of s.posts) {
     if (await db.first('SELECT 1 AS x FROM x_discover_calls WHERE run = ? AND req_id = ?', [s.run, p.reqId])) continue;
+    const spent = await db.first('SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM x_discover_calls WHERE run = ?', [s.run]);
+    if (Number(spent?.usd || 0) + s.share > s.cap + 1e-9) {
+      out.status = 'run_cap';
+      break;
+    }
     const id = await reserve(db, PROVIDER, { usd: s.share, maxUsdPerMonth: grokMonthlyCap(env) }, now);
     if (!id) {
       out.status = 'over_budget';
@@ -193,9 +199,23 @@ export async function runPostBooks(db, { env, now = Date.now(), fetchImpl = fetc
     ];
     for (const b of books)
       writes.push([
-        `INSERT OR IGNORE INTO x_post_book_leads (run, req_id, title_key, title, author, source, url, rank, model, prompt, at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [s.run, `post:${b.post_id}`, b.title_key, b.title, b.author, b.source, p.postId, b.rank, model, POST_PROMPT_ID, now],
+        `INSERT OR IGNORE INTO x_post_book_leads
+           (run, req_id, title_key, title, author, source, url, handle, rank, model, prompt, at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          s.run,
+          `post:${b.post_id}`,
+          b.title_key,
+          b.title,
+          b.author,
+          b.source,
+          p.postId,
+          p.handle.toLowerCase(),
+          b.rank,
+          model,
+          POST_PROMPT_ID,
+          now,
+        ],
       ]);
     await db.batch(writes);
     out.posts[p.postId] = { status, books: books.length, matched: books.filter((b) => b.matched).length };

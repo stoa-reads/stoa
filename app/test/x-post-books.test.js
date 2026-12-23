@@ -148,12 +148,12 @@ test('the job: one request per asked post, leads kept, spend settled, never aske
   assert.equal(f.sent.length, 2);
   const rows = await db.all('SELECT * FROM x_post_book_leads WHERE run = ? ORDER BY url, rank', ['v3-test']);
   assert.deepEqual(
-    rows.map((r) => [r.url, r.req_id, r.title, r.author, r.source, r.prompt]),
+    rows.map((r) => [r.url, r.handle, r.req_id, r.title, r.author, r.source, r.prompt]),
     [
-      [LENNY, `post:${LENNY}`, 'The Mom Test', 'Rob Fitzpatrick', 'image', 'x-post-books-v3'],
-      [LENNY, `post:${LENNY}`, 'High Output Management', 'Andrew S. Grove', 'text', 'x-post-books-v3'],
-      [LENNY, 'post:2127000000000000001', 'Nearby Book', 'A. Writer', 'text', 'x-post-books-v3'],
-      [RAVI, `post:${RAVI}`, 'Poor Charlie’s Almanack', null, 'text', 'x-post-books-v3'],
+      [LENNY, 'lennysan', `post:${LENNY}`, 'The Mom Test', 'Rob Fitzpatrick', 'image', 'x-post-books-v3'],
+      [LENNY, 'lennysan', `post:${LENNY}`, 'High Output Management', 'Andrew S. Grove', 'text', 'x-post-books-v3'],
+      [LENNY, 'lennysan', 'post:2127000000000000001', 'Nearby Book', 'A. Writer', 'text', 'x-post-books-v3'],
+      [RAVI, 'readswithravi', `post:${RAVI}`, 'Poor Charlie’s Almanack', null, 'text', 'x-post-books-v3'],
     ],
   );
   assert.equal((await used(db, PROVIDER, T0)).usdThisMonth, 0.24);
@@ -218,4 +218,15 @@ test('the job is scheduled, and wrangler.toml names this run with a cap of at mo
   assert.ok(postBooksSettings(live));
   assert.ok(Number(v('X_POST_BOOKS_USD_CAP')) <= 0.5);
   assert.match(v('X_POST_BOOKS_READ_SHA256'), /^[0-9a-f]{64}$/);
+});
+
+test('the job: the run cap holds across requests; a costly first call stops the second (Forge, #42)', async () => {
+  const { db } = setup();
+  const f = fake(ANSWERS, { cost: 4_000_000_000 });
+  const out = await runPostBooks(db, { env: ENV, now: T0, fetchImpl: f.fetchImpl });
+  assert.equal(out.status, 'run_cap');
+  assert.equal(f.sent.length, 1, 'the second request is never sent');
+  assert.equal(out.cost_usd, 0.4);
+  assert.equal((await runPostBooks(db, { env: ENV, now: T0 + 1, fetchImpl: f.fetchImpl })).status, 'run_cap');
+  assert.equal(f.sent.length, 1);
 });

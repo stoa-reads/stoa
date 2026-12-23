@@ -952,6 +952,8 @@ export const MIGRATIONS = [
      at INTEGER NOT NULL
    )`,
   `CREATE INDEX IF NOT EXISTS sms_asks_at ON sms_asks(at)`,
+  // x-post-books v3: the poster's handle on each lead, so a deletion by account finds its rows (Forge, #42).
+  `ALTER TABLE x_post_book_leads ADD COLUMN handle TEXT`,
 ];
 
 export function d1Adapter(d1) {
