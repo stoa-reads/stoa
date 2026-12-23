@@ -1,6 +1,6 @@
 {
   "repo": "stoa-reads/argmax-books",
-  "commit": "5b8cbfb6962220233a62b35894ac8029c4470b7a",
+  "commit": "bee23919ed6f6f173a94bdee28985edf06975d2b",
   "map": {
     "stoa/app/data/CATALOG-ISBN.json": "data/CATALOG-ISBN.json",
     "stoa/app/data/CATALOG.json": "data/CATALOG.json",
@@ -34,6 +34,7 @@
     "stoa/app/src/search-rerank.js": "src/search-rerank.js",
     "stoa/app/src/society-data.js": "src/society-data.js",
     "stoa/app/src/x-api.js": "src/x-api.js",
+    "stoa/app/src/x-autopilot.js": "src/x-autopilot.js",
     "stoa/app/src/x-discover.js": "src/x-discover.js",
     "stoa/app/src/x-evidence.js": "src/x-evidence.js",
     "stoa/app/src/x-label.js": "src/x-label.js",
@@ -60,6 +61,7 @@
     "stoa/app/test/search-rerank.test.js": "test/search-rerank.test.js",
     "stoa/app/test/tune.test.js": "test/tune.test.js",
     "stoa/app/test/x-api.test.js": "test/x-api.test.js",
+    "stoa/app/test/x-autopilot.test.js": "test/x-autopilot.test.js",
     "stoa/app/test/x-discover.test.js": "test/x-discover.test.js",
     "stoa/app/test/x-evidence.test.js": "test/x-evidence.test.js",
     "stoa/app/test/x-followed-sweep.test.js": "test/x-followed-sweep.test.js",

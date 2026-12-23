@@ -99,6 +99,9 @@ const readFormatMod = once(() => import('./read-format.js'));
 // Kept out: organizers only (first-load budget).
 const keptOutMod = once(() => import('./kept-out.js'));
 const signInWithMod = once(() => import('./sign-in-with.js'));
+// Settings' "Notifications on this device" card (push-card.js): only on stoareads.com, and only when this Stoa can push.
+const pushCardMod = once(() => import('./push-card.js'));
+const smsCardMod = once(() => import('./sms-card.js'));
 const welcomeMod = once(() => import('./welcome.js'));
 const collectionsMod = withPanel(() => import('./collections-view.js'));
 // Home outside a club, the no-club page and the new-club form: with their Discover, reading and Society parts.
@@ -260,6 +263,11 @@ async function signOut() {
   if (BASE) {
     forgetRecent();
     dropDraft();
+    // This device stops getting the account's phone notifications (push-card.js; at most a second).
+    if (config.push)
+      await pushCardMod()
+        .then((m) => m.dropPush())
+        .catch(() => {});
     const f = h('form', { method: 'post', action: '/logout', hidden: true });
     document.body.append(f);
     leave();
@@ -1559,6 +1567,14 @@ function manageSheet(member) {
                 : `Send ${member.name} this link: ${url}`;
             },
           }),
+      config.sms
+        ? choice({
+            icon: icon('talk'),
+            text: 'Phone for texts',
+            detail: 'They confirm by text first.',
+            onclick: () => smsCardMod().then((p) => p.phoneSheet(member)),
+          })
+        : null,
       choice({
         icon: icon('star'),
         text: organizer ? 'Remove as organizer' : 'Make an organizer',
@@ -2233,7 +2249,7 @@ function emailUpdatesCard(m, clubName) {
     return h(
       'section',
       { class: 'card' },
-      h('h2', {}, 'Email updates'),
+      h('h2', {}, 'Notifications'),
       h(
         'p',
         { class: 'muted' },
@@ -2241,36 +2257,33 @@ function emailUpdatesCard(m, clubName) {
       ),
     );
   const prefs = m.emailPrefs || {};
-  const kinds = h(
-    'fieldset',
-    { class: 'email-kinds', disabled: m.emailUpdates === false },
-    h('legend', { class: 'sr-only' }, 'Which emails'),
-    Object.entries(EMAIL_KINDS).map(([kind, label]) =>
-      h(
-        'label',
-        { class: 'check' },
-        h('input', { type: 'checkbox', name: `kind-${kind}`, checked: prefs[kind] !== false }),
-        ` ${label}`,
-      ),
-    ),
-  );
+  // The topics come first and stand alone: they choose what email, this device and texts bring, so turning email off
+  // leaves them live (Juno on #33).
   return form(
     { class: 'card' },
     [
-      h('h2', {}, 'Email updates'),
+      h('h2', {}, 'Notifications'),
+      h('p', { class: 'hint' }, 'Choose what you hear about, by email, on this device and by text.'),
+      h(
+        'fieldset',
+        { class: 'email-kinds' },
+        h('legend', { class: 'sr-only' }, 'What you hear about'),
+        Object.entries(EMAIL_KINDS).map(([kind, label]) =>
+          h(
+            'label',
+            { class: 'check' },
+            h('input', { type: 'checkbox', name: `kind-${kind}`, checked: prefs[kind] !== false }),
+            ` ${label}`,
+          ),
+        ),
+      ),
       h(
         'label',
         { class: 'check' },
-        h('input', {
-          type: 'checkbox',
-          name: 'emailUpdates',
-          checked: m.emailUpdates !== false,
-          onchange: (e) => (kinds.disabled = !e.target.checked),
-        }),
+        h('input', { type: 'checkbox', name: 'emailUpdates', checked: m.emailUpdates !== false }),
         ' ',
         h('strong', {}, `Email me about ${clubName}`),
       ),
-      kinds,
       h(
         'p',
         { class: 'hint' },
@@ -2281,12 +2294,9 @@ function emailUpdatesCard(m, clubName) {
       h('button', { type: 'submit', class: 'secondary' }, 'Save'),
     ],
     async (data, status) => {
-      // With email off the kinds are greyed out (and left out of the form), so keep them as they were.
       await api('PATCH', '/api/me', {
         emailUpdates: Boolean(data.emailUpdates),
-        ...(data.emailUpdates
-          ? { emailPrefs: Object.fromEntries(Object.keys(EMAIL_KINDS).map((k) => [k, Boolean(data[`kind-${k}`])])) }
-          : {}),
+        emailPrefs: Object.fromEntries(Object.keys(EMAIL_KINDS).map((k) => [k, Boolean(data[`kind-${k}`])])),
       });
       status.textContent = 'Saved';
     },
@@ -2345,6 +2355,20 @@ function accountSection(me, lastOrganizer, alone, sl) {
     emailCard(m, Boolean(me.club)),
     sl.passwordCard(m, { route, loadDevices, newPasswordField }),
     me.club ? emailUpdatesCard(m, me.club.name) : null,
+    me.club && BASE && config.push
+      ? (() => {
+          const slot = h('div', { hidden: true });
+          pushCardMod().then((p) => slot.replaceWith(p.pushCard({ config }) || ''));
+          return slot;
+        })()
+      : null,
+    me.club && config.sms
+      ? (() => {
+          const slot = h('div', { hidden: true });
+          smsCardMod().then((p) => slot.replaceWith(p.smsCard({ clubName: me.club.name })));
+          return slot;
+        })()
+      : null,
     me.club && m.countable ? countBooksCard(m, me.club.name) : null,
     (config.providers || []).some((p) => PROVIDER_NAMES[p])
       ? (() => {

@@ -159,12 +159,16 @@ test('in the mode, one of the app’s pages is the shell with its files under /_
     const preloads = [...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]);
     assert.ok(preloads.length >= 20); // the first page's modules; the rest load when first opened (speed, Nov 13 and 14)
     for (const u of preloads) assert.ok(u.startsWith(`${at}/`), u);
-    assert.doesNotMatch(html, /rel="manifest"/);
+    // The app's manifest gives way to stoareads.com's own (Home Screen, for phone notifications on iPhone).
+    assert.deepEqual(
+      [...html.matchAll(/rel="manifest" href="([^"]+)"/g)].map((m) => m[1]),
+      ['/manifest.webmanifest'],
+    );
     // No link to a file is left at the root, where it would be one of the site's own files or nothing.
     // Fonts are the exception: .com's own /fonts/ serves the same files (R3-109).
     const left = [...html.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)]
       .map((m) => m[1])
-      .filter((u) => !/^\/(_app|api|fonts)\//.test(u));
+      .filter((u) => !/^\/(_app|api|fonts)\//.test(u) && u !== '/manifest.webmanifest');
     assert.deepEqual(
       left.filter((u) => /\.[a-z0-9]+(\?|$)/.test(u)),
       [],

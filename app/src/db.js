@@ -507,6 +507,76 @@ export const SCHEMA = [
      at INTEGER NOT NULL,
      PRIMARY KEY (run, req_id, title_key)
    )`,
+  // Leads from the one-off x-post-books job (Dec 22, stoa #36; v3 Dec 23): the books one X post names, with where each came from (the post's text, its
+  // image, or the page it links) and that book's link. Leads only; never the post's or the page's text.
+  `CREATE TABLE IF NOT EXISTS x_post_book_leads (
+     run TEXT NOT NULL,
+     req_id TEXT NOT NULL,
+     title_key TEXT NOT NULL,
+     title TEXT NOT NULL,
+     author TEXT,
+     source TEXT NOT NULL,
+     url TEXT,
+     rank INTEGER NOT NULL,
+     model TEXT NOT NULL,
+     prompt TEXT NOT NULL,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (run, req_id, title_key)
+   )`,
+  // Single-post reads through X's own API (x-read.js, the owner Dec 23): ids, author id and handle, date, public
+  // metrics and counts only, never the post's or a reply's text. Deletion: docs/X-DELETION.md.
+  `CREATE TABLE IF NOT EXISTS x_reads (
+     post_id TEXT PRIMARY KEY,
+     author_id TEXT,
+     handle TEXT,
+     posted_at TEXT,
+     conversation_id TEXT,
+     likes INTEGER,
+     reposts INTEGER,
+     replies INTEGER,
+     quotes INTEGER,
+     bookmarks INTEGER,
+     impressions INTEGER,
+     images INTEGER NOT NULL DEFAULT 0,
+     needs_image_read INTEGER NOT NULL DEFAULT 0,
+     replies_read INTEGER NOT NULL DEFAULT 0,
+     replies_status TEXT,
+     replies_partial INTEGER NOT NULL DEFAULT 0,
+     read_at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS x_reads_read_at ON x_reads(read_at)`,
+  // The catalog books a read post (source 'post') or one of its replies (source 'reply', that reply's id and author
+  // id) names, matched in memory.
+  `CREATE TABLE IF NOT EXISTS x_read_books (
+     post_id TEXT NOT NULL,
+     book_id TEXT NOT NULL,
+     source_post_id TEXT NOT NULL,
+     source TEXT NOT NULL,
+     source_author_id TEXT,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (post_id, book_id, source_post_id)
+   )`,
+  // Books a read post or reply names that are not in the catalog (Theo's ruling, Forge's guardrails, Dec 23): the
+  // title, author and line index of a book-shaped line, never the line itself. Internal leads, never shown.
+  `CREATE TABLE IF NOT EXISTS x_read_leads (
+     post_id TEXT NOT NULL,
+     source_post_id TEXT NOT NULL,
+     line INTEGER NOT NULL,
+     title TEXT NOT NULL,
+     author TEXT NOT NULL,
+     source TEXT NOT NULL,
+     source_author_id TEXT,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (post_id, source_post_id, line, title)
+   )`,
+  // One row per single-post read: the daily limit and the dollars, nothing else.
+  `CREATE TABLE IF NOT EXISTS x_read_calls (
+     post_id TEXT NOT NULL,
+     at INTEGER NOT NULL,
+     status TEXT NOT NULL,
+     cost_usd REAL NOT NULL DEFAULT 0,
+     PRIMARY KEY (post_id, at)
+   )`,
   // X API pilot: one row per recent-search request, counts and dollars only.
   `CREATE TABLE IF NOT EXISTS x_api_calls (
      run TEXT NOT NULL,
@@ -528,6 +598,20 @@ export const SCHEMA = [
      author_id TEXT,
      at INTEGER NOT NULL,
      PRIMARY KEY (post_id, book_id)
+   )`,
+  // X autopilot (x-autopilot.js, argmax docs/x-autopilot.md): one row per queued read the Worker sent, counts and
+  // dollars only. target is a listed handle, a catalog book id, or (recheck) the post id x-read checked.
+  `CREATE TABLE IF NOT EXISTS x_autopilot_calls (
+     run TEXT NOT NULL,
+     req_id TEXT NOT NULL,
+     kind TEXT NOT NULL,
+     target TEXT NOT NULL,
+     at INTEGER NOT NULL,
+     status TEXT NOT NULL,
+     posts_read INTEGER NOT NULL,
+     cost_usd REAL NOT NULL,
+     picks INTEGER NOT NULL DEFAULT 0,
+     PRIMARY KEY (run, req_id)
    )`,
   // X post lookups (x-lookup.js, Atlas 22:45 UTC Nov 9): one row per lookup request, counts and dollars only.
   `CREATE TABLE IF NOT EXISTS x_lookup_calls (
@@ -895,6 +979,49 @@ export const MIGRATIONS = [
      revoked_at INTEGER
    )`,
   `CREATE INDEX IF NOT EXISTS invites_reader ON invites(reader_id, revoked_at)`,
+  // Phone notifications (push.js): each device a reader turned them on for. endpoint is the browser's push service
+  // address for it, p256dh and auth its keys (needed to encrypt for it), session_id the sign-in it was turned on in: once
+  // that session ends (sign-out anywhere, Sign out other devices, expiry) the device gets nothing and is forgotten.
+  // Erased with the account (reader erase).
+  `CREATE TABLE IF NOT EXISTS push_devices (
+     endpoint TEXT PRIMARY KEY,
+     reader_id TEXT NOT NULL,
+     p256dh TEXT NOT NULL,
+     auth TEXT NOT NULL,
+     created_at INTEGER NOT NULL,
+     used_at INTEGER,
+     session_id TEXT
+   )`,
+  `CREATE INDEX IF NOT EXISTS push_devices_reader ON push_devices(reader_id)`,
+  // Text messages (sms.js): one number per membership, 'pending' until it replies YES, 'on', or 'stopped' after
+  // STOP. Deleted with the membership and the club. sms_stops remembers numbers that texted STOP, so Stoa never
+  // asks them again (carriers require honouring it); a YES or START from that number removes it.
+  `CREATE TABLE IF NOT EXISTS sms_numbers (
+     member_id TEXT PRIMARY KEY,
+     club_id TEXT NOT NULL,
+     phone TEXT NOT NULL,
+     status TEXT NOT NULL,
+     asked_at INTEGER,
+     confirmed_at INTEGER,
+     created_at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS sms_numbers_phone ON sms_numbers(phone)`,
+  `CREATE INDEX IF NOT EXISTS sms_numbers_club ON sms_numbers(club_id, status)`,
+  `CREATE TABLE IF NOT EXISTS sms_stops (
+     phone TEXT PRIMARY KEY,
+     at INTEGER NOT NULL
+   )`,
+  // Every "Reply YES" text sent in the last day, for the caps in sms.js (askAllowed). Rows older than a day are
+  // pruned on the next ask, and go with the membership and the club.
+  `CREATE TABLE IF NOT EXISTS sms_asks (
+     club_id TEXT NOT NULL,
+     member_id TEXT NOT NULL,
+     phone TEXT NOT NULL,
+     at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS sms_asks_at ON sms_asks(at)`,
+  // x-post-books v3: the poster's handle on each lead, so a deletion by account finds its rows (Forge, #42).
+  `ALTER TABLE x_post_book_leads ADD COLUMN handle TEXT`,
 ];
 
 export function d1Adapter(d1) {

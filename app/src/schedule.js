@@ -1,6 +1,11 @@
 // The jobs the */15 cron runs besides reminders (jobs.js), and when. Hours are UTC.
 //   - usage-sweep, daily from 04:00: drops provider usage rows older than about 13 months.
 //   - youtube-key, daily from 00:00: one 1-unit call showing whether YouTube accepts the key.
+//   - key-health, daily from 00:00 unless KEY_HEALTH is "off": one free key-status call each to OpenRouter (Jev), Anthropic
+//     and xAI; emails KEY_HEALTH_EMAIL when a key is refused, blocked, unreachable or low (key-health.js). A new
+//     KEY_HEALTH_RUN name runs it again the same day.
+//   - x-autopilot, from 08:00 while X_AUTOPILOT is "on" and argmax's queue (eval/x-queue.json) covers this week: the
+//     reads the planner chose by expected value per dollar, then rechecks of the week's picks (x-autopilot.js).
 //   - youtube, daily from 05:00: approved channels' new uploads and the 30-day re-check (youtube.js).
 //   - jev-eval, from 00:00 while its settings are set: the offline Jev eval bundle, once per run name a quarter
 //     hour, at most MAX_CALLS_PER_TICK calls and 8 minutes each, so a new JEV_EVAL_RUN starts on the next timer run
@@ -48,9 +53,12 @@ import { evidenceSettings, runXEvidence, xEvidenceEnabled } from './x-evidence.j
 import { runXSweep, sweepSlot, xSweepEnabled } from './x-sweep.js';
 import { recheckXApiPosts, runXApi, xApiEnabled, xApiSlot } from './x-api.js';
 import { runXLookup, xLookupEnabled, xLookupSlot } from './x-lookup.js';
+import { postBooksEnabled, postBooksSettings, runPostBooks } from './x-post-books.js';
 import { weeklyEnv } from './x-weekly.js';
+import { autopilotSettings, queueWeek, phaseAt, runAutopilot } from './x-autopilot.js';
 import { runAccountErasure } from './account-delete.js';
 import { runClubCounts } from './club-counts-job.js';
+import { keyHealthEnabled, runKeyHealth } from './key-health.js';
 
 export const JOBS = [
   {
@@ -82,6 +90,16 @@ export const JOBS = [
     run: runQaPassword,
   },
   { name: 'youtube-key', every: 'day', fromHour: 0, enabled: ytKeyPresent, run: checkYouTubeKey },
+  {
+    // KEY_HEALTH_RUN (a deploy var) names an extra slot, so after a key is replaced a new name runs the check on the
+    // next timer run the same day instead of waiting for tomorrow.
+    name: 'key-health',
+    every: 'day',
+    fromHour: 0,
+    enabled: keyHealthEnabled,
+    slotKey: (env) => (typeof env.KEY_HEALTH_RUN === 'string' ? env.KEY_HEALTH_RUN.trim().slice(0, 40) : ''),
+    run: runKeyHealth,
+  },
   { name: 'youtube', every: 'day', fromHour: 5, enabled: ytKeyPresent, run: runYouTube },
   {
     name: 'jev-eval',
@@ -165,12 +183,36 @@ export const JOBS = [
     run: (db, o) => runXSweep(db, { ...o, env: weeklyEnv(o.env, o.now) }),
   },
   {
+    // One-off (x-post-books.js): Grok reads named posters' book posts. One request per asked post, per run name.
+    name: 'x-post-books',
+    every: 'day',
+    fromHour: 0,
+    enabled: postBooksEnabled,
+    slotKey: (env) => postBooksSettings(env)?.run ?? '',
+    run: runPostBooks,
+  },
+  {
     name: 'x-api',
     every: 'day',
     fromHour: 8,
     enabled: xApiEnabled,
     slotKey: xApiSlot,
     run: runXApi,
+  },
+  {
+    // The X autopilot (x-autopilot.js): argmax's weekly queue, reads Monday to Wednesday and rechecks Thursday to
+    // Sunday, from 08:00 UTC, inside the X API's shared monthly cap. A new slot each quarter hour while there is work,
+    // so a week that stops on the 8-minute tick budget resumes on the next timer run.
+    name: 'x-autopilot',
+    every: 'day',
+    fromHour: 8,
+    enabled: (env, now) => autopilotSettings(env) !== null && queueWeek(undefined, now) !== null,
+    slotKey: (env, now = Date.now()) => {
+      const d = new Date(now);
+      const w = queueWeek(undefined, now);
+      return w ? `${w.run}:${phaseAt(now)}:${d.toISOString().slice(11, 13)}${Math.floor(d.getUTCMinutes() / 15)}` : '';
+    },
+    run: runAutopilot,
   },
   {
     // Off (Atlas ruling 22:45 UTC Nov 9): its re-check used oEmbed, which X's robots.txt disallows. See x-lookup.

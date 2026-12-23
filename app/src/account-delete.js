@@ -197,6 +197,7 @@ export const readerEraseWrites = (readerId) => [
   ['DELETE FROM api_keys WHERE reader_id = ?', [readerId]],
   // Invites they made go; one they joined with forgets who used it (it still counts for whoever sent it).
   ['DELETE FROM invites WHERE reader_id = ?', [readerId]],
+  ['DELETE FROM push_devices WHERE reader_id = ?', [readerId]],
   ['UPDATE invites SET used_by = NULL WHERE used_by = ?', [readerId]],
   ['DELETE FROM readers WHERE id = ?', [readerId]],
   ...forgetSignals(readerId),

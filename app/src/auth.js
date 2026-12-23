@@ -125,7 +125,7 @@ export async function createSession(db, memberId, now, request, { authedAt = now
   return token;
 }
 
-const sessionAlive = (s, now) => now - s.last_seen_at < SESSION_IDLE && now - s.created_at < SESSION_LIFETIME;
+export const sessionAlive = (s, now) => now - s.last_seen_at < SESSION_IDLE && now - s.created_at < SESSION_LIFETIME;
 
 /**
  * Whether this request's session is alive and its member is in a club: for the app shell's first paint only
@@ -208,6 +208,7 @@ export async function currentMember(db, request, now) {
   if (!member) return null;
   if (!sessionAlive({ created_at: member.session_created_at, last_seen_at: member.last_seen_at }, now)) {
     await db.run('DELETE FROM sessions WHERE token_hash = ?', [hash]);
+    await db.run('DELETE FROM push_devices WHERE session_id = ?', [sessionId(hash)]);
     return null;
   }
   // Touch the session at most once an hour.

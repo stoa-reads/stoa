@@ -3112,7 +3112,7 @@ border-bottom: 0;
 .email-kinds {
 display: grid;
 gap: var(--s1);
-margin: 0 0 var(--s3) var(--s5);
+margin: 0 0 var(--s3);
 padding: 0;
 border: 0;
 }
