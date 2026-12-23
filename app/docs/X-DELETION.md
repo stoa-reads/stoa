@@ -17,6 +17,9 @@ Deleting real data needs the request itself as the go-ahead: a request from X, o
 | `grok_list_hits`    | `req_id` = `post:<post id>`   |
 | `x_post_book_leads` | `req_id` = `post:<post id>`   |
 | `x_discover_calls`  | `req_id` = `post:<post id>`   |
+| `x_reads`           | `post_id`                     |
+| `x_read_books`      | `post_id`, `source_post_id`   |
+| `x_read_calls`      | `post_id`                     |
 
 ```sql
 DELETE FROM x_posts WHERE post_id = ?1;
@@ -29,6 +32,9 @@ DELETE FROM grok_list_hits WHERE req_id = 'post:' || ?1;
 DELETE FROM x_post_book_leads WHERE req_id = 'post:' || ?1;
 DELETE FROM x_discover_calls WHERE req_id IN ('post:' || ?1, 'ask:' || ?1);
 DELETE FROM x_post_book_leads WHERE url = ?1;
+DELETE FROM x_read_books WHERE post_id = ?1 OR source_post_id = ?1;
+DELETE FROM x_reads WHERE post_id = ?1;
+DELETE FROM x_read_calls WHERE post_id = ?1;
 ```
 
 ## By account (a person, or X, asks us to remove an account)
@@ -41,6 +47,8 @@ You need both the handle and the X user id. `x_handle_checks` and `x_followed` m
 | `x_handle_checks`        | `x_user_id`, `handle`                                       |
 | `grok_handle_candidates` | `handle` (Grok's suggestion for a person; it holds no X id) |
 | `x_post_book_leads`      | `handle` (lowercase)                                        |
+| `x_reads`                | `author_id`, `handle` (lowercase)                           |
+| `x_read_books`           | `source_author_id`, and the rows of that account's reads    |
 | `x_posts`                | `author` (the handle)                                       |
 | `x_api_hits`             | `author_id`                                                 |
 | `x_lookup_checks`        | `author_id`                                                 |
@@ -57,6 +65,10 @@ DELETE FROM x_followed WHERE x_user_id = ?1 OR lower(handle) = lower(?2);
 DELETE FROM x_handle_checks WHERE x_user_id = ?1 OR lower(handle) = lower(?2);
 DELETE FROM grok_handle_candidates WHERE lower(handle) = lower(?2);
 DELETE FROM x_post_book_leads WHERE handle = lower(?2);
+DELETE FROM x_read_books WHERE source_author_id = ?1;
+DELETE FROM x_read_books WHERE post_id IN (SELECT post_id FROM x_reads WHERE author_id = ?1 OR handle = lower(?2));
+DELETE FROM x_read_calls WHERE post_id IN (SELECT post_id FROM x_reads WHERE author_id = ?1 OR handle = lower(?2));
+DELETE FROM x_reads WHERE author_id = ?1 OR handle = lower(?2);
 ```
 
 The account also has to come out of `src/eval/x-handles.json` (and Theo's sheets in the project folder) through a PR merged the same day.
