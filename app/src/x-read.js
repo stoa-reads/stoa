@@ -213,7 +213,8 @@ export function bookLines(text) {
     // A plain sentence ("I was moved by Jane Doe") is not a list line: only a list line, or a short line that is the
     // pair and nothing else, counts.
     if (!isList && body.split(/\s+/).length > TITLE_WORDS + AUTHOR_WORDS) return;
-    if (!isList && !titleCased(m[1])) return;
+    // A title is title-cased on any line, list or not (Vera: "- I honestly hate this new update by Elon Musk").
+    if (!titleCased(m[1])) return;
     const title = cleanTitle(m[1]);
     const author = cleanAuthor(m[2]);
     if (title && author) out.push({ title, author, line });

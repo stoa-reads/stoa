@@ -250,6 +250,14 @@ test('book-shaped lines: list lines and quoted titles with an author; never a ba
     { title: 'Elegant Puzzle', author: 'Will Larson', line: 6 },
   ]);
   assert.deepEqual(bookLines('"Just a quoted phrase" was great'), [], 'a bare quoted phrase is not a book');
+  for (const line of [
+    '- I honestly hate this new update by Elon Musk',
+    '• call me at five by Jane Doe',
+    '2) my startup failed because of bad hiring – Sam Altman',
+    '- DM me your email by Friday',
+  ])
+    assert.deepEqual(bookLines(line), [], line);
+  assert.deepEqual(bookLines('- Build – Tony Fadell'), [{ title: 'Build', author: 'Tony Fadell', line: 0 }]);
 });
 
 test('unmatched leads: at most 20 a read, and none for a book already in the catalog', async () => {
