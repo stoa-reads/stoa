@@ -115,7 +115,7 @@ X_API_MONTHLY_USD_CAP = "50"
 X_READ = "on"
 X_READ_MAX_REPLIES = "50"
 X_READ_DAILY_MAX = "40"
-X_READ_SHA256 = "d73ed264a10fe448a206acf414ca3c28984e38b89c1e95198fa71d2e062068cc"
+X_READ_SHA256 = "ed615e60a5c9463c3742f60d79a518877cf6d852670fb6e8ab8e4f9dde733e09"
 # The X autopilot (src/x-autopilot.js, argmax docs/x-autopilot.md): each week the Worker runs only the reads argmax's
 # planner queued (eval/x-queue.json, pinned by private.lock.json), chosen by expected value per dollar, inside the
 # monthly cap above and X_AUTOPILOT_WEEK_USD a week (never above 15). Rechecks use X_READ. Results at
