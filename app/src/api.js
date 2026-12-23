@@ -19,6 +19,8 @@ import { handleBrand } from './brand.js';
 import { handleSignup, siteUrl } from './signup.js';
 import { handleInvites } from './invites.js';
 import { handlePostBooks } from './x-post-books.js';
+import { handleXRead } from './x-read.js';
+import { xApiKeyPresent } from './x-api.js';
 import { handleNewsletter } from './newsletter.js';
 import { enabledProviders, handleOAuth } from './oauth.js';
 import { SESSION_COOKIE, clearedCookie, readCookie, sha256 } from './auth.js';
@@ -250,6 +252,8 @@ async function route(request, db, ctx) {
         modelKeys: await lastKeyHealth(db),
         // Whether the Google Books key is set (cover-isbn.js): yes or no only, never any of its value.
         googleBooksKey: Boolean(ctx.env?.GOOGLE_BOOKS_API_KEY),
+        // Whether the X API token is set (never its value), so a missing secret shows before a read fails.
+        xApiKey: xApiKeyPresent(ctx.env || {}),
       });
     }
     if (path === '/api/config' && method === 'GET') return json(config(ctx.env));
@@ -280,6 +284,8 @@ async function route(request, db, ctx) {
     // One-off read of x-post-books leads, behind a bearer token; removed with the job.
     const postBooks = await handlePostBooks(request, db, { ...ctx, json });
     if (postBooks) return postBooks;
+    const xRead = await handleXRead(request, db, { ...ctx, json });
+    if (xRead) return xRead;
     const accounts = await handleAccounts(request, db, { ...ctx, json });
     if (accounts) return accounts;
     const explore = await handleExplore(request, db, { ...ctx, json });

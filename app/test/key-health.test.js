@@ -79,6 +79,21 @@ test('xAI: a blocked key or team counts as blocked', async () => {
   assert.equal((await checkProvider(spec('xai'), env, async () => reply(200, { api_key_disabled: true }))).status, 'blocked');
 });
 
+test('X: the app’s usage endpoint with the bearer token; refused and no credit count as trouble', async () => {
+  let seen;
+  const env = { X_BEARER_TOKEN: KEY };
+  const ok = await checkProvider(spec('x'), env, async (url, init) => ((seen = { url, init }), reply(200, { data: {} })));
+  assert.equal(seen.url, 'https://api.x.com/2/usage/tweets');
+  assert.equal(seen.init.headers.authorization, `Bearer ${KEY}`);
+  assert.equal(ok.status, 'ok');
+  assert.equal((await checkProvider(spec('x'), env, async () => reply(401))).status, 'invalid');
+  assert.equal((await checkProvider(spec('x'), env, async () => reply(402))).status, 'no_credit');
+  assert.equal(
+    alertText([{ provider: 'x', status: 'no_credit', http: 402 }], 't').includes('X API: the account is out of credit'),
+    true,
+  );
+});
+
 test('runKeyHealth emails once on trouble, never the key', async () => {
   const sent = [];
   const fetchImpl = async (url, init) => {
@@ -103,6 +118,7 @@ test('runKeyHealth emails once on trouble, never the key', async () => {
       ['jev', 'invalid'],
       ['anthropic', 'ok'],
       ['xai', 'absent'],
+      ['x', 'absent'],
     ],
   );
   assert.equal(sent.length, 1);
