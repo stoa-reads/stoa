@@ -785,7 +785,7 @@ export const MIGRATIONS = [
   // How a club chooses its next book: 'organizer' (members pitch, an organizer picks) or NULL, which
   // means members vote (books.js).
   `ALTER TABLE clubs ADD COLUMN pick_mode TEXT`,
-  // How the club reads (Seph 13:21Z Dec 9 2026): 'own', each member reads a book of their own and the club meets to
+  // How the club reads (owner 13:21Z Dec 9 2026): 'own', each member reads a book of their own and the club meets to
   // talk about them (rounds.js), or NULL, one book together. Only sets what the pick sheet and Home offer first.
   `ALTER TABLE clubs ADD COLUMN read_format TEXT`,
   // A member's rating of their own "Your own pick" book, 1-5 whole laurels (rounds.js). On the pick row, so every

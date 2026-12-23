@@ -1,5 +1,5 @@
 // SPEC-SCHEDULING-VENN S5: polls by days and parts of the day. Venn's "parts" layout is an options poll whose every
-// option is exactly one part of one day in the poll's zone (sephmard/venn public/core.js DAY_PARTS): members mark the
+// option is exactly one part of one day in the poll's zone (Venn's public/core.js DAY_PARTS): members mark the
 // mornings, afternoons or evenings they're free. Shared by the form (public/gatherings.js) and the server
 // (src/gatherings.js), so both agree on what a part is.
 

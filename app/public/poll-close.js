@@ -2,8 +2,8 @@
 // earliest proposed time if that's sooner, on the hour, kept between an hour and 30 days from now (Venn's own limits). The form
 // shows it and the server uses it (src/poll-deadline.js), so the two never disagree.
 
-// On a club's own address (cltbb.com), the "Answers close" field and the organizer's two poll emails wait for Seph like
-// every other change there (Juno, 16:07 UTC Nov 14). Seph said yes on cltbb card 2 (20:03 UTC Nov 14), so it's on
+// On a club's own address (cltbb.com), the "Answers close" field and the organizer's two poll emails wait for the owner like
+// every other change there (Juno, 16:07 UTC Nov 14). The owner said yes on cltbb card 2 (20:03 UTC Nov 14), so it's on
 // there too. The past-times rule and "No date found" apply everywhere.
 export const POLL_CLOSE_ON_CLUB_SITES = true;
 

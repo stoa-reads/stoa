@@ -12,7 +12,7 @@
 // The path rule (every address has one owner):
 //   A  the site's own pages: everything not below. Never forwarded.
 //   B  the app's own pages (sign-in, settings, welcome, profiles…): the app's shell. The app's own 404 decides which
-//      addresses are real pages (stoareads-app public/routes.js oneSitePage); a 404 falls back to the site.
+//      addresses are real pages (app/public/routes.js oneSitePage); a 404 falls back to the site.
 //   C  club pages, /clubs and /clubs/… (and the shell's /club): the app's shell. Without the mode they get a 302 to stoareads.app.
 //   D  the app's files, /_app/…: from the app. Nothing else on the site lives under that prefix.
 //   E  /api/…: the whole API in the mode (the app refuses by name what stoareads.com may not reach); the short
@@ -24,7 +24,7 @@
 
 export const ONE_SITE_HEADER = 'x-stoa-one-site';
 export const CANARY_COOKIE = 'stoa_one';
-/** The app's session cookie (stoareads-app src/auth.js). Only its presence is read here, never its value. */
+/** The app's session cookie (app/src/auth.js). Only its presence is read here, never its value. */
 export const SESSION_COOKIE = 'stoa_session';
 /** On every /api answer in the mode, so the page knows it (site.js: Clubs in the header). Never read by the app. */
 export const ONE_SITE_MARK = 'x-stoa-one';
@@ -37,7 +37,7 @@ export const CANARY_PATH = '/_one';
 export const ONE_OFF_COOKIE = 'stoa_one_off';
 /** The readable mirror of stoa_one (session-state.js keeps .app links on this site while it is set). Grants nothing. */
 export const ONE_ON_COOKIE = 'stoa_one_on';
-/** "This browser has signed in on stoareads.com before" (stoareads-app site-session.js SEEN_COOKIE). Presence only. */
+/** "This browser has signed in on stoareads.com before" (the app site-session.js SEEN_COOKIE). Presence only. */
 export const SEEN_COOKIE = 'stoa_seen';
 /** The app's origin, for the canary's hop through its /_one. */
 const APP_ORIGIN = 'https://stoareads.app';

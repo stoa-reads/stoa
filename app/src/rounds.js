@@ -12,7 +12,7 @@
 //   GET    /api/club/round?gathering=:gid  member: the club's latest round for that gathering, open or ended, or null
 //   PUT    /api/club/rounds/:id/shareback  member: { body } what they'd tell the club, once the club has met (B6)
 //   DELETE /api/club/rounds/:id/shareback  member: their share-back, really deleted
-//   PUT    /api/club/rounds/:id/rating     member: { rating: 1-5 } their laurels for their own pick (Seph, Dec 9)
+//   PUT    /api/club/rounds/:id/rating     member: { rating: 1-5 } their laurels for their own pick (owner, Dec 9)
 //   DELETE /api/club/rounds/:id/rating     member: takes their rating off
 //
 // Who sees what is decided here, in roundView, and nowhere else. A pick shows to the club only while its member has

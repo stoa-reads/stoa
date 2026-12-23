@@ -1,6 +1,6 @@
 // Discover's three doors in the app shell (SPEC-DISCOVER-SYSTEM §10.1): the search icon and its sheet on every page,
 // the desktop Discover dropdown, and Ways in plus Subjects for /discover and home. The pieces themselves are the shared
-// ones in public/discover/ (copied from stoareads-website, never edited here); this file only places them and maps
+// ones in public/discover/ (copied from the repo root, never edited here); this file only places them and maps
 // their links into the app.
 //
 // Links (Juno, 18:04 UTC Nov 9): Stoa's best and New and worth reading open the app's /discover with filters; genres and subjects (/subject/) open on stoareads.com;
@@ -425,7 +425,7 @@ const FOR_YOU =
   '<li><a href="/for-you"><span class="wi-l">For you</span><span class="wi-d">Picked from what you’ve read and rated.</span></a></li>';
 
 /**
- * Discover's "By topic" (site #698, Seph 13:18 UTC Nov 23): .com's topic lists in Ways in's own list style, then
+ * Discover's "By topic" (site #698, owner 13:18 UTC Nov 23): .com's topic lists in Ways in's own list style, then
  * "All lists" (stoareads.com/best). Nothing until a topic list ships.
  */
 const escT = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

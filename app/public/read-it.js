@@ -21,7 +21,7 @@ const SAVED_MS = 4000;
 
 /** The row once read: "Read", or "Read," with your five laurels, then "(only you)". "Read," and the laurels never part,
  *  nor "(only you)", so a narrow slot (a 150 px Society card at 320) breaks only between them: two lines at most, flush
- *  left (Seph's P1 on .com's rated rows, site #653). The laurels are fixed-size SVGs, so the line is its full width
+ *  left (the owner's P1 on .com's rated rows, site #653). The laurels are fixed-size SVGs, so the line is its full width
  *  from the first paint. A member's rating is laurels everywhere, never a star glyph; where it must be plain text it is
  *  its words, "Saved: Loved it" (R3-99). */
 export const readLine = (rating) =>
@@ -126,7 +126,7 @@ export function readIt(
       return;
     }
     // On a narrow cover card the rated state is one line, the check and the rating's words ("Loved it"), level with
-    // the unrated cards beside it (Seph's iPhone, 23:13Z Nov 23; site #708). The full wording stays in the name and title.
+    // the unrated cards beside it (the owner's iPhone, 23:13Z Nov 23; site #708). The full wording stays in the name and title.
     const line = r
       ? h(
           'button',

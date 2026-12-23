@@ -67,7 +67,7 @@ export const setInviteOnly = (on) => (INVITE_ONLY_ON = Boolean(on));
 export const inviteOnlyOn = () => INVITE_ONLY_ON;
 /** Invite-only Stoa's two lines (Juno, Dec 2): under a Sign in that a sign-up prompt becomes, and in place of "New here?
  * Create free account". Plain text, no link: only a member's invite link makes an account. One wording for the site and
- * the app (stoareads-app public/invite-copy.js holds the same two strings). */
+ * the app (app/public/invite-copy.js holds the same two strings). */
 export const INVITE_LINE = 'Have an invite? Open the link you were sent to join.';
 export const INVITE_NEW_HERE = 'New here? Stoa is invite-only for now. Open the invite link a member sent you.';
 

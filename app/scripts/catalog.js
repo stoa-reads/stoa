@@ -45,7 +45,7 @@ export const CATALOG_ROWS = ${JSON.stringify(data.rows)};
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = new URL('src/catalog-data.js', root);
-  // Re-vendor from the site's published file (stoareads-website site/app-books.json, or a download of
+  // Re-vendor from the site's published file (site/app-books.json, or a download of
   // stoareads.com/app-books.json): `node scripts/catalog.js --from <path>`. It is checked before it is kept.
   const from = process.argv.indexOf('--from');
   if (from > 0) {

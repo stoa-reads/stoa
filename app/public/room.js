@@ -2,7 +2,7 @@
 // a book, Home is that book: where everyone is in it, the questions for the next gathering in vote order, and one
 // spoiler-safe stream of talk (talk.js threadSection with spoilerSafe). Loaded with a club's pages, never on first load.
 //
-// Progress is the same number as Reading now on My Shelf. Each member chooses once whether their club sees it (Seph,
+// Progress is the same number as Reading now on My Shelf. Each member chooses once whether their club sees it (the owner,
 // 15:45Z Nov 28); until then the club only sees that they haven't said yet. Nothing here leaves the club.
 
 import { h, api, avatar } from './ui.js';
@@ -492,7 +492,7 @@ export function readingRoom(session, data, { clubName, timeZone }) {
 const ordinal = (n) => `${n}${[11, 12, 13].includes(n % 100) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
 
 /**
- * The club ranking, always on Club Home (Seph 16:15Z Nov 29): the top of the standing with each book's club rating, and
+ * The club ranking, always on Club Home (owner 16:15Z Nov 29): the top of the standing with each book's club rating, and
  * the way to the full list. Before the standing shows (fewer than three have ranked), the invitation to rank.
  */
 export function rankingSection() {
@@ -810,7 +810,7 @@ export function revealSection(session) {
 }
 
 /**
- * The meeting brief (Seph 16:21Z Nov 29): one page for whoever runs the gathering, read on a phone at the table or
+ * The meeting brief (owner 16:21Z Nov 29): one page for whoever runs the gathering, read on a phone at the table or
  * printed. /gatherings/:id?brief. The questions in vote order, where everyone is (those who share), the reading goal,
  * who's coming and the reveal's state, with nothing to tap but Print and the way back.
  */

@@ -1,4 +1,4 @@
-// Collection, prize and Best of pages (queue item 6), copied byte-identical from stoareads-website so both sites draw
+// Collection, prize and Best of pages (queue item 6), copied byte-identical from the repo root so both sites draw
 // the same page from the same rows. Edit them there, never here: shared/collections/ (the renderers, their styles and
 // the prize hosts) and the rows.json .com's build commits beside each page it draws (site/collection/<id>/,
 // site/prize/<slug>/, site/best/<year>/).

@@ -151,7 +151,7 @@ Multi-club per deployment, a question bank for discussions, Slack/Discord/WhatsA
 
 ## 5. Scheduling with venn.day
 
-Scheduling is not rebuilt in Stoa. It uses **[Venn](https://github.com/sephmard/venn)** (venn.day), an open source, no-account scheduling poll app, through its JSON API. Stoa works with the hosted venn.day by default, and a self-hoster can point it at their own Venn with one setting (`VENN_URL`).
+Scheduling is not rebuilt in Stoa. It uses **[Venn](https://venn.day)** (venn.day), an open source, no-account scheduling poll app, through its JSON API. Stoa works with the hosted venn.day by default, and a self-hoster can point it at their own Venn with one setting (`VENN_URL`).
 
 **Flow**
 

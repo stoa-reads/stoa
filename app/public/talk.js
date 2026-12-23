@@ -185,7 +185,7 @@ document.addEventListener('click', (e) => {
 
 /** Your club sees your rating: said once beside every place a member rates a club book. */
 export const CLUB_SEES = 'Your club sees your rating.';
-/** A sealed book's rating: the club sees it at the reveal (Seph, Nov 21: "I want it to be surprise"). */
+/** A sealed book's rating: the club sees it at the reveal (owner, Nov 21: "I want it to be surprise"). */
 export const CLUB_SEES_AT_REVEAL = 'Your club sees your rating at the reveal.';
 /** A sealed book's one line, on the wall and the shelf sheet. */
 export const SEALED_LINE = 'Ratings sealed until the reveal';
@@ -297,7 +297,7 @@ function revealMoment(data, me, book) {
 }
 
 /**
- * Each member's rating of a club book, highest first, yours marked: "How we rated it" (Seph, Nov 21). Only members of
+ * Each member's rating of a club book, highest first, yours marked: "How we rated it" (owner, Nov 21). Only members of
  * the club ever get these (GET /api/books/:id/reviews checks it), and they come from the club's own reviews, never a
  * reader's private shelf rating. Null when nobody has rated it.
  */

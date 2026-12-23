@@ -893,7 +893,7 @@ export async function handleGatherings(request, db, { json, env = {}, now: clock
           noReply: invited.filter((m) => !answered.has(m.member_id)).map(person),
           attended: attended.map(person),
           myRsvp: rsvps.find((r) => r.member_id === me.id)?.answer ?? null,
-          // "Rate the book before we meet" on the page's steps (Seph, Dec 20): whether you have, and if it's sealed.
+          // "Rate the book before we meet" on the page's steps (owner, Dec 20): whether you have, and if it's sealed.
           ...(g.book_id ? await myBookRating(db, g.book_id, me.id) : {}),
           ...(pollAnswers ? { pollAnswers } : {}),
           ...(pollRanked ? { pollRanked } : {}),

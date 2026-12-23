@@ -541,7 +541,7 @@ const rowLine = (b) => {
 /**
  * The site's list row in the app (UX audit 2 PA8, after DZ-5 S7): a 64 px cover, the title, the author, one line of
  * lead or proof (2 lines at most). Want to read and I've read it are icon and words at every width, under the text
- * (R3-78, Seph 16:00 Nov 15). The bookmark fills and reads Saved once the book is yours.
+ * (R3-78, owner 16:00 Nov 15). The bookmark fills and reads Saved once the book is yours.
  */
 function listRow(book, mine, open, { surface, onChange }) {
   const had = mine.get(keyOf(book));

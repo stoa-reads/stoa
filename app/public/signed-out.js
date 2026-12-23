@@ -267,7 +267,7 @@ function hostedWelcome() {
 
 /** On a club's own address: the account here is the person's Stoa account, there too. */
 function oneAccount() {
-  // C-1 (Seph, 20:09 UTC Nov 13): the one site is stoareads.com, so the club's door names it, not stoareads.app.
+  // C-1 (owner, 20:09 UTC Nov 13): the one site is stoareads.com, so the club's door names it, not stoareads.app.
   const site = config.site || config.home.app;
   return h(
     'p',
@@ -1392,7 +1392,7 @@ export async function joinPage(code, me = null) {
 
 /**
  * Joining reads the same from either door (PROPOSAL-CLUBS-CONNECTED item 3): "Join the club", email required with one
- * help line, Google where it's set up. On a club's own address (cltbb.com) it waits for Seph's yes: set this true then.
+ * help line, Google where it's set up. On a club's own address (cltbb.com) it waits for the owner's yes: set this true then.
  */
 const SAME_JOIN_ON_CLUB_SITES = true;
 const sameJoin = () => (SAME_JOIN_ON_CLUB_SITES || !config.home) && Boolean(config.email);
