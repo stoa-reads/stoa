@@ -1,4 +1,4 @@
-// For you rotation (Seph, 18:59 UTC Nov 8: "The "for you" should also rotate for users").
+// For you rotation (the owner, 18:59 UTC Nov 8: "The "for you" should also rotate for users").
 //
 // The reader's ranked list (recommend() in mode 'personal', already MMR-diversified) goes in; the day's set
 // comes out. Pure and deterministic: no model, no network, no clock. The caller passes the day.
