@@ -523,6 +523,60 @@ export const SCHEMA = [
      at INTEGER NOT NULL,
      PRIMARY KEY (run, req_id, title_key)
    )`,
+  // Single-post reads through X's own API (x-read.js, the owner Dec 23): ids, author id and handle, date, public
+  // metrics and counts only, never the post's or a reply's text. Deletion: docs/X-DELETION.md.
+  `CREATE TABLE IF NOT EXISTS x_reads (
+     post_id TEXT PRIMARY KEY,
+     author_id TEXT,
+     handle TEXT,
+     posted_at TEXT,
+     conversation_id TEXT,
+     likes INTEGER,
+     reposts INTEGER,
+     replies INTEGER,
+     quotes INTEGER,
+     bookmarks INTEGER,
+     impressions INTEGER,
+     images INTEGER NOT NULL DEFAULT 0,
+     needs_image_read INTEGER NOT NULL DEFAULT 0,
+     replies_read INTEGER NOT NULL DEFAULT 0,
+     replies_status TEXT,
+     replies_partial INTEGER NOT NULL DEFAULT 0,
+     read_at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS x_reads_read_at ON x_reads(read_at)`,
+  // The catalog books a read post (source 'post') or one of its replies (source 'reply', that reply's id and author
+  // id) names, matched in memory.
+  `CREATE TABLE IF NOT EXISTS x_read_books (
+     post_id TEXT NOT NULL,
+     book_id TEXT NOT NULL,
+     source_post_id TEXT NOT NULL,
+     source TEXT NOT NULL,
+     source_author_id TEXT,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (post_id, book_id, source_post_id)
+   )`,
+  // Books a read post or reply names that are not in the catalog (Theo's ruling, Forge's guardrails, Dec 23): the
+  // title, author and line index of a book-shaped line, never the line itself. Internal leads, never shown.
+  `CREATE TABLE IF NOT EXISTS x_read_leads (
+     post_id TEXT NOT NULL,
+     source_post_id TEXT NOT NULL,
+     line INTEGER NOT NULL,
+     title TEXT NOT NULL,
+     author TEXT NOT NULL,
+     source TEXT NOT NULL,
+     source_author_id TEXT,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (post_id, source_post_id, line, title)
+   )`,
+  // One row per single-post read: the daily limit and the dollars, nothing else.
+  `CREATE TABLE IF NOT EXISTS x_read_calls (
+     post_id TEXT NOT NULL,
+     at INTEGER NOT NULL,
+     status TEXT NOT NULL,
+     cost_usd REAL NOT NULL DEFAULT 0,
+     PRIMARY KEY (post_id, at)
+   )`,
   // X API pilot: one row per recent-search request, counts and dollars only.
   `CREATE TABLE IF NOT EXISTS x_api_calls (
      run TEXT NOT NULL,

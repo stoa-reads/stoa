@@ -3,6 +3,8 @@
 //   - jev (OpenRouter, JEV_API_KEY_OPENROUTER): GET /api/v1/key, which also gives the key's spend limit left.
 //   - anthropic (Ask Stoa, ANTHROPIC_API_KEY): GET /v1/models?limit=1.
 //   - xai (Grok, XAI_API_KEY): GET /v1/api-key, which says whether the key or its team is blocked.
+//   - x (X's own API, X_BEARER_TOKEN; standing since Dec 23): GET /2/usage/tweets, the app's own usage, which reads
+//     no post and so is not billed as one. 401/403 is a refused token and 402 no credit, as for the others.
 // A provider whose key isn't set is "absent" and makes no call. The result keeps the provider, its status and, for
 // OpenRouter, dollars left; never a key, a key label or a reply body. When any key is invalid, blocked, unreachable or
 // low on credit, one email goes to KEY_HEALTH_EMAIL (a Worker var), at most once a day because the job runs daily.
@@ -42,6 +44,12 @@ export const PROVIDERS = [
     request: (key) => ['https://api.x.ai/v1/api-key', { headers: { authorization: `Bearer ${key}` } }],
     read: (body) => (body?.api_key_blocked || body?.api_key_disabled || body?.team_blocked ? { blocked: true } : {}),
   },
+  {
+    provider: 'x',
+    secret: 'X_BEARER_TOKEN',
+    request: (key) => ['https://api.x.com/2/usage/tweets', { headers: { authorization: `Bearer ${key}` } }],
+    read: () => ({}),
+  },
 ];
 
 /** The dollars-left floor under which OpenRouter counts as low (KEY_HEALTH_LOW_USD, or $10). */
@@ -77,7 +85,7 @@ export async function checkProvider(spec, env, fetchImpl = fetch) {
 
 export const OK_STATUSES = new Set(['ok', 'absent']);
 
-const LABEL = { jev: 'Jev (OpenRouter)', anthropic: 'Claude (Anthropic)', xai: 'Grok (xAI)' };
+const LABEL = { jev: 'Jev (OpenRouter)', anthropic: 'Claude (Anthropic)', xai: 'Grok (xAI)', x: 'X API' };
 const MEANING = {
   invalid: 'the key was refused. It may have been revoked or rotated.',
   blocked: 'the key or its team is blocked.',
