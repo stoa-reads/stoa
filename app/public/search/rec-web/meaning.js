@@ -15,7 +15,7 @@ export const MEANING = Object.freeze({
   kind: 'like',
   detail: 'meaning',
   scoreFloor: 0.5, // the farthest of the k rows scores 0.5, the nearest 1
-  // The search box's fill (meaning-0.3; Seph's "Ship it" 21:44 UTC Nov 14 on sprint-6/meaning-search/RESULTS-rhea.md):
+  // The search box's fill (meaning-0.3; the owner's "Ship it" 21:44 UTC Nov 14 on sprint-6/meaning-search/RESULTS-rhea.md):
   // only a list of fewer than fillUnder books that names none, only shelf books, at fillFloor or closer, and sharing
   // a topic with a book the words found (or, when the words found none, at fillAlone or closer). At most fillMax.
   fillUnder: 5,
