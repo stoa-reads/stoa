@@ -1,6 +1,6 @@
 {
   "repo": "stoa-reads/argmax-books",
-  "commit": "bee23919ed6f6f173a94bdee28985edf06975d2b",
+  "commit": "70c5060e97ec7d58303a3694dfe67bc56253c490",
   "map": {
     "stoa/app/data/CATALOG-ISBN.json": "data/CATALOG-ISBN.json",
     "stoa/app/data/CATALOG.json": "data/CATALOG.json",
