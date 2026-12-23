@@ -51,6 +51,7 @@ import { evidenceSettings, runXEvidence, xEvidenceEnabled } from './x-evidence.j
 import { runXSweep, sweepSlot, xSweepEnabled } from './x-sweep.js';
 import { recheckXApiPosts, runXApi, xApiEnabled, xApiSlot } from './x-api.js';
 import { runXLookup, xLookupEnabled, xLookupSlot } from './x-lookup.js';
+import { postBooksEnabled, postBooksSettings, runPostBooks } from './x-post-books.js';
 import { weeklyEnv } from './x-weekly.js';
 import { runAccountErasure } from './account-delete.js';
 import { runClubCounts } from './club-counts-job.js';
@@ -177,6 +178,15 @@ export const JOBS = [
     enabled: (env, now) => xSweepEnabled(weeklyEnv(env, now)),
     slotKey: (env, now) => sweepSlot(weeklyEnv(env, now), now),
     run: (db, o) => runXSweep(db, { ...o, env: weeklyEnv(o.env, o.now) }),
+  },
+  {
+    // One-off (x-post-books.js): Grok reads named posters' book posts. One request per asked post, per run name.
+    name: 'x-post-books',
+    every: 'day',
+    fromHour: 0,
+    enabled: postBooksEnabled,
+    slotKey: (env) => postBooksSettings(env)?.run ?? '',
+    run: runPostBooks,
   },
   {
     name: 'x-api',

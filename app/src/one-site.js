@@ -52,6 +52,8 @@ export const ONE_SITE_ROUTES = {
   // Refused: checks for the people who run Stoa, on stoareads.app only.
   '/api/health': false,
   '/api/diagnostics': false,
+  // The one-off read of x-post-books leads (Dec 23), behind its own token, on stoareads.app only; removed with the job.
+  '/api/x-post-books': false,
   // Refused: the owner's newsletter job (newsletter.js) calls stoareads.app itself, with a GitHub identity token.
   '/api/newsletter': false,
   // The shell asks GET /api/setup on every signed-out page; refusing it broke /login on stoareads.com (Vera, canary,

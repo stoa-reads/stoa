@@ -27,7 +27,8 @@ DELETE FROM x_api_hits WHERE post_id = ?1;
 DELETE FROM x_lookup_checks WHERE post_id = ?1;
 DELETE FROM grok_list_hits WHERE req_id = 'post:' || ?1;
 DELETE FROM x_post_book_leads WHERE req_id = 'post:' || ?1;
-DELETE FROM x_discover_calls WHERE req_id = 'post:' || ?1;
+DELETE FROM x_discover_calls WHERE req_id IN ('post:' || ?1, 'ask:' || ?1);
+DELETE FROM x_post_book_leads WHERE url = ?1;
 ```
 
 ## By account (a person, or X, asks us to remove an account)
@@ -39,6 +40,7 @@ You need both the handle and the X user id. `x_handle_checks` and `x_followed` m
 | `x_followed`             | `x_user_id`, `handle`                                       |
 | `x_handle_checks`        | `x_user_id`, `handle`                                       |
 | `grok_handle_candidates` | `handle` (Grok's suggestion for a person; it holds no X id) |
+| `x_post_book_leads`      | `handle` (lowercase)                                        |
 | `x_posts`                | `author` (the handle)                                       |
 | `x_api_hits`             | `author_id`                                                 |
 | `x_lookup_checks`        | `author_id`                                                 |
@@ -54,6 +56,7 @@ DELETE FROM x_lookup_checks WHERE author_id = ?1;
 DELETE FROM x_followed WHERE x_user_id = ?1 OR lower(handle) = lower(?2);
 DELETE FROM x_handle_checks WHERE x_user_id = ?1 OR lower(handle) = lower(?2);
 DELETE FROM grok_handle_candidates WHERE lower(handle) = lower(?2);
+DELETE FROM x_post_book_leads WHERE handle = lower(?2);
 ```
 
 The account also has to come out of `src/eval/x-handles.json` (and Theo's sheets in the project folder) through a PR merged the same day.
