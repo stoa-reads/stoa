@@ -70,6 +70,7 @@ test('settings: on only with the switch, the X token, the monthly cap and a toke
   assert.equal(xReadSettings({ ...ENV, X_BEARER_TOKEN: '' }), null);
   assert.equal(xReadSettings({ ...ENV, X_API_MONTHLY_USD_CAP: '' }), null);
   assert.equal(xReadSettings({ ...ENV, X_READ_SHA256: 'abc' }), null);
+  assert.equal(xReadSettings({ ...ENV, X_POST_BOOKS_READ_SHA256: ENV.X_READ_SHA256.toUpperCase() }), null, 'its own token');
   assert.equal(xReadSettings({ ...ENV, X_READ_MAX_REPLIES: '101' }), null);
   assert.equal(xReadSettings({ ...ENV, X_READ_MAX_REPLIES: '5' }), null);
   assert.equal(xReadSettings({ ...ENV, X_READ_DAILY_MAX: '0' }), null);
@@ -218,6 +219,7 @@ test('wrangler.toml turns reads on inside the $50 monthly cap, and the deletion 
   const v = (k) => new RegExp(`^${k} = "([^"]*)"`, 'm').exec(toml)?.[1];
   assert.equal(v('X_READ'), 'on');
   assert.match(v('X_READ_SHA256'), /^[0-9a-f]{64}$/);
+  assert.notEqual(v('X_READ_SHA256'), v('X_POST_BOOKS_READ_SHA256'), 'not the x-post-books token');
   assert.ok(Number(v('X_API_MONTHLY_USD_CAP')) <= 50);
   assert.doesNotMatch(toml, /X_BEARER_TOKEN = /, 'the token is a secret, never a var');
   const doc = readFileSync(new URL('../docs/X-DELETION.md', import.meta.url), 'utf8');

@@ -115,7 +115,7 @@ X_API_MONTHLY_USD_CAP = "50"
 X_READ = "on"
 X_READ_MAX_REPLIES = "50"
 X_READ_DAILY_MAX = "40"
-X_READ_SHA256 = "36f0e735e8140b8afc8bcad4db87e9b3fa59e960afb2bca51f1fa3d6b3824738"
+X_READ_SHA256 = "d73ed264a10fe448a206acf414ca3c28984e38b89c1e95198fa71d2e062068cc"
 # A one-off live check of each model provider at /api/diagnostics/ai (src/diagnostics.js): a fixed
 # tiny prompt, a few runs a day, no model output shown. Off. To run it again, set "on" with an
 # AI_DIAGNOSTICS_UNTIL date (UTC) a day or two away, in a reviewed PR, and turn it off after.

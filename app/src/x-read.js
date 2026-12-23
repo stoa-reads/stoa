@@ -2,7 +2,8 @@
 // read a post see its engagement comments", "accessible permanently for the algorithm not only one time").
 //
 //   - On only while X_READ = "on", the X_BEARER_TOKEN secret is set, X_API_MONTHLY_USD_CAP is set (never above
-//     x-api.js MAX_MONTHLY_USD) and X_READ_SHA256 holds the SHA-256 of the squad's bearer token.
+//     x-api.js MAX_MONTHLY_USD) and X_READ_SHA256 holds the SHA-256 of the squad's bearer token (its own token, never
+//     another route's).
 //   - One read is at most two calls: X's post lookup (the post, its public metrics, its author's handle and its media
 //     types) and one recent search for its replies (conversation_id:<id>, at most X_READ_MAX_REPLIES). Recent search
 //     only covers the last 7 days, so a read of an older post says its replies are partial.
@@ -57,6 +58,8 @@ export function xReadSettings(env = {}) {
   if (monthlyCap === null || monthlyCap > MAX_MONTHLY_USD) return null;
   const hash = String(env.X_READ_SHA256 || '').toLowerCase();
   if (!HEX64.test(hash)) return null;
+  // Its own token: never the one that guarded the free x-post-books read (Forge, #43).
+  if (hash === String(env.X_POST_BOOKS_READ_SHA256 || '').toLowerCase()) return null;
   const maxReplies = intIn(env.X_READ_MAX_REPLIES, DEFAULT_MAX_REPLIES, MAX_REPLIES);
   const dailyMax = intIn(env.X_READ_DAILY_MAX, DEFAULT_DAILY_MAX, MAX_DAILY);
   if (maxReplies === null || dailyMax === null || maxReplies < 10) return null;
