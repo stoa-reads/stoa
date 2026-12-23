@@ -1,4 +1,4 @@
-// First asks for the search box (sprint 4 item 1b; Seph 21:34 UTC Nov 11: "a bunch that we stitch on each
+// First asks for the search box (sprint 4 item 1b; the owner 21:34 UTC Nov 11: "a bunch that we stitch on each
 // reload using our algorithm", improved by the reader's preferences). Given the bank of example asks and what
 // is known of the reader, pick the few shown on this load. Rules: Juno, sprint-4/SPEC-FIRST-PROMPTS.md.
 //
