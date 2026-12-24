@@ -89,7 +89,7 @@ X_WEEKLY_X = "on"
 X_POST_BOOKS_RUN = "posts-v3-1"
 X_POST_BOOKS_POSTS = "lennysan:2127506882172731486 readswithravi:2135465868285157445"
 X_POST_BOOKS_USD_CAP = "0.5"
-X_POST_BOOKS_READ_SHA256 = "36f0e735e8140b8afc8bcad4db87e9b3fa59e960afb2bca51f1fa3d6b3824738"
+X_POST_BOOKS_READ_SHA256 = "922e26d08a1f4147f243846234dab377dcd404c8bc1c479cc0f551071b20ce4a"
 # bf-2026-11-22 (x5, book-first Grok pass for the recency gap, #678) finished Nov 22 at 23:00 UTC: 201 requests,
 # $9.68, 567 leads on 138 books. Its run lines were removed the same day.
 # gate-bf-2026-11-22 (X post lookup over those leads, #680) finished Nov 23 at 00:00 UTC: 6 requests, $7.18, 567 posts
@@ -115,7 +115,7 @@ X_API_MONTHLY_USD_CAP = "50"
 X_READ = "on"
 X_READ_MAX_REPLIES = "50"
 X_READ_DAILY_MAX = "40"
-X_READ_SHA256 = "d73ed264a10fe448a206acf414ca3c28984e38b89c1e95198fa71d2e062068cc"
+X_READ_SHA256 = "ed615e60a5c9463c3742f60d79a518877cf6d852670fb6e8ab8e4f9dde733e09"
 # The X autopilot (src/x-autopilot.js, argmax docs/x-autopilot.md): each week the Worker runs only the reads argmax's
 # planner queued (eval/x-queue.json, pinned by private.lock.json), chosen by expected value per dollar, inside the
 # monthly cap above and X_AUTOPILOT_WEEK_USD a week (never above 15). Rechecks use X_READ. Results at

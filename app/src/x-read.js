@@ -21,6 +21,7 @@
 //     or reply id, never the line around it. Internal leads, never shown.
 
 import { CATALOG_ROWS } from './catalog-data.js';
+import { titleKey } from './x-sweep.js';
 import { MAX_MONTHLY_USD, PROVIDER, USD_PER_POST, catalogMatcher, xApiKeyPresent, xApiMonthlyCap } from './x-api.js';
 import { LOOKUP_URL, USD_PER_USER } from './x-lookup.js';
 import { SEARCH_URL } from './x-api.js';
@@ -131,8 +132,44 @@ async function call(env, url, fetchImpl) {
   }
 }
 
+/**
+ * Catalog titles often carry a subtitle ("How Innovation Works: And Why It Flourishes in Freedom") that a post or reply
+ * never writes out, so the full title alone misses them (Theo, Dec 24). This also matches each title's main part, the
+ * text before ':', ' - ', ' – ', ' — ' or '(': a main part only beside one of the book's author surnames unless it has four or
+ * more words with two distinct non-stopwords, which match alone (an author written in another script, such as 村上春樹, has no Latin surname to find).
+ */
+const STOPWORDS = new Set(
+  'a an and are as at be but by can do does for from how i if in is it its me more my no not of on or our out so that the this to up was we what when where who why will with you your'.split(
+    ' ',
+  ),
+);
+const contentWords = (text) =>
+  titleKey(text)
+    .split(' ')
+    .filter((w) => w && !STOPWORDS.has(w));
+export const mainTitle = (title) =>
+  String(title || '')
+    .split(/\s*(?::|\s[-–—]\s|\()\s*/)[0]
+    .trim();
+export function subtitleAwareMatcher(rows = CATALOG_ROWS) {
+  const full = catalogMatcher(rows);
+  const mains = rows.flatMap(([id, title, authors]) => {
+    const main = mainTitle(title);
+    return main && main !== String(title).trim() ? [[id, main, authors]] : [];
+  });
+  // A long main part goes alone only if it has two or more distinct non-stopword words; "How to Do Nothing" or "The
+  // Molecule of More" read as ordinary phrases in a reply, so they need the surname too (Vera on #50).
+  const alone = ([, m]) => m.split(/\s+/).length >= 4 && new Set(contentWords(m)).size >= 2;
+  const long = catalogMatcher(mains.filter(alone));
+  const short = catalogMatcher(
+    mains.filter((r) => !alone(r)),
+    { needAuthor: true },
+  );
+  return (text) => [...new Set([...full(text), ...long(text), ...short(text)])];
+}
+
 let defaultMatcher;
-const matcher = () => (defaultMatcher ??= catalogMatcher());
+const matcher = () => (defaultMatcher ??= subtitleAwareMatcher());
 let titles;
 const bookOf = (id) => {
   titles ??= new Map(CATALOG_ROWS.map(([bid, title, authors]) => [bid, { title, authors: authors || [] }]));

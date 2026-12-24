@@ -11,7 +11,7 @@ export const GUTTER = 16;
 /**
  * Keeps an open panel on the page (Vera A, P1): the 780 px Discover panel drops from its button's left edge, so between
  * 900 and about 1000 px wide, and further with Clubs' chevron, it ran off the right edge. It moves left until its right
- * edge is GUTTER inside the window, never past GUTTER on the left. The app's header does the same (stoareads-app #687).
+ * edge is GUTTER inside the window, never past GUTTER on the left. The app's header does the same (app #687).
  */
 export function onPage(panel, width) {
   // `left`, not a transform: a translated panel still widened the page by its untranslated box (scrollWidth 997 at 900).

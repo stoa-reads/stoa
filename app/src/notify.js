@@ -325,7 +325,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
     const cantCome = new Set(answers.filter((r) => r.answer === 'no').map((r) => r.member_id));
     const coming = (m) => !cantCome.has(m.id);
     const answeredIds = new Set(answers.map((r) => r.member_id));
-    // Rating the book before the meeting (Seph, Dec 20): who coming hasn't rated the gathering's book yet.
+    // Rating the book before the meeting (owner, Dec 20): who coming hasn't rated the gathering's book yet.
     const ratedIds = g.book_id
       ? new Set(
           (await db.all('SELECT member_id FROM reviews WHERE book_id = ? AND rating_halves IS NOT NULL', [g.book_id])).map(

@@ -160,3 +160,11 @@ test('R3-40: Discover\'s "Your clubs" heading is a .dz-s section h2, so it takes
   const css = readFileSync(new URL('../site/css/reading-room.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /\.ycr[^{]*h2[^{]*\{[^}]*font/, 'no size of its own');
 });
+
+test('Discover preloads its signed-in rows, each module once (first-visit watch, Dec 23)', { skip: GALLERY_ONLY || !built }, () => {
+  const h = read('site/discover/index.html');
+  const preloads = [...h.matchAll(/<link rel="modulepreload" href="([^"]+)" \/>/g)].map((m) => m[1]);
+  for (const p of ['/my-clubs.js', '/discover-for-you.js']) assert.ok(preloads.includes(p), `${p} is preloaded`);
+  assert.equal(new Set(preloads).size, preloads.length, 'no module is preloaded twice');
+  assert.ok(!preloads.includes('/site.js') && !preloads.includes('/clubs-menu.js'), 'nothing site.js already imports statically');
+});

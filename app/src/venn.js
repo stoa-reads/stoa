@@ -1,4 +1,4 @@
-// Scheduling is done by Venn (https://venn.day, https://github.com/sephmard/venn), a no-account
+// Scheduling is done by Venn (https://venn.day), a no-account
 // scheduling poll app. Stoa creates one Venn poll per gathering through Venn's JSON API, keeps the
 // poll's admin token on the server, and learns about answers from Venn's signed webhooks (or by
 // fetching the poll when webhooks can't reach Stoa). See docs/PRODUCT_PLAN.md, section 5.

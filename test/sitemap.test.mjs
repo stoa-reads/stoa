@@ -15,7 +15,7 @@ test('sitemap.xml lists every public page (run node scripts/sitemap.mjs)', () =>
   for (const p of want)
     assert.ok(list.includes(p), p);
   // Clubs left .com in WS-23: the Gallery lists no club page (they 301 to the app).
-  // /open-source 301s to /about (N1-6): the repos are private.
+  // /open-source redirects (to /about since N1-6, to the public repo since Dec 20), so it is never in the sitemap.
   if (GALLERY_SITE) for (const p of ['/clubs', '/open-source']) assert.ok(!list.includes(p), p);
   // /start is the reading-list sign-up, not a discovery page (WS-23): noindex, so out of the sitemap.
   assert.ok(!list.includes('/start'), '/start');

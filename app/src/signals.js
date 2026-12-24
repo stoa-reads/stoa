@@ -30,7 +30,7 @@ import { countable } from './club-count-rules.js';
 import { HttpError, ValidationError, readJson, text } from './validate.js';
 import { GENRE_IDS, genresFromSubjects, subjectsFromGenres } from './genre-taste.js';
 
-/** The catalog's subjects (stoareads-website scripts/catalog.mjs CATALOG_SUBJECTS). */
+/** The catalog's subjects (scripts/catalog.mjs CATALOG_SUBJECTS). */
 export const SUBJECTS = [
   'history',
   'science',

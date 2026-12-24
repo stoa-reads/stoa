@@ -37,7 +37,7 @@ function env(flag, { appStatus = 200, assets = 404, appHeaders = {} } = {}) {
   };
 }
 const get = (p, headers = {}, init = {}) => new Request(`${SITE}${p}`, { headers, ...init });
-const B = ['/login', '/login/link', '/signup', '/join', '/join/abc', '/recover', '/reset-password', '/confirm-email', '/auth', '/help', '/save', '/save/x', '/read/x', '/finished/x', '/unsubscribe/t', '/unsubscribe', '/settings', '/settings/club', '/welcome', '/welcome/2', '/me/edit', '/me/import', '/me/shelf/abc123', '/@seph', '/explore', '/explore/x', '/for-you'];
+const B = ['/login', '/login/link', '/signup', '/join', '/join/abc', '/recover', '/reset-password', '/confirm-email', '/auth', '/help', '/save', '/save/x', '/read/x', '/finished/x', '/unsubscribe/t', '/unsubscribe', '/settings', '/settings/club', '/welcome', '/welcome/2', '/me/edit', '/me/import', '/me/shelf/abc123', '/@rowan', '/explore', '/explore/x', '/for-you'];
 const A = ['/', '/me', '/me/books', '/me/shelf', '/me/books/abc123', '/me/shelf/x/y', '/taste', '/start', '/discover', '/society', '/book/x', '/books/history', '/subject/history', '/search', '/about', '/read-it.js', '/session', '/clubsx', '/_apps', '/@/x', '/login/x', '/me/edit/x', '/me/books/x/y', '/for-you/x', '/for-youx', '/clubx'];
 
 test('the path table: every address has one owner', () => {
@@ -552,7 +552,7 @@ test('canary on stoareads.com: /_one hops through the app’s /_one by a fixed U
   assert.equal(out.headers.get('location'), 'https://stoareads.app/_one?out=1');
   assert.equal(out.headers.getSetCookie().length, 3);
   // Previews and local copies land on their own home, as before.
-  assert.equal((await at('claude-project-thread-mr1zow-stoareads-website.seph-mard.workers.dev', '/_one?in=1')).headers.get('location'), '/');
+  assert.equal((await at('a-branch-stoareads-website.example.workers.dev', '/_one?in=1')).headers.get('location'), '/');
   assert.equal((await at('www.stoareads.com', '/_one?in=1')).headers.get('location'), '/');
   assert.equal((await at('stoareads.com', '/_one')).status, 404);
   assert.equal((await worker.fetch(new Request('https://stoareads.com/_one?in=1'), env('off'))).status, 404);

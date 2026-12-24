@@ -1,7 +1,7 @@
 // Checks that the app's book data still matches stoareads.com's, so a book has the same id, title,
 // reason and questions on both (W2-5). It never changes a file: it says what drifted and stops.
 //
-//   npm run check:site-data                       compares with ../stoareads-website (a checkout beside this one)
+//   npm run check:site-data                       compares with ../data (this stoa checkout)
 //   SITE_DATA_DIR=/path/to/site/data npm run check:site-data
 //   SITE_REF=<branch> GITHUB_TOKEN=<read token> npm run check:site-data   fetches the site repo from GitHub instead
 //
@@ -23,7 +23,7 @@ const SITE_BRANCH = 'main'; // the site's default branch
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 async function siteFiles() {
-  const local = process.env.SITE_DATA_DIR || `${root}../stoareads-website/data`;
+  const local = process.env.SITE_DATA_DIR || `${root}../data`;
   if (existsSync(`${local}/BOOKS.md`)) {
     return { from: local, read: (name) => readFileSync(`${local}/${name}`, 'utf8') };
   }
@@ -56,7 +56,7 @@ async function main() {
   const site = await siteFiles();
   if (site.error) {
     console.error(`check:site-data could not read the site's data: ${site.error}.`);
-    console.error('Set SITE_DATA_DIR to a stoareads-website/data folder, or GITHUB_TOKEN with read access.');
+    console.error('Set SITE_DATA_DIR to a data folder from a stoa checkout, or GITHUB_TOKEN with read access.');
     process.exit(2);
   }
   let drift = false;

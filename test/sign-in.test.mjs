@@ -11,7 +11,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const html = read('site/sign-in/index.html');
 
 test('safePath is the app’s rule: a path on this site, nothing else', () => {
-  for (const ok of ['/', '/browse', '/book/meditations-marcus-aurelius', '/sign-in?keep=1&to=%2Fkept', '/@seph']) assert.equal(safePath(ok), ok, ok);
+  for (const ok of ['/', '/browse', '/book/meditations-marcus-aurelius', '/sign-in?keep=1&to=%2Fkept', '/@rowan']) assert.equal(safePath(ok), ok, ok);
   for (const bad of ['', 'https://evil.example', '//evil.example', '/%2F%2Fevil.example', '/\\evil', '/javascript:alert(1)', '/%252F%252Fevil', '/a\nb', 'x'.repeat(201), null])
     assert.equal(safePath(bad), null, String(bad));
 });
