@@ -86,7 +86,10 @@ async function signingKey(kid, { now, fetchImpl }) {
   return find() ?? null;
 }
 
-/** True when the bearer token is GitHub's, for this route, now, and names the one workflow the settings allow. */
+/**
+ * True when the bearer token is GitHub's, for this route, now, and names the one workflow the settings allow.
+ * settings.audience names another route's audience (the X autopilot summary); the default is the newsletter's.
+ */
 export async function fromTheJob(request, settings, { now, fetchImpl }) {
   const m = /^Bearer ([\w-]{1,1000})\.([\w-]{1,6000})\.([\w-]{1,1000})$/.exec(request.headers.get('authorization') || '');
   if (!m) return false;
@@ -98,7 +101,7 @@ export async function fromTheJob(request, settings, { now, fetchImpl }) {
       head?.alg === 'RS256' &&
       typeof head.kid === 'string' &&
       claims?.iss === ISSUER &&
-      claims.aud === AUDIENCE &&
+      claims.aud === (settings.audience ?? AUDIENCE) &&
       claims.repository_id === settings.repoId &&
       claims.workflow_ref === settings.workflowRef &&
       claims.ref === settings.ref &&
