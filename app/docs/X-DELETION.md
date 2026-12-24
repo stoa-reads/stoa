@@ -92,6 +92,10 @@ learned about the account goes with them.
 
 The account also has to come out of `src/eval/x-handles.json` (and Theo's sheets in the project folder) through a PR merged the same day, and out of the autopilot's pool: argmax `node scripts/x-plan.mjs --write` after the bundle change, in the same PR.
 
+## The ranking's copy (argmax-books)
+
+Counted picks are also copied to the private argmax-books repo for the ranking each week (`stoa/evidence/x/picks.jsonl` and the `doc:x:` rows of `stoa/data/evidence/published/`): post id, book id, poster's X user id and dates, never text. The weekly copy is a snapshot, so a pick deleted from D1 leaves with the next run, but that can take up to a week. To meet 24 hours, after the D1 statements above also open an argmax PR that removes the post's rows (by post: every line with that `post_id` and every `doc:x:<post_id>` row; by account: every line with that `author_id` and its `doc:x:` rows), and merge it. The next ranking rebuild then drops the pick.
+
 ## When adding a table
 
 Any new table that stores an X post id, X user id or handle gets a row here in the same PR.
