@@ -283,6 +283,15 @@ const KNOWN_SEARCH = {
   'bait-dog-boy-rollins': 'only-979-isbn',
   'disasters-by-design-hillhouse': 'only-979-isbn',
   'lost-art-of-people-watching-moran': 'only-979-isbn',
+  // 2026 year-end intake (Dec 20; argmax year-end PR): only a 979 ISBN in print so far.
+  'depraved-dixon': 'only-979-isbn',
+  'from-the-front-line-grossman': 'only-979-isbn',
+  'how-to-kill-a-language-galer': 'only-979-isbn',
+  'lone-wolf-weymouth': 'only-979-isbn',
+  'restoring-childhood-gray': 'only-979-isbn',
+  'scandal-in-konigsberg-clark': 'only-979-isbn',
+  // Lenny's and Ravi's X picks (argmax #271, Dec 24): only a 979 ISBN in print so far.
+  'young-money-raines': 'only-979-isbn',
 };
 
 const ed = (isbn, extra = {}) => ({ key: `ol:OL${isbn.slice(-4)}M`, isbn13: [isbn], language: 'eng', format: 'Paperback', date: '2000', ...extra });
