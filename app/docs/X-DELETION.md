@@ -22,6 +22,7 @@ Deleting real data needs the request itself as the go-ahead: a request from X, o
 | `x_read_calls`      | `post_id`                     |
 | `x_read_leads`      | `post_id`, `source_post_id`   |
 | `x_autopilot_calls` | `target` on recheck rows      |
+| `x_autopilot_leads` | `post_id`                     |
 
 ```sql
 DELETE FROM x_posts WHERE post_id = ?1;
@@ -39,6 +40,7 @@ DELETE FROM x_read_leads WHERE post_id = ?1 OR source_post_id = ?1;
 DELETE FROM x_reads WHERE post_id = ?1;
 DELETE FROM x_read_calls WHERE post_id = ?1;
 DELETE FROM x_autopilot_calls WHERE kind = 'recheck' AND target = ?1;
+DELETE FROM x_autopilot_leads WHERE post_id = ?1;
 ```
 
 ## By account (a person, or X, asks us to remove an account)
@@ -59,6 +61,7 @@ You need both the handle and the X user id. `x_handle_checks` and `x_followed` m
 | `x_lookup_checks`        | `author_id`                                                 |
 | `x_autopilot_calls`      | `target` on recommender rows (the handle, lowercase)        |
 | `x_autopilot_plans`      | the handle inside `reads` (whole weekly plans go)           |
+| `x_autopilot_leads`      | `author_id`, `handle`                                       |
 
 ```sql
 -- ?1 = X user id, ?2 = handle (compared case-insensitively)
@@ -80,6 +83,7 @@ DELETE FROM x_read_books WHERE post_id IN (SELECT post_id FROM x_reads WHERE aut
 DELETE FROM x_read_calls WHERE post_id IN (SELECT post_id FROM x_reads WHERE author_id = ?1 OR handle = lower(?2));
 DELETE FROM x_reads WHERE author_id = ?1 OR handle = lower(?2);
 DELETE FROM x_autopilot_calls WHERE kind = 'recommender' AND target = lower(?2);
+DELETE FROM x_autopilot_leads WHERE author_id = ?1 OR handle = lower(?2);
 DELETE FROM x_autopilot_plans WHERE instr(reads, '"target":"' || lower(?2) || '"') > 0;
 ```
 
