@@ -139,10 +139,18 @@ async function call(env, url, fetchImpl) {
  * more words with two distinct non-stopwords, which match alone (an author written in another script, such as 村上春樹, has no Latin surname to find).
  */
 const STOPWORDS = new Set(
-  'a an and are as at be but by can do does for from how i if in is it its me more my no not of on or our out so that the this to up was we what when where who why will with you your'.split(' '),
+  'a an and are as at be but by can do does for from how i if in is it its me more my no not of on or our out so that the this to up was we what when where who why will with you your'.split(
+    ' ',
+  ),
 );
-const contentWords = (text) => titleKey(text).split(' ').filter((w) => w && !STOPWORDS.has(w));
-export const mainTitle = (title) => String(title || '').split(/\s*(?::|\s[-–—]\s|\()\s*/)[0].trim();
+const contentWords = (text) =>
+  titleKey(text)
+    .split(' ')
+    .filter((w) => w && !STOPWORDS.has(w));
+export const mainTitle = (title) =>
+  String(title || '')
+    .split(/\s*(?::|\s[-–—]\s|\()\s*/)[0]
+    .trim();
 export function subtitleAwareMatcher(rows = CATALOG_ROWS) {
   const full = catalogMatcher(rows);
   const mains = rows.flatMap(([id, title, authors]) => {
@@ -153,7 +161,10 @@ export function subtitleAwareMatcher(rows = CATALOG_ROWS) {
   // Molecule of More" read as ordinary phrases in a reply, so they need the surname too (Vera on #50).
   const alone = ([, m]) => m.split(/\s+/).length >= 4 && new Set(contentWords(m)).size >= 2;
   const long = catalogMatcher(mains.filter(alone));
-  const short = catalogMatcher(mains.filter((r) => !alone(r)), { needAuthor: true });
+  const short = catalogMatcher(
+    mains.filter((r) => !alone(r)),
+    { needAuthor: true },
+  );
   return (text) => [...new Set([...full(text), ...long(text), ...short(text)])];
 }
 

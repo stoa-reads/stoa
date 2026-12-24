@@ -294,7 +294,13 @@ test('a catalog title with a subtitle matches by its main part (Theo, Dec 24)', 
     ['jahren', 'The Story of More: How We Got to Climate Change', ['Hope Jahren']],
     ['long', 'The Molecule of More: How a Single Chemical in Your Brain Drives Love', ['Daniel Z. Lieberman', 'Michael E. Long']],
   ]);
-  for (const t of ['learning how to do nothing', 'and on that bombshell', 'what can a body do?', 'the story of more people moving', 'the molecule of more is dopamine'])
+  for (const t of [
+    'learning how to do nothing',
+    'and on that bombshell',
+    'what can a body do?',
+    'the story of more people moving',
+    'the molecule of more is dopamine',
+  ])
     assert.deepEqual(p(t), [], `"${t}" is a phrase, not a book`);
   assert.deepEqual(p('How to Do Nothing by Jenny Odell'), ['odell'], 'with the surname it still matches');
 });
