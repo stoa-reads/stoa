@@ -286,4 +286,15 @@ test('a catalog title with a subtitle matches by its main part (Theo, Dec 24)', 
   assert.deepEqual(m('love how innovation works here'), [], 'a short main part without the surname is not a match');
   assert.deepEqual(m('What I Talk About When I Talk About Running, Murakami'), ['run'], 'a long main part alone');
   assert.deepEqual(m('Young Money by Jack Raines'), [], 'a two-word title still needs its own author');
+  // Long main parts that are ordinary phrases need the surname (Vera on #50).
+  const p = subtitleAwareMatcher([
+    ['odell', 'How to Do Nothing: Resisting the Attention Economy', ['Jenny Odell']],
+    ['porter', 'And On That Bombshell: Inside the Madness and Genius of Top Gear', ['Richard Porter']],
+    ['hendren', 'What Can a Body Do?: How We Meet the Built World', ['Sara Hendren']],
+    ['jahren', 'The Story of More: How We Got to Climate Change', ['Hope Jahren']],
+    ['long', 'The Molecule of More: How a Single Chemical in Your Brain Drives Love', ['Daniel Z. Lieberman', 'Michael E. Long']],
+  ]);
+  for (const t of ['learning how to do nothing', 'and on that bombshell', 'what can a body do?', 'the story of more people moving', 'the molecule of more is dopamine'])
+    assert.deepEqual(p(t), [], `"${t}" is a phrase, not a book`);
+  assert.deepEqual(p('How to Do Nothing by Jenny Odell'), ['odell'], 'with the surname it still matches');
 });
