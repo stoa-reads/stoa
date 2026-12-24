@@ -22306,3 +22306,16 @@
 /book/walk-conley
 /book/yuppies-gottlieb
 /sms
+/author/braden-kowitz
+/author/chip-heath
+/author/hamilton-helmer
+/author/jack-raines
+/author/jennifer-shahade
+/author/john-zeratsky
+/book/7-powers-helmer
+/book/good-to-great-collins
+/book/how-to-measure-anything-hubbard
+/book/sprint-knapp
+/book/switch-heath
+/book/thinking-sideways-shahade
+/book/young-money-raines

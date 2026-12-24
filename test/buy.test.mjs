@@ -18,6 +18,9 @@ const tagged = buyConfig({ tag: 'test-20', disclosureEnabled: true });
 // Plus works where no edition title matches the work's, and recent books whose chosen edition has no title
 // in the 2026-10-31 OL editions dump yet (they link once a later dump has it).
 const KNOWN_SEARCH = [
+  // Lenny's and Ravi's X picks (argmax #271, Theo, Dec 24): no OL edition title in the dump yet.
+  '7-powers-helmer', 'good-to-great-collins', 'how-to-measure-anything-hubbard',
+  'sprint-knapp', 'switch-heath', 'thinking-sideways-shahade', 'young-money-raines',
   // 2026 year-end intake (Dec 20): no OL edition title yet; search until a later dump has one.
   'advance-britannia-allport', 'paul-celan-arno', 'exit-stalin-smith',
   'cherokees-narrett', 'book-of-kells-whitworth', 'laws-of-thought-griffiths',

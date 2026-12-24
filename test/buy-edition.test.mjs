@@ -290,6 +290,8 @@ const KNOWN_SEARCH = {
   'lone-wolf-weymouth': 'only-979-isbn',
   'restoring-childhood-gray': 'only-979-isbn',
   'scandal-in-konigsberg-clark': 'only-979-isbn',
+  // Lenny's and Ravi's X picks (argmax #271, Dec 24): only a 979 ISBN in print so far.
+  'young-money-raines': 'only-979-isbn',
 };
 
 const ed = (isbn, extra = {}) => ({ key: `ol:OL${isbn.slice(-4)}M`, isbn13: [isbn], language: 'eng', format: 'Paperback', date: '2000', ...extra });
