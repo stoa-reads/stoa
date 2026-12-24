@@ -89,7 +89,7 @@ X_WEEKLY_X = "on"
 X_POST_BOOKS_RUN = "posts-v3-1"
 X_POST_BOOKS_POSTS = "lennysan:2127506882172731486 readswithravi:2135465868285157445"
 X_POST_BOOKS_USD_CAP = "0.5"
-X_POST_BOOKS_READ_SHA256 = "36f0e735e8140b8afc8bcad4db87e9b3fa59e960afb2bca51f1fa3d6b3824738"
+X_POST_BOOKS_READ_SHA256 = "922e26d08a1f4147f243846234dab377dcd404c8bc1c479cc0f551071b20ce4a"
 # bf-2026-11-22 (x5, book-first Grok pass for the recency gap, #678) finished Nov 22 at 23:00 UTC: 201 requests,
 # $9.68, 567 leads on 138 books. Its run lines were removed the same day.
 # gate-bf-2026-11-22 (X post lookup over those leads, #680) finished Nov 23 at 00:00 UTC: 6 requests, $7.18, 567 posts
