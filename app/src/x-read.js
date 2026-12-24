@@ -131,8 +131,26 @@ async function call(env, url, fetchImpl) {
   }
 }
 
+/**
+ * Catalog titles often carry a subtitle ("How Innovation Works: And Why It Flourishes in Freedom") that a post or reply
+ * never writes out, so the full title alone misses them (Theo, Dec 24). This also matches each title's main part, the
+ * text before ':', ' - ', ' – ', ' — ' or '(': a main part under four words only beside one of the book's author
+ * surnames, a longer one alone (an author written in another script, such as 村上春樹, has no Latin surname to find).
+ */
+export const mainTitle = (title) => String(title || '').split(/\s*(?::|\s[-–—]\s|\()\s*/)[0].trim();
+export function subtitleAwareMatcher(rows = CATALOG_ROWS) {
+  const full = catalogMatcher(rows);
+  const mains = rows.flatMap(([id, title, authors]) => {
+    const main = mainTitle(title);
+    return main && main !== String(title).trim() ? [[id, main, authors]] : [];
+  });
+  const long = catalogMatcher(mains.filter(([, m]) => m.split(/\s+/).length >= 4));
+  const short = catalogMatcher(mains.filter(([, m]) => m.split(/\s+/).length < 4), { needAuthor: true });
+  return (text) => [...new Set([...full(text), ...long(text), ...short(text)])];
+}
+
 let defaultMatcher;
-const matcher = () => (defaultMatcher ??= catalogMatcher());
+const matcher = () => (defaultMatcher ??= subtitleAwareMatcher());
 let titles;
 const bookOf = (id) => {
   titles ??= new Map(CATALOG_ROWS.map(([bid, title, authors]) => [bid, { title, authors: authors || [] }]));

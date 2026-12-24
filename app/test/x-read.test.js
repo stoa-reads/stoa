@@ -271,3 +271,19 @@ test('unmatched leads: at most 20 a read, and none for a book already in the cat
   assert.ok(!out.read.unmatched.some((u) => /Algorithms/.test(u.title)));
   assert.equal(out.read.books[0].book_id, 'algorithms-to-live-by-christian');
 });
+
+test('a catalog title with a subtitle matches by its main part (Theo, Dec 24)', async () => {
+  const { subtitleAwareMatcher, mainTitle } = await import('../src/x-read.js');
+  assert.equal(mainTitle('How Innovation Works: And Why It Flourishes in Freedom'), 'How Innovation Works');
+  assert.equal(mainTitle('Build – The Unorthodox Guide'), 'Build');
+  assert.equal(mainTitle('Range (Why Generalists Triumph)'), 'Range');
+  const m = subtitleAwareMatcher([
+    ['hiw', 'How Innovation Works: And Why It Flourishes in Freedom', ['Matt Ridley']],
+    ['run', 'What I Talk About When I Talk About Running: A Memoir', ['村上春樹']],
+    ['ym', 'Young Money', ['Kevin Roose']],
+  ]);
+  assert.deepEqual(m('How Innovation Works by Matt Ridley'), ['hiw'], 'a short main part with the surname');
+  assert.deepEqual(m('love how innovation works here'), [], 'a short main part without the surname is not a match');
+  assert.deepEqual(m('What I Talk About When I Talk About Running, Murakami'), ['run'], 'a long main part alone');
+  assert.deepEqual(m('Young Money by Jack Raines'), [], 'a two-word title still needs its own author');
+});
