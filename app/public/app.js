@@ -380,7 +380,7 @@ function doorTo() {
 
 /**
  * One site, signed out: signing in is the site's own light /login page (the site Worker sends /login there), never
- * the shell drawing its sign-in in place, which was slow (Seph, Nov 12). A full page load, carrying the page they were
+ * the shell drawing its sign-in in place, which was slow (Nov 12). A full page load, carrying the page they were
  * on as ?to= when it is a safe path on this site. Only ever called when BASE: stoareads.app, a club's own address
  * (cltbb.com) and ONE_SITE off keep the shell's sign-in exactly as it is.
  */
@@ -1685,7 +1685,7 @@ async function memberPage(me, id) {
   const status = h('p', { class: 'muted', role: 'status' });
 
   const actions = [];
-  // The form itself; held on a club's own address (door-hold.js), where it stays /me until Seph's yes.
+  // The form itself; held on a club's own address (door-hold.js), where it stays /me until the owner's yes.
   if (isMe)
     actions.push(h('a', { href: doorHeld() ? '/me' : '/me/edit', 'data-link': true, class: 'button' }, 'Edit your profile'));
   if (organizer && !isMe)
@@ -1879,7 +1879,7 @@ async function clubSettingsPage(me) {
   const [theClub, nextBook, look, club, lobby, image, readFormat] = await Promise.all([
     clubSection(),
     nextBookSection(),
-    // The club's look is edited only on its own address (Seph, Nov 11): stoareads.com's Club settings leaves it out.
+    // The club's look is edited only on its own address (Nov 11): stoareads.com's Club settings leaves it out.
     hosted() ? null : clubLookSection(navigate).catch(() => null),
     api('GET', '/api/club'),
     lobbyMod(),
@@ -1902,7 +1902,7 @@ async function clubSettingsPage(me) {
       ),
       setupAgain(club.setup),
       theClub,
-      // C1 (Seph, 23:53 UTC Nov 23 2026): the club's photo or logo on stoareads.com too. Its colours and fonts stay
+      // C1 (23:53 UTC Nov 23 2026): the club's photo or logo on stoareads.com too. Its colours and fonts stay
       // in the full look editor below, on the club's own address only.
       image ? image.clubImageSection(club.club) : null,
       // Public or private: only on a hosted Stoa's own address, where Explore lists public clubs.
@@ -2249,7 +2249,7 @@ function emailUpdatesCard(m, clubName) {
     return h(
       'section',
       { class: 'card' },
-      h('h2', {}, 'Email updates'),
+      h('h2', {}, 'Notifications'),
       h(
         'p',
         { class: 'muted' },
@@ -2257,36 +2257,33 @@ function emailUpdatesCard(m, clubName) {
       ),
     );
   const prefs = m.emailPrefs || {};
-  const kinds = h(
-    'fieldset',
-    { class: 'email-kinds', disabled: m.emailUpdates === false },
-    h('legend', { class: 'sr-only' }, 'Which emails'),
-    Object.entries(EMAIL_KINDS).map(([kind, label]) =>
-      h(
-        'label',
-        { class: 'check' },
-        h('input', { type: 'checkbox', name: `kind-${kind}`, checked: prefs[kind] !== false }),
-        ` ${label}`,
-      ),
-    ),
-  );
+  // The topics come first and stand alone: they choose what email, this device and texts bring, so turning email off
+  // leaves them live (Juno on #33).
   return form(
     { class: 'card' },
     [
-      h('h2', {}, 'Email updates'),
+      h('h2', {}, 'Notifications'),
+      h('p', { class: 'hint' }, 'Choose what you hear about, by email, on this device and by text.'),
+      h(
+        'fieldset',
+        { class: 'email-kinds' },
+        h('legend', { class: 'sr-only' }, 'What you hear about'),
+        Object.entries(EMAIL_KINDS).map(([kind, label]) =>
+          h(
+            'label',
+            { class: 'check' },
+            h('input', { type: 'checkbox', name: `kind-${kind}`, checked: prefs[kind] !== false }),
+            ` ${label}`,
+          ),
+        ),
+      ),
       h(
         'label',
         { class: 'check' },
-        h('input', {
-          type: 'checkbox',
-          name: 'emailUpdates',
-          checked: m.emailUpdates !== false,
-          onchange: (e) => (kinds.disabled = !e.target.checked),
-        }),
+        h('input', { type: 'checkbox', name: 'emailUpdates', checked: m.emailUpdates !== false }),
         ' ',
         h('strong', {}, `Email me about ${clubName}`),
       ),
-      kinds,
       h(
         'p',
         { class: 'hint' },
@@ -2297,12 +2294,9 @@ function emailUpdatesCard(m, clubName) {
       h('button', { type: 'submit', class: 'secondary' }, 'Save'),
     ],
     async (data, status) => {
-      // With email off the kinds are greyed out (and left out of the form), so keep them as they were.
       await api('PATCH', '/api/me', {
         emailUpdates: Boolean(data.emailUpdates),
-        ...(data.emailUpdates
-          ? { emailPrefs: Object.fromEntries(Object.keys(EMAIL_KINDS).map((k) => [k, Boolean(data[`kind-${k}`])])) }
-          : {}),
+        emailPrefs: Object.fromEntries(Object.keys(EMAIL_KINDS).map((k) => [k, Boolean(data[`kind-${k}`])])),
       });
       status.textContent = 'Saved';
     },
@@ -2769,7 +2763,7 @@ async function route() {
   const legacy = location.pathname.replace(/\/+$/, '') === '/join' && location.hash.match(/^#([A-Za-z0-9]+)$/);
   if (legacy) history.replaceState(null, '', `/join/${legacy[1]}`);
   // My books moved to My Shelf: an old address takes its new one before anything reads it (routes.js shelfMove). A club's
-  // own address too, since Seph's yes (12:17 UTC Nov 14); SHELF_ON_CLUB_SITES false holds it there again.
+  // own address too, since the owner's yes (12:17 UTC Nov 14); SHELF_ON_CLUB_SITES false holds it there again.
   const shelfMoved = (SHELF_ON_CLUB_SITES || !config.home) && shelfMove(location.pathname);
   if (shelfMoved) history.replaceState(history.state, '', shelfMoved + location.search + location.hash);
   const address = location.pathname;

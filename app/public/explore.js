@@ -208,7 +208,7 @@ export function emptyState(me, config, navigate) {
       'p',
       { class: 'explore-next' },
       // Signed out, starting a club begins with an account on the site, which then opens the start-a-club form, the
-      // same as Discover's "Start a club" (P1 #1). A club's own address keeps its old link until Seph says yes.
+      // same as Discover's "Start a club" (P1 #1). A club's own address keeps its old link until the owner says yes.
       me || !config.site
         ? h('a', { class: 'button', href: '/clubs/new', 'data-link': true }, 'Start a club')
         : h('a', { class: 'button', href: `${config.site}/start${doorHeld() ? '' : '?to=%2Fclubs%2Fnew'}` }, 'Start a club'),

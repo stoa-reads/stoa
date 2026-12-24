@@ -9,10 +9,10 @@ import { gradesOn } from '../scripts/grade.mjs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const GALLERY_ONLY = process.env.STOA_GALLERY === '0';
 
-test('the footer partial: the wordmark, the line, and About, Help, Privacy, Terms and Contact', () => {
+test('the footer partial: the wordmark, the line, and About, Help, Privacy, Terms, Contact and Open source', () => {
   const f = siteFooter();
   assert.match(f, /^    <footer class="ft">/);
-  for (const href of ['/', '/about', '/help', '/privacy', '/terms', 'mailto:hello@stoareads.app']) assert.ok(f.includes(`href="${href}"`), href);
+  for (const href of ['/', '/about', '/help', '/privacy', '/terms', 'mailto:hello@stoareads.app', '/open-source']) assert.ok(f.includes(`href="${href}"`), href);
   // With grades on (a stoa-grades file), "How Stoa grades" follows About.
   assert.ok(readingRoomFooter().startsWith(siteFooter({ grades: gradesOn() })));
 });

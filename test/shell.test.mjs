@@ -204,12 +204,12 @@ test('Night 1: the Society preview uses the shared book row, prize rows put the 
   assert.ok(rows > 50, `prize rows: ${rows}`);
 });
 
-test('Night 1: /open-source goes to /about, and Privacy no longer calls Stoa open source (N1-6)', () => {
+test('/open-source goes to the public repo (owner, Dec 20; was /about, N1-6), and Privacy does not call Stoa open source', () => {
   // The old site (rollback) still builds the page, so only the Gallery redirects it.
   if (!ROLLBACK) {
     const redirects = read('site/_redirects');
-    assert.match(redirects, /^\/open-source \/about 301$/m);
-    assert.match(redirects, /^\/open-source\/ \/about 301$/m);
+    assert.match(redirects, /^\/open-source https:\/\/github\.com\/stoa-reads\/stoa 302$/m);
+    assert.match(redirects, /^\/open-source\/ https:\/\/github\.com\/stoa-reads\/stoa 302$/m);
   }
   const privacy = read('pages/privacy.html');
   assert.doesNotMatch(privacy, /StoaReads is a small, free, open source project|Stoa is open source/);

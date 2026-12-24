@@ -1,4 +1,4 @@
-// Deleting your account (/settings/delete), Juno's SPEC-DELETE-ACCOUNT (sprint 6; Seph 03:06 and 04:28 UTC Nov 14).
+// Deleting your account (/settings/delete), Juno's SPEC-DELETE-ACCOUNT (sprint 6; the owner 03:06 and 04:28 UTC Nov 14).
 // Four steps on one page, one showing at a time: softer exits first, what goes in each club (with real counts from
 // GET /api/me/delete-preview), confirm it's you, then done. "Keep my account" is on every step and changes nothing.
 // Deleting hides the account at once and erases it after 7 days; any sign-in before then brings it all back.

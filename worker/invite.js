@@ -7,7 +7,7 @@ export const INVITE_GONE = '/_invite/gone';
 /** The landing page's per-day files (scripts/landing.mjs), never served on their own address. */
 export const LANDING_DIR = '/_welcome';
 
-/** An invite code: 12 letters and digits, the app's shape (stoareads-app src/invites.js INVITE_CODE). */
+/** An invite code: 12 letters and digits, the app's shape (app/src/invites.js INVITE_CODE). */
 const CODE = /^\/invite\/([A-Za-z0-9]{12})$/;
 
 /** The invite code of /invite/<code>, or null. */

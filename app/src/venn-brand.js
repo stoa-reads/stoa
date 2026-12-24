@@ -1,4 +1,4 @@
-// A club's look on its Venn polls. Venn (https://github.com/sephmard/venn) has brand templates: an
+// A club's look on its Venn polls. Venn (https://venn.day) has brand templates: an
 // organization's colours, fonts, corners and logo on every poll made from one, with Venn's own name
 // and logo hidden ("white label"), and a list of websites allowed to show those polls in a frame.
 // Stoa keeps one template per club, made from the club's brand (src/brand.js), so a gathering's

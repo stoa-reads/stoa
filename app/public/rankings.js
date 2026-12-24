@@ -189,7 +189,7 @@ function resultRows(data, books, config, from, { live = false } = {}) {
   });
 }
 
-/** A book whose ratings are sealed waits out of the club ranking until its reveal (Seph, Nov 21: "a surprise"). */
+/** A book whose ratings are sealed waits out of the club ranking until its reveal (owner, Nov 21: "a surprise"). */
 function sealedOut(data) {
   const titles = data.books.filter((b) => b.ratingsSealed).map((b) => b.title);
   if (!titles.length) return null;
@@ -207,7 +207,7 @@ function restOfResults(data, books, config) {
 }
 
 /**
- * The club's standing before the reveal (Seph, Nov 21): the combined one-vs-one order as it is right now, for every
+ * The club's standing before the reveal (owner, Nov 21): the combined one-vs-one order as it is right now, for every
  * member once two have ranked. Only the combined order: each person's list and reasons wait for the reveal.
  */
 function standing(data, books, config) {
@@ -350,7 +350,7 @@ export async function rankingsPage(me, { render, navigate, config = {} }) {
         h('h1', {}, 'Rank our reads'),
         h('p', { class: 'lede' }, 'Once the club has finished a book, you can rank it here.'),
         // A next step from the empty page (dead-ends walk, Nov 14).
-        // Held on a club's own address (door-hold.js) until Seph's yes.
+        // Held on a club's own address (door-hold.js) until the owner's yes.
         doorHeld() ? null : h('p', {}, h('a', { href: '/shelf', 'data-link': true, class: 'button secondary' }, 'See our shelf')),
       ),
     );

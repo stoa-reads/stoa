@@ -3351,7 +3351,7 @@ form .note-editor-bar .link-button {
   font-size: var(--t-item);
   line-height: 1.5;
 }
-/* Seph 12:46Z Dec 1: a club book's cover and title open its stoareads.com page. The title keeps its look; the
+/* the owner 12:46Z Dec 1: a club book's cover and title open its stoareads.com page. The title keeps its look; the
    underline shows on hover and focus only. */
 .book-hero-cover {
   display: block;
@@ -4301,7 +4301,7 @@ button.link-button.signin-link {
 .email-kinds {
   display: grid;
   gap: var(--s1);
-  margin: 0 0 var(--s3) var(--s5);
+  margin: 0 0 var(--s3);
   padding: 0;
   border: 0;
 }
@@ -7225,7 +7225,7 @@ html:not(.door-held) .cover-card .muted {
   display: block;
 }
 
-/* Club own-domains keep the old rails (2-line titles, one-line authors; the round's picks at 3 lines) until Seph says yes. */
+/* Club own-domains keep the old rails (2-line titles, one-line authors; the round's picks at 3 lines) until the owner says yes. */
 .door-held .cover-card strong {
   display: -webkit-box;
   overflow: hidden;
@@ -8186,7 +8186,7 @@ a.club-switch-choice:hover {
     min-height: 2.75rem;
   }
 
-  /* VA3: "End this round" and "Record who came". Held on a club's own address until Seph's yes (DOOR_AUDIT2). */
+  /* VA3: "End this round" and "Record who came". Held on a club's own address until the owner's yes (DOOR_AUDIT2). */
   :root:not(.door-held-a2) .link-button.tap-a2 {
     display: inline-flex;
     align-items: center;
@@ -9765,7 +9765,7 @@ form [aria-invalid='true'] {
   margin: 0;
 }
 /* PA3 (Juno, polish pass 1): "After {book}: what’s next" gets 12 px under a button above it, at the body size in
-   soft ink. Held on a club's own address until Seph's yes (DOOR_AUDIT2). */
+   soft ink. Held on a club's own address until the owner's yes (DOOR_AUDIT2). */
 :root:not(.door-held-a2) .next-gathering .button + .after-note {
   margin-top: var(--s3);
 }
@@ -9781,7 +9781,7 @@ form [aria-invalid='true'] {
 }
 /* U15 (Juno): "Questions to think about" sits the same gap below the block above it as "Notes for the gathering"
    does at every width (--club-gap: 24 px on phones, 32 px wide), never flush against the last RSVP row. Held on a
-   club's own address until Seph's yes (DOOR_AUDIT2). */
+   club's own address until the owner's yes (DOOR_AUDIT2). */
 :root:not(.door-held-a2) .gathering #questions {
   margin-top: var(--club-gap, var(--s5));
 }
@@ -10049,7 +10049,7 @@ button.starter {
   overflow-wrap: anywhere;
 }
 /* VA8 (Juno): one size in the block, the body size; "Last time" is the quieter line by colour, not size. Held on a
-   club's own address until Seph's yes (DOOR_AUDIT2). */
+   club's own address until the owner's yes (DOOR_AUDIT2). */
 :root:not(.door-held-a2) .next-gathering.after-met .last-time {
   font: inherit;
   color: var(--color-ink-soft);
@@ -11057,7 +11057,7 @@ button.lobby-next-link {
    Wherever the phone tab row shows (up to 720), each tab takes its label's width, on the 24 px gutter, with up to 40 px
    between tabs: the spacer columns share the room evenly until each reaches 40, and anything left goes to the right
    end (Juno). Only on Stoa's own address (.club-plain): a club's own address (cltbb.com) keeps its tabs as they are
-   until Seph says yes. */
+   until the owner says yes. */
 @media (max-width: 720px) {
   :root.club-plain .club-rooms {
     grid-template-columns: auto minmax(0, 40px) auto minmax(0, 40px) auto minmax(0, 40px) auto 1fr;
@@ -11731,11 +11731,11 @@ button.read-it-reopen:hover {
 
 .read-it-done {
   color: var(--color-success);
-  /* A rated line that wraps starts under "Read,", flush left, never centred beside the check (Seph's P1, site #653). */
+  /* A rated line that wraps starts under "Read,", flush left, never centred beside the check (the owner's P1, site #653). */
   text-align: left;
 }
 
-/* A rated cover card: one line, the check and the rating's words, in ink (Seph's iPhone, site #708). */
+/* A rated cover card: one line, the check and the rating's words, in ink (the owner's iPhone, site #708). */
 .read-it-done.read-it-card {
   color: var(--color-ink);
   white-space: nowrap;
@@ -13226,7 +13226,7 @@ button.club-nav-name.club-mast:has(+ .club-mast-facts),
   text-underline-offset: 0.2em;
 }
 
-/* Item B on Seph's card (yes, 12:17 UTC Nov 14): off .com's plain club pages, Quick poll's hover was white on an almost
+/* Item B on the owner's card (yes, 12:17 UTC Nov 14): off .com's plain club pages, Quick poll's hover was white on an almost
    clear fill, so it looked disabled. Ink on the hover fill, as the other starters have it. */
 @media (hover: hover) {
   :where(html:not(.club-plain)) .porch-starters li > button.starter:hover {
@@ -13386,7 +13386,7 @@ button.club-nav-name.club-mast:has(+ .club-mast-facts),
 
 /* PA7 (Juno, UX-AUDIT-2 "Polish pass 1"): the kinds of post are a segmented control like Going / Maybe / Can't go,
    44 px tall with 15 px labels and the chosen one filled, in place of underlined words. Held on a club's own address
-   until Seph's yes (DOOR_AUDIT2). */
+   until the owner's yes (DOOR_AUDIT2). */
 :root:not(.door-held-a2).club-plain .composer-row .segmented {
   display: flex;
   flex-wrap: nowrap;
@@ -13717,7 +13717,7 @@ body:has(main > .cover-credit:not([hidden])) .site-footer {
    rule's weight picks a file and nothing else: every display weight is the 500, and a UI weight takes .com's nearest
    of 400, 500, 600 and 700 (R3-109, Dec 3; it was 400 or 600 until then). Running text that was 500 is 400 (below). Sizes and line heights are unchanged.
    Only in the one-site mode (<html data-one>, src/one-header.js), so stoareads.app and every club's own address
-   (cltbb.com) keep Literata and Inter until Seph says yes. Every file is .com's own /fonts/ address, never /_app/<hash>/,
+   (cltbb.com) keep Literata and Inter until the owner says yes. Every file is .com's own /fonts/ address, never /_app/<hash>/,
    so a hop from a .com page reuses what it already loaded, and Stoa Sans has .com's four weights, so 500 is 500 (R3-109). */
 @font-face {
   font-family: 'Stoa Display';
@@ -13904,7 +13904,7 @@ body:has(main > .cover-credit:not([hidden])) .site-footer {
   color: var(--mut);
 }
 
-/* .com's bottom bar on the app's pages in the one-site mode (Seph, Dec 2; src/one-header.js). Its rules are the shared
+/* .com's bottom bar on the app's pages in the one-site mode (owner, Dec 2; src/one-header.js). Its rules are the shared
    site-header.css (.tb); these are .com's tokens, as the header above has them. The app's own tab bar stands down there
    (public/mobile.js tabBar). */
 :root[data-one] > body > nav.nb {
@@ -14125,7 +14125,7 @@ body:has(main > .cover-credit:not([hidden])) .site-footer {
 }
 
 /* Audit 2 (Juno): 12 px between "Pick your book" and "Start the next round" when both show. Held on a club's own
-   address until Seph's yes (DOOR_AUDIT2). */
+   address until the owner's yes (DOOR_AUDIT2). */
 :root:not(.door-held-a2) .round-actions + .round-next {
   margin-top: var(--s3);
 }
@@ -14276,7 +14276,7 @@ body:has(main > .cover-credit:not([hidden])) .site-footer {
   color: var(--color-ink-soft);
 }
 /* A 44 px tap target (audit VB4) that still reads as a quiet link: padding, not a button. Held on a club's own address
-   until Seph says yes (door-hold.js DOOR_VB4). */
+   until the owner says yes (door-hold.js DOOR_VB4). */
 :root:not(.door-held-vb4) .delete-account-link a {
   display: inline-flex;
   align-items: center;
@@ -14526,7 +14526,7 @@ button.delete-row {
   }
 }
 
-/* P2 12 is held on a club's own address until Seph's yes (door-hold.js): its cloth covers keep the old breaking. */
+/* P2 12 is held on a club's own address until the owner's yes (door-hold.js): its cloth covers keep the old breaking. */
 .door-held .cover-title {
   overflow-wrap: anywhere;
   hyphenate-limit-chars: auto;
@@ -14757,7 +14757,7 @@ button.day:disabled {
   margin-bottom: var(--s1);
 }
 /* Juno (#499): "Set this date" always sits on the right from 360 px up, and always below under it. Held on a club's own
-   address until Seph's yes on DOOR_POLL_EXTRAS. */
+   address until the owner's yes on DOOR_POLL_EXTRAS. */
 :root:not(.door-held-px) .ranked-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -15051,7 +15051,7 @@ html:not(.door-held) .sf-card strong {
 
 /* ---- UX audit 2 PA8: the site's list row in the app (after DZ-5 S7), worded at every width (R3-78) ----
    A 64 px cover, the title, the author and one line of lead or proof (2 lines at most). Want to read and I've read it
-   sit under the text, past the cover, icon and words at every width (Seph 16:00 Nov 15: no bare icons): 32 px drawn,
+   sit under the text, past the cover, icon and words at every width (owner 16:00 Nov 15: no bare icons): 32 px drawn,
    a 44 px target from a vertical ::after. A club's own address keeps the earlier row. */
 /* Rows stand on the page between hairlines, as on the site's results, not inside a card. */
 .pick-list-rows:has(> li.list-row) {
@@ -16040,7 +16040,7 @@ html:not(.door-held) .sf-card strong {
   font: 500 var(--t-ui) / var(--lh-ui) var(--font-ui);
 }
 
-/* ---- The live reveal and the club ranking on Club Home (Seph 16:15Z Nov 29) ----
+/* ---- The live reveal and the club ranking on Club Home (owner 16:15Z Nov 29) ----
    The reveal: a vote while it's open, who has voted, then every vote turned over in the same order on every screen.
    Colours and fonts are the club's own tokens. */
 .room-reveal:empty,
@@ -16176,7 +16176,7 @@ html:not(.door-held) .sf-card strong {
   margin: var(--s2) 0 0;
 }
 
-/* ---- The meeting brief (Seph 16:21Z Nov 29): /gatherings/:id?brief, one page on a phone or on paper ---- */
+/* ---- The meeting brief (owner 16:21Z Nov 29): /gatherings/:id?brief, one page on a phone or on paper ---- */
 .brief {
   display: grid;
   gap: var(--s5);

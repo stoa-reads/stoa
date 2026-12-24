@@ -90,6 +90,7 @@ test('every site link on a Gallery book page goes to a page that exists', () => 
       if (href === '/explore') continue; // signed out, Clubs is Find a club: the app's public clubs, through the Worker (P1 #1)
       if (href === '/help') continue;
       if (href === '/today') continue; // Today's book: the Worker's 302 to the UTC day's book (worker/site.js)
+      if (href === '/open-source') continue; // the footer's Open source: a 302 to the public repo (catalog-redirects.mjs)
       if (href === '/settings') continue; // Settings: the app's, through the Worker (one site; R3-39)
       if (/^\/(save|read|finished)\//.test(href)) continue; // Want to read, I've read it, Read with a club: the app's, through the Worker (one site; F7) // the footer's Help: the app's help page, through the Worker, in the one-site mode only (UX-14)
       const file = `site${href.replace(/\/$/, '')}/index.html`;

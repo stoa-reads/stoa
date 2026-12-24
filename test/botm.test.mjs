@@ -91,7 +91,7 @@ test('the ranking build never reads book-of-month.json (WS-29): only the pages t
 
 test('no person is named: the label is Stoa’s, everywhere', () => {
   assert.equal(BOTM_LABEL, 'Stoa’s book of the month');
-  for (const p of READERS) assert.doesNotMatch(readFileSync(join(root, p), 'utf8').match(/book of the month[\s\S]{0,400}/gi)?.join('') || '', /Seph|picked by|chosen by|founder/i, p);
+  for (const p of READERS) assert.doesNotMatch(readFileSync(join(root, p), 'utf8').match(/book of the month[\s\S]{0,400}/gi)?.join('') || '', /the owner|picked by|chosen by|founder/i, p);
 });
 
 test('every month’s book is a published catalog book: a missing one would render nothing', () => {

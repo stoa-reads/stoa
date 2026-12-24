@@ -18,6 +18,11 @@ import { handleRoom } from './room.js';
 import { handleBrand } from './brand.js';
 import { handleSignup, siteUrl } from './signup.js';
 import { handleInvites } from './invites.js';
+import { handlePostBooks } from './x-post-books.js';
+import { handleXRead } from './x-read.js';
+import { handleXAutopilot } from './x-autopilot.js';
+import { xApiKeyPresent } from './x-api.js';
+import { handleNewsletter } from './newsletter.js';
 import { enabledProviders, handleOAuth } from './oauth.js';
 import { SESSION_COOKIE, clearedCookie, readCookie, sha256 } from './auth.js';
 import { handlePassword } from './password.js';
@@ -50,6 +55,7 @@ import { jevKeyPresent } from './jev.js';
 import { runDiagnostics } from './diagnostics.js';
 import { ytKeyPresent } from './youtube.js';
 import { lastRun } from './jobs.js';
+import { lastKeyHealth } from './key-health.js';
 import { isHosted } from './signup.js';
 import { clubSiteFor, envForSite, openHomeClub } from './club-sites.js';
 import { HttpError, ValidationError } from './validate.js';
@@ -214,6 +220,12 @@ async function route(request, db, ctx) {
       const embed = await handleEmbed(request, db, { ...ctx, json });
       if (embed) return embed;
     }
+    // The owner's newsletter job (newsletter.js): a GitHub identity token only, never the cookie. Stoa's own address only.
+    if (path.startsWith('/api/newsletter/')) {
+      if (site || ctx.env?.HOME_CLUB) return error('Not found', 404);
+      const newsletter = await handleNewsletter(request, db, { ...ctx, json });
+      if (newsletter) return newsletter;
+    }
     // The page's club id, when it sends one, must be the session's open club (club-guard.js): before any route.
     const refused = await clubGuard(request, db, path);
     if (refused) return error(refused.message, refused.status, refused.code);
@@ -237,8 +249,12 @@ async function route(request, db, ctx) {
         timerLastRanAt: cron ? Number(cron.value) : null,
         // The scheduled jobs' last runs (jobs.js): when and how they ended. No counts or contents.
         jobs: { youtube: await lastRun(db, 'youtube'), youtubeKey: await lastRun(db, 'youtube-key') },
+        // The daily model-key check (key-health.js): each provider's status only, never a key or an amount.
+        modelKeys: await lastKeyHealth(db),
         // Whether the Google Books key is set (cover-isbn.js): yes or no only, never any of its value.
         googleBooksKey: Boolean(ctx.env?.GOOGLE_BOOKS_API_KEY),
+        // Whether the X API token is set (never its value), so a missing secret shows before a read fails.
+        xApiKey: xApiKeyPresent(ctx.env || {}),
       });
     }
     if (path === '/api/config' && method === 'GET') return json(config(ctx.env));
@@ -266,6 +282,13 @@ async function route(request, db, ctx) {
     if (oauth) return oauth;
     const invites = await handleInvites(request, db, { ...ctx, json });
     if (invites) return invites;
+    // One-off read of x-post-books leads, behind a bearer token; removed with the job.
+    const postBooks = await handlePostBooks(request, db, { ...ctx, json });
+    if (postBooks) return postBooks;
+    const xRead = await handleXRead(request, db, { ...ctx, json });
+    if (xRead) return xRead;
+    const xAutopilot = await handleXAutopilot(request, db, { ...ctx, json });
+    if (xAutopilot) return xAutopilot;
     const accounts = await handleAccounts(request, db, { ...ctx, json });
     if (accounts) return accounts;
     const explore = await handleExplore(request, db, { ...ctx, json });

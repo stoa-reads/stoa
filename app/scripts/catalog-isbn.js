@@ -1,7 +1,7 @@
 // ISBN-13 -> catalog id for stoareads.com's public books, so an import from Goodreads or The StoryGraph can find
 // Stoa's own record for a book whatever its title says (personal sweep F2; matching rule by Rhea, 22:43 UTC Nov 14).
 //
-//   node scripts/catalog-isbn.js --from <stoareads-website data/catalog/works.jsonl>   writes data/CATALOG-ISBN.json
+//   node scripts/catalog-isbn.js --from <data/catalog/works.jsonl>   writes data/CATALOG-ISBN.json
 //   node scripts/catalog-isbn.js                                                       writes src/catalog-isbn.js
 //   node scripts/catalog-isbn.js --check                                                exits 1 if it's out of date
 //

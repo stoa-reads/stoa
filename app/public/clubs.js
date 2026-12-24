@@ -34,7 +34,7 @@ export function clubsOrFail(me) {
           },
           (e) => {
             // A 401 is a sign-in that ended: the shared list says "You’re signed out." with Sign in, never Try again
-            // (clubs-menu.js, Seph's P0 Nov 15).
+            // (clubs-menu.js, the owner's P0 Nov 15).
             if (e?.status === 401) e.signedOut = true;
             // A failed or slow read is not kept: the next ask (opening the menu again) tries again.
             if (cachedFor === id) cachedFor = undefined;

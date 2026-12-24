@@ -2,7 +2,7 @@
 // engine (src/rec), prompts and model-call modules, personal ranking, X/YouTube tools, eval bundles and catalog data.
 // They live only in that private repo, pinned here by commit in private.lock.json, and are never committed to this
 // one. wrangler.toml's [build] command runs this before every deploy, preview upload and `wrangler dev`.
-// Same script as stoareads-website scripts/fetch-private.mjs; keep the two in step.
+// Same script as scripts/fetch-private.mjs; keep the two in step.
 //
 //   node scripts/fetch-private.js            fetch what the lock pins (no-op while the lock pins no commit)
 //   node scripts/fetch-private.js --check    say what would happen, change nothing

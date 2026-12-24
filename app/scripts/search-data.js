@@ -1,7 +1,7 @@
 // Discover's search (WS-13): the site's search core, sort and filters, and its index, vendored from
-// stoareads-website so the app searches the same books the same way. The app copies no site UI.
+// the site so the app searches the same books the same way. The app copies no site UI.
 //
-//   node scripts/search-data.js --from <stoareads-website checkout>   copies and rebuilds public/search/
+//   node scripts/search-data.js --from <stoa checkout>   copies and rebuilds public/search/
 //   node scripts/search-data.js --check                                exits 1 if books.json is malformed
 //
 // What it copies (site SEARCH-API.md): site/search-core.js, site/refine.js, site/index-rows.js and

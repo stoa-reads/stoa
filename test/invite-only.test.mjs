@@ -157,7 +157,7 @@ test('the landing page: what Stoa is, Sign up and Sign in, the two teasers, noth
   const html = landingMain({ today, botm: { row: { ...today, title: 'Month' }, month: '2026-12' }, count: 9086 });
   assert.match(html, /<h1 id="wl-h1" class="wl-h1">/);
   assert.match(html, /href="\/login">Sign in</);
-  // Sign up beside Sign in, at the top and at the end (Seph, Dec 9): Sign up is the invite flow at /start.
+  // Sign up beside Sign in, at the top and at the end (owner, Dec 9): Sign up is the invite flow at /start.
   assert.equal((html.match(/<a class="wl-btn" href="\/start">Sign up<\/a>\s*<a class="wl-btn wl-btn-2" href="\/login">Sign in<\/a>/g) || []).length, 2);
   assert.doesNotMatch(html, /Log in|Login/);
   assert.match(html, /<a href="\/discover">look around first<\/a>/);
@@ -187,7 +187,7 @@ test('invite-only build: no Create free account in the header or phone menu, Sig
     const html = siteHeader({ current: '' });
     assert.doesNotMatch(html, /Create free account/);
     assert.match(html, />Sign in</);
-    // A member's invites are one tap away: the Account menu and the phone menu, signed in only (Seph, Dec 9).
+    // A member's invites are one tap away: the Account menu and the phone menu, signed in only (owner, Dec 9).
     assert.match(html, /<div class="dm am" id="am" hidden><a class="am-taste" href="\/taste">Your taste<\/a><a href="\/settings#invites">Invite friends<\/a><a href="\/settings#keys-h">Developer keys<\/a><a href="\/settings">Settings<\/a>/);
     assert.match(html, /<div class="pm-ft">[\s\S]*<a href="\/settings#invites" data-signed-in-only>Invite friends<\/a><a href="\/settings#keys-h" data-signed-in-only>Developer keys<\/a><a href="\/settings" data-signed-in-only>Settings<\/a>/);
   } finally {
@@ -221,7 +221,7 @@ test('invite-only /start: the tab title follows the card heading, never "Create 
   assert.match(client, /doc\.title = m === 'create' \? `\$\{created\}, StoaReads`/);
 });
 
-test('Sign up on invite-only /start: a pasted invite link or code opens its invite page (Seph, Dec 9)', async () => {
+test('Sign up on invite-only /start: a pasted invite link or code opens its invite page (owner, Dec 9)', async () => {
   const { inviteHref, INVITE_BAD } = await import('../scripts/sign-in/client.mjs');
   assert.equal(inviteHref('https://stoareads.com/invite/AbCdEf123456'), '/invite/AbCdEf123456');
   assert.equal(inviteHref('  stoareads.com/invite/AbCdEf123456/?x=1 '), '/invite/AbCdEf123456');

@@ -74,11 +74,22 @@ X_TYPING = "off"
 # UTC the cron starts one run named by its ISO week (wk-2026-w47): the v2 prompt (titles in the post's own text only,
 # no self-promotion) over all 209 list queries for the last 8 days, at most $15 of Grok a run. X's own post lookup
 # then gates every hit (gate-wk-2026-w47), at most $5 of the X API a run. A run that could take the month over $100
-# of Grok or $50 of the X API is refused before it starts. The X part belongs to the one-month X API pilot: it stops
-# by itself after 2026-12-09, and a gate that could take the pilot's total since 2026-11-09 past $50 is refused. It never renews. To stop the X part only, set X_WEEKLY_X to
+# of Grok or $50 of the X API is refused before it starts. The X part began as a one-month pilot (Nov 9 to Dec 9); the
+# owner made X API access standing on Dec 23, inside the monthly cap below. To stop the X part only, set X_WEEKLY_X to
 # "off" (the sweep's hits then stay ungated leads). To stop the weekly sweep, set X_WEEKLY to "off".
 X_WEEKLY = "on"
 X_WEEKLY_X = "on"
+# Finished one-off (stoa #34 and #36, removed Dec 22): Grok reads of Lenny's post 2127506882172731486 for the books
+# it names. lenny-2127506882 (text only, $0.02) and lenny-2127506882-v2 (text, images, linked page, $0.02) both found
+# none. Their call rows stay in D1 (docs/X-DELETION.md covers them; x_post_book_leads stays, empty).
+# v3 for the owner (Theo, Dec 23): Grok reads each poster's own book posts around the asked post (allowed_x_handles,
+# image understanding), one request per post, at most $0.50 for the run. Leads only: post ids, titles, authors and
+# source, never a post's text. Read back at GET /api/x-post-books with a bearer token whose SHA-256 is below (the
+# token is not in this repo). These lines, the job and the read are removed together once Theo has the lists.
+X_POST_BOOKS_RUN = "posts-v3-1"
+X_POST_BOOKS_POSTS = "lennysan:2127506882172731486 readswithravi:2135465868285157445"
+X_POST_BOOKS_USD_CAP = "0.5"
+X_POST_BOOKS_READ_SHA256 = "922e26d08a1f4147f243846234dab377dcd404c8bc1c479cc0f551071b20ce4a"
 # bf-2026-11-22 (x5, book-first Grok pass for the recency gap, #678) finished Nov 22 at 23:00 UTC: 201 requests,
 # $9.68, 567 leads on 138 books. Its run lines were removed the same day.
 # gate-bf-2026-11-22 (X post lookup over those leads, #680) finished Nov 23 at 00:00 UTC: 6 requests, $7.18, 567 posts
@@ -87,8 +98,8 @@ X_WEEKLY_X = "on"
 # Finished one-off (app #614, removed so Monday's weekly x1 and gate run): followed-1, Grok's
 # x1 over the 19 accounts @stoareads follows, a year by quarter (8 requests, 7 answered, 16 hits, $0.77), and its
 # gate gate-followed-1 (15 of 16 titles confirmed, 0 off-list, $0.115). X pilot spend after it: $9.26 of $25.
-# X's own API, a one-month pay-per-use pilot: recent search, catalog labels
-# only, $50/month hard cap in code (provider_usage 'xapi'). Off until the X_BEARER_TOKEN secret is set and a reviewed
+# X's own API, pay-per-use and standing since Dec 23 (the owner; a one-month pilot before): catalog labels only,
+# $50/month hard cap in code (provider_usage 'xapi'), shared by every X job below. Off until the X_BEARER_TOKEN secret is set and a reviewed
 # run PR sets X_API_RUN, X_API_USD_CAP, X_API_MONTHLY_USD_CAP and X_API_MAX_REQUESTS. Never put the token here.
 # Finished passes, results in D1 (removed Nov 11, Theo): p1-w46 (lists, $0.755), p2-w46 (looser lists, $3.615: 11
 # catalog matches) and p3-w46 (the listed accounts' own book posts and exact-title checks). A new search pass sets
@@ -97,10 +108,33 @@ X_WEEKLY_X = "on"
 # accounts, 12 requests, $0.515, 1 catalog match) and from-wk48b (bundle v5, 190 accounts, 18 requests, $0.625, no new
 # match). Pilot spend after them: about $14.16.
 X_API_MONTHLY_USD_CAP = "50"
+# Single-post reads (src/x-read.js, /api/x-read): a post's public metrics, its author, and the catalog books it and its
+# last 7 days of replies name, read on demand by the squad behind a bearer token (X_READ_SHA256 is its SHA-256, never
+# the token). At most X_READ_DAILY_MAX reads a day and X_READ_MAX_REPLIES replies a read, inside the monthly cap above.
+# No post or reply text is kept. X_READ = "off" stops it.
+X_READ = "on"
+X_READ_MAX_REPLIES = "50"
+X_READ_DAILY_MAX = "40"
+X_READ_SHA256 = "ed615e60a5c9463c3742f60d79a518877cf6d852670fb6e8ab8e4f9dde733e09"
+# The X autopilot (src/x-autopilot.js, argmax docs/x-autopilot.md): each week the Worker runs only the reads argmax's
+# planner queued (eval/x-queue.json, pinned by private.lock.json), chosen by expected value per dollar, inside the
+# monthly cap above and X_AUTOPILOT_WEEK_USD a week (never above 15). Rechecks use X_READ. Results at
+# /api/x-autopilot?run=xq-<week> behind the X_READ token, for argmax's Tuesday learning step. Off until Vera's check
+# and a live check on the deployed Worker; "on" in a reviewed PR.
+X_AUTOPILOT = "off"
+X_AUTOPILOT_WEEK_USD = "10"
 # A one-off live check of each model provider at /api/diagnostics/ai (src/diagnostics.js): a fixed
 # tiny prompt, a few runs a day, no model output shown. Off. To run it again, set "on" with an
 # AI_DIAGNOSTICS_UNTIL date (UTC) a day or two away, in a reviewed PR, and turn it off after.
 AI_DIAGNOSTICS = "off"
+# The daily model-key check (src/key-health.js): one free key-status call each to OpenRouter (Jev), Anthropic and xAI,
+# results on /api/health, and an email here when a key is refused, blocked, unreachable or under $10 left.
+# KEY_HEALTH = "off" stops it.
+KEY_HEALTH_EMAIL = "hello@stoareads.app"
+
+# The owner's newsletter job (src/newsletter.js, docs/NEWSLETTER.md): one GitHub workflow may ask for a daily X search and
+# Jev scores, $5 a month at most, limits in code. Off here. NEWSLETTER, NEWSLETTER_REPO_ID and
+# NEWSLETTER_WORKFLOW_REF are set where production is deployed, because they name a private repository.
 
 # For you (/for-you, src/foryou.js): Stoa's picks ordered for each reader by rules only, no model call. To switch
 # it off, set "off" here in one reviewed change.

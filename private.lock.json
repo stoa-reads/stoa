@@ -1,6 +1,6 @@
 {
   "repo": "stoa-reads/argmax-books",
-  "commit": "331c7119fa965f49c456ba1b03c37933a8c2dccc",
+  "commit": "03a3264ba6e492fc5d93f1f8ff4f21c254dc84f6",
   "map": {
     "stoa/data/catalog": "data/catalog",
     "stoa/data/rank": "data/rank",
