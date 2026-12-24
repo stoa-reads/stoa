@@ -1,6 +1,6 @@
 {
   "repo": "stoa-reads/argmax-books",
-  "commit": "bee23919ed6f6f173a94bdee28985edf06975d2b",
+  "commit": "ce0db75d94b7ba09fc4b464a75c4acf1a477438c",
   "map": {
     "stoa/app/data/CATALOG-ISBN.json": "data/CATALOG-ISBN.json",
     "stoa/app/data/CATALOG.json": "data/CATALOG.json",
@@ -39,6 +39,7 @@
     "stoa/app/src/x-evidence.js": "src/x-evidence.js",
     "stoa/app/src/x-label.js": "src/x-label.js",
     "stoa/app/src/x-lookup.js": "src/x-lookup.js",
+    "stoa/app/src/x-plan-core.js": "src/x-plan-core.js",
     "stoa/app/src/x-sweep.js": "src/x-sweep.js",
     "stoa/app/src/x-typing.js": "src/x-typing.js",
     "stoa/app/src/x-weekly.js": "src/x-weekly.js",

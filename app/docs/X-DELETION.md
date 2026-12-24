@@ -22,6 +22,7 @@ Deleting real data needs the request itself as the go-ahead: a request from X, o
 | `x_read_calls`      | `post_id`                     |
 | `x_read_leads`      | `post_id`, `source_post_id`   |
 | `x_autopilot_calls` | `target` on recheck rows      |
+| `x_autopilot_leads` | `post_id`                     |
 
 ```sql
 DELETE FROM x_posts WHERE post_id = ?1;
@@ -39,6 +40,7 @@ DELETE FROM x_read_leads WHERE post_id = ?1 OR source_post_id = ?1;
 DELETE FROM x_reads WHERE post_id = ?1;
 DELETE FROM x_read_calls WHERE post_id = ?1;
 DELETE FROM x_autopilot_calls WHERE kind = 'recheck' AND target = ?1;
+DELETE FROM x_autopilot_leads WHERE post_id = ?1;
 ```
 
 ## By account (a person, or X, asks us to remove an account)
@@ -58,6 +60,8 @@ You need both the handle and the X user id. `x_handle_checks` and `x_followed` m
 | `x_api_hits`             | `author_id`                                                 |
 | `x_lookup_checks`        | `author_id`                                                 |
 | `x_autopilot_calls`      | `target` on recommender rows (the handle, lowercase)        |
+| `x_autopilot_plans`      | the handle inside `reads` (whole weekly plans go)           |
+| `x_autopilot_leads`      | `author_id`, `handle`                                       |
 
 ```sql
 -- ?1 = X user id, ?2 = handle (compared case-insensitively)
@@ -79,9 +83,18 @@ DELETE FROM x_read_books WHERE post_id IN (SELECT post_id FROM x_reads WHERE aut
 DELETE FROM x_read_calls WHERE post_id IN (SELECT post_id FROM x_reads WHERE author_id = ?1 OR handle = lower(?2));
 DELETE FROM x_reads WHERE author_id = ?1 OR handle = lower(?2);
 DELETE FROM x_autopilot_calls WHERE kind = 'recommender' AND target = lower(?2);
+DELETE FROM x_autopilot_leads WHERE author_id = ?1 OR handle = lower(?2);
+DELETE FROM x_autopilot_plans WHERE instr(reads, '"target":"' || lower(?2) || '"') > 0;
 ```
 
-The account also has to come out of `src/eval/x-handles.json` (and Theo's sheets in the project folder) through a PR merged the same day.
+Deleting a plan is safe: the autopilot re-plans the week on its next tick, from the calls that are left, so what it
+learned about the account goes with them.
+
+The account also has to come out of `src/eval/x-handles.json` (and Theo's sheets in the project folder) through a PR merged the same day, and out of the autopilot's pool: argmax `node scripts/x-plan.mjs --write` after the bundle change, in the same PR.
+
+## The ranking's copy (argmax-books)
+
+Counted picks are also copied to the private argmax-books repo for the ranking each week (`stoa/evidence/x/picks.jsonl` and the `doc:x:` rows of `stoa/data/evidence/published/`): post id, book id, poster's X user id and dates, never text. The weekly copy is a snapshot, so a pick deleted from D1 leaves with the next run, but that can take up to a week. To meet 24 hours, after the D1 statements above also open an argmax PR that removes the post's rows (by post: every line with that `post_id` and every `doc:x:<post_id>` row; by account: every line with that `author_id` and its `doc:x:` rows), and merge it. The next ranking rebuild then drops the pick.
 
 ## When adding a table
 

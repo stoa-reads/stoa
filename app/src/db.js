@@ -613,6 +613,33 @@ export const SCHEMA = [
      picks INTEGER NOT NULL DEFAULT 0,
      PRIMARY KEY (run, req_id)
    )`,
+  // X autopilot leads (x-autopilot.js leadsOf): book-shaped lines from recommender and discover reads whose title the
+  // catalog lacks, for Theo's intake. Kept per Forge's lead guardrails: title (16 words, 120 chars), author (6 words,
+  // 80 chars), line index, post id, poster id and handle; never the post text. first = 1 on a title's first sighting.
+  `CREATE TABLE IF NOT EXISTS x_autopilot_leads (
+     post_id TEXT NOT NULL,
+     lead_key TEXT NOT NULL,
+     title TEXT NOT NULL,
+     author TEXT NOT NULL,
+     line INTEGER NOT NULL,
+     run TEXT NOT NULL,
+     req_id TEXT NOT NULL,
+     author_id TEXT,
+     handle TEXT,
+     first INTEGER NOT NULL DEFAULT 0,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (post_id, lead_key)
+   )`,
+  `CREATE INDEX IF NOT EXISTS x_autopilot_leads_key ON x_autopilot_leads (lead_key)`,
+  // The X autopilot's weekly plan (x-autopilot.js weekPlan): what it learned from the finished weeks and the reads it
+  // chose, stored once per week so every tick runs the same plan. reads: handles, book ids, queries; no post ids.
+  `CREATE TABLE IF NOT EXISTS x_autopilot_plans (
+     run TEXT PRIMARY KEY,
+     at INTEGER NOT NULL,
+     runs_learned INTEGER NOT NULL,
+     shares TEXT NOT NULL,
+     reads TEXT NOT NULL
+   )`,
   // X post lookups (x-lookup.js, Atlas 22:45 UTC Nov 9): one row per lookup request, counts and dollars only.
   `CREATE TABLE IF NOT EXISTS x_lookup_calls (
      run TEXT NOT NULL,
