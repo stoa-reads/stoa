@@ -171,22 +171,6 @@ const esc = (s) =>
     .replace(/"/g, '&quot;');
 const lines = (s) => esc(s).replace(/\r?\n/g, '<br>');
 
-/** "Tue, Dec 9, 7:00 PM" in the club's own time zone. */
-export function meetDay(at, timeZone = 'UTC') {
-  try {
-    return new Date(at).toLocaleString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone,
-    });
-  } catch {
-    return new Date(at).toUTCString();
-  }
-}
-
 /**
  * One email in the house layout. `blocks` are, in order: { strong }, { p }, { details: [line, …] } (a line may be
  * { text, href }), { quote, by }, { list: [line, …] }, { feature: { mark?, title, p, link? } }, { heading }. Returns { html, text } with the same words in the same order.
@@ -246,7 +230,8 @@ export function renderEmail({
     } else if (b.card) {
       // C2 (Juno's audit): the club an invite is for, with its image, the book it is reading and when it next meets.
       const c = b.card;
-      const when = c.next ? meetDay(c.next.startsAt, c.next.timezone) : '';
+      // The same short date as every other email: "Thu, Jan 14, 7 PM" (the audit, Dec 25).
+      const when = c.next ? whenShort(c.next.startsAt, c.next.timezone) : '';
       const by = c.reading?.authors?.length ? ` by ${c.reading.authors.join(', ')}` : '';
       text.push('', ...(c.reading ? [`Reading: ${c.reading.title}${by}`] : []), ...(when ? [`Next gathering: ${when}`] : []));
       const img = (src, w, h, radius, alt = '') =>
@@ -255,22 +240,22 @@ export function renderEmail({
           : '';
       const facts = [
         c.reading
-          ? `<span style="color:${C.muted};">Reading</span><br><span style="font:400 18px/24px ${SERIF};color:${C.ink};">${esc(c.reading.title)}</span>${by ? `<br><span style="color:${C.muted};">${esc(by.slice(4))}</span>` : ''}`
+          ? `<span class="em-mut" style="color:${C.muted};">Reading</span><br><span class="em-ink" style="font:400 18px/24px ${SERIF};color:${C.ink};">${esc(c.reading.title)}</span>${by ? `<br><span class="em-mut" style="color:${C.muted};">${esc(by.slice(4))}</span>` : ''}`
           : '',
-        when ? `<span style="color:${C.muted};">Next gathering</span><br>${esc(when)}` : '',
+        when ? `<span class="em-mut" style="color:${C.muted};">Next gathering</span><br>${esc(when)}` : '',
       ].filter(Boolean);
       // The club's image beside its name, never alone on a row (Juno on #703).
       const head = c.image
-        ? `<tr><td colspan="2" style="padding:0 0 14px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td valign="middle" style="padding:0 12px 0 0;">${img(c.image, 40, 40, 6, '')}</td><td valign="middle" style="font:600 17px/24px ${SANS};color:${C.ink};">${esc(c.name || '')}</td></tr></table></td></tr>`
+        ? `<tr><td colspan="2" style="padding:0 0 14px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td valign="middle" style="padding:0 12px 0 0;">${img(c.image, 40, 40, 6, '')}</td><td class="em-ink" valign="middle" style="font:600 17px/24px ${SANS};color:${C.ink};">${esc(c.name || '')}</td></tr></table></td></tr>`
         : '';
       if (facts.length || head)
         html.push(
-          `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 20px;border-collapse:separate;border:1px solid ${C.rule};border-radius:8px;"><tr><td style="padding:16px;">` +
+          `<table role="presentation" class="em-rule" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 20px;border-collapse:separate;border:1px solid ${C.rule};border-radius:8px;"><tr><td style="padding:16px;">` +
             `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">${head}<tr>` +
             (c.reading?.cover
               ? `<td valign="top" style="padding:0 14px 0 0;">${img(c.reading.cover, 56, 84, 3, c.reading.title)}</td>`
               : '') +
-            `<td valign="top" style="font:15px/22px ${SANS};color:${C.ink};">${facts.join('<br><br>')}</td>` +
+            `<td class="em-ink" valign="top" style="font:15px/22px ${SANS};color:${C.ink};">${facts.join('<br><br>')}</td>` +
             `</tr></table></td></tr></table>`,
         );
     } else if (b.feature) {
@@ -329,7 +314,7 @@ export function renderEmail({
     `<style>` +
     `@media (max-width:599px){.em-pad{padding-left:24px!important;padding-right:24px!important}.em-btn-t{width:100%!important}.em-btn-a{display:block!important}}` +
     `@media (prefers-color-scheme:dark){.em-body,.em-wrap{background:#111215!important}.em-card{background:#111215!important}` +
-    `.em-card p,.em-card h1,.em-card blockquote,.em-card a,.em-word{color:#EDEDEA!important}.em-mut,.em-card p.em-foot,.em-card .em-foot a,.em-card .em-mut{color:#A2A7B3!important}` +
+    `.em-card p,.em-card h1,.em-card blockquote,.em-card a,.em-word,.em-card .em-ink{color:#EDEDEA!important}.em-mut,.em-card p.em-foot,.em-card .em-foot a,.em-card .em-mut{color:#A2A7B3!important}` +
     `.em-rule{border-color:#2A2C31!important}.em-btn{background:#DFE4F5!important}.em-card .em-btn-a{color:#111215!important}.em-card .em-btn-own a{color:#FFFFFF!important}}` +
     `</style></head>` +
     `<body class="em-body" style="margin:0;padding:0;background:${C.paper};">` +
