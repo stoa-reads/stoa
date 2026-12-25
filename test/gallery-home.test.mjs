@@ -27,10 +27,7 @@ test('rollback Home: the six sections come in the spec order, each with its copy
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.ok(main.includes(`<h1 id="title">${H1}</h1><p class="lede">${LEDE}</p>`));
   assert.match(main, /<form class="hs" action="\/browse" method="get" role="search">[\s\S]*?placeholder="Search books"/);
-  // Clubs left .com in WS-23: no club feature or copy. A book's own words may say "club" (the daily Spotlight's why line
-  // for How to Read a Book does), so the Spotlight's book text is left out of the check.
-  const copy = main.replace(/<section class="w sec" aria-labelledby="spot-title">[\s\S]*?<\/section>/, '');
-  assert.ok(!/club/i.test(copy), 'clubs left .com in WS-23');
+  assert.ok(!/club/i.test(main), 'clubs left .com in WS-23');
   assert.ok(main.includes('<a class="lnk" href="/browse?sort=new">Browse all</a>'));
   // Collections sit between subjects and New, and "All picks" goes to its collection.
   assert.ok(main.indexOf('id="colls-title"') > main.indexOf('id="subjects-title"') && main.indexOf('id="colls-title"') < main.indexOf('id="new-title"'));
