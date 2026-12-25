@@ -507,7 +507,7 @@ test('the gathering page knows if you have rated its book, and if ratings are se
   assert.equal(got.bookSealed, true);
 });
 
-// Seph (Dec 25): a club with its own address (cltbb.com) got a reminder linking there; every link goes to stoareads.com.
+// The owner (Dec 25): a club with its own address (cltbb.com) got a reminder linking there; every link goes to stoareads.com.
 test('a club with its own address gets reminders that link only to stoareads.com, in Stoa’s look', async () => {
   const { org, run, at, mail, club: c } = await club();
   const book = (await org('POST', '/api/books', { title: 'Meditations' })).body.book;

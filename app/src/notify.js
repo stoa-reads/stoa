@@ -18,7 +18,7 @@
 // email (prefs.js) get none. Every email ends with a one-tap unsubscribe link for its kind.
 // Links point at stoareads.com (SITE_URL) in the house layout (mail.js, SPEC-CLUB-EMAILS): HTML with a plain-text twin,
 // "{Club} via StoaReads" as the sender, first names, and a calendar file for a gathering. A club with its own address
-// (cltbb.com) gets the same: Stoa's look and stoareads.com links (Seph, Dec 25).
+// (cltbb.com) gets the same: Stoa's look and stoareads.com links (the owner, Dec 25).
 // Members who turned on phone notifications (push.js) also get each one on their devices, under the same per-kind
 // switches but not the email master switch: built from the email (pushMessage), or from an item's own push(m).
 // Members whose number replied YES (sms.js) get the same message as a text too.
@@ -108,7 +108,7 @@ const KIND_WORD = {
  * goes out in a Referer or an analytics beacon. Mail apps POST to the API address, which is never redirected.
  */
 async function lookFooter(db, env, club, m, kind) {
-  // Settings and unsubscribe on stoareads.com for every club, a club with its own address too (Seph, Dec 25).
+  // Settings and unsubscribe on stoareads.com for every club, a club with its own address too (the owner, Dec 25).
   const site = siteBase(env).replace(/\/+$/, '');
   const token = await unsubscribeToken(db, m);
   return {
@@ -237,8 +237,8 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
   const look = !(own && !CLUB_SITE_EMAILS) && Boolean(siteBase(env));
   const appUrl = (env.APP_URL || '').replace(/\/+$/, '');
   const from = look ? fromHeader(env, clubFrom(club)) : undefined;
-  // A club with its own address gets Stoa's look like every club, since its emails link to stoareads.com (Seph, Dec 25).
-  // Every club's emails link to stoareads.com, a club with its own address too (Seph, Dec 25: "to stoa main").
+  // A club with its own address gets Stoa's look like every club, since its emails link to stoareads.com (the owner, Dec 25).
+  // Every club's emails link to stoareads.com, a club with its own address too (the owner, Dec 25: "to stoa main").
   const itemLink = (inner = '') => clubLink(env, club.id, inner);
   const gatheringUrl = (g, hash = '') => `${itemLink(`/gatherings/${g.id}`)}${hash}`;
   const icsFor = (g, m, method, sequence) =>
@@ -356,7 +356,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
       const before = { label: 'Before we meet', href: gatheringUrl(g, '#before') };
       const calendarLink = { label: 'Add to calendar', href: gatheringUrl(g) };
       const rateLink = { label: 'Rate the book', href: itemLink(`/books/${g.book_id}#reviews`) };
-      // "Before we meet" in the email itself (Seph, Dec 25: the reminder gave too little context): your steps, the
+      // "Before we meet" in the email itself (the owner, Dec 25: the reminder gave too little context): your steps, the
       // organizer's notes and the questions, the same as the gathering page's steps. The button is your next step.
       const authors = (() => {
         try {
