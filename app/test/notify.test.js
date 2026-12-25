@@ -39,7 +39,7 @@ async function club({ confirmed = true } = {}) {
   await ben('POST', '/api/join', { code: club.inviteCode, name: 'Ben' }); // no email, so no updates
   if (confirmed) await confirmFromMail(ana, mail.sent, 'ana@example.com');
   mail.sent.length = 0; // forget anything sent while joining
-  const run = () => runNotifications(db, { env: runEnv, now: t, fetchImpl: mail.fetchImpl });
+  const run = (e = runEnv) => runNotifications(db, { env: e, now: t, fetchImpl: mail.fetchImpl });
   return { db, org, ana, club, person, mail, run, at: (ms) => (t = ms) };
 }
 
@@ -368,8 +368,11 @@ test('the week-before and day-before emails carry the notes, the question count 
   assert.doesNotMatch(week.text, /finish the book/i);
   assert.match(week.text, /^Next week\n\nHi (Ana|Rowan),\n\nMeditations\n/);
   assert.match(week.text, /From Rowan:\n {2}Read books 1 to 4\./);
-  assert.match(week.text, /2 questions to think about\. Come even if you haven’t finished\./);
-  assert.match(week.text, new RegExp(`Before we meet:\nhttps://stoareads\\.com/clubs/[A-Za-z0-9]+/gatherings/${g.id}#before`));
+  assert.match(week.text, /\nBefore we meet\n\n1\. (You’re going|Say if you’re coming)\./);
+  assert.match(week.text, /2\. Read Meditations\. Come even if you haven’t finished\./);
+  assert.match(week.text, /4\. Think over the 2 questions below\./);
+  assert.match(week.text, /• What stuck with you\?\n• Would you keep a journal like his\?/);
+  assert.match(week.text, new RegExp(`https://stoareads\\.com/clubs/[A-Za-z0-9]+/gatherings/${g.id}#before`));
 
   at(T0 + 13 * DAY + HOUR);
   await run();
@@ -377,7 +380,7 @@ test('the week-before and day-before emails carry the notes, the question count 
   assert.match(tomorrow.text, /^Tomorrow\n/);
   assert.match(tomorrow.text, /Come even if you haven’t finished\./);
   assert.match(tomorrow.text, /From Rowan:\n {2}Read books 1 to 4\./);
-  assert.match(tomorrow.text, /2 questions to think about/);
+  assert.match(tomorrow.text, /Think over the 2 questions below/);
   assert.match(tomorrow.text, /#before/);
 });
 
@@ -390,10 +393,11 @@ test('a Stoa pick counts its own questions; no book, notes or questions adds not
   at(T0 + 8 * DAY + HOUR);
   await run();
   const withPick = mail.sent.find((m) => m.subject.includes(g.title) && /^Next week/.test(m.subject));
-  assert.match(withPick.text, new RegExp(`${pick.stoaQuestions.length} questions to think about`));
+  assert.match(withPick.text, new RegExp(`Think over the ${pick.stoaQuestions.length} questions below`));
+  assert.match(withPick.text, new RegExp(`• ${pick.stoaQuestions[0].replace(/[.?()]/g, '\\$&')}`));
   assert.doesNotMatch(withPick.text, /From Rowan:/);
   const social = mail.sent.find((m) => /^Next week: Social/.test(m.subject));
-  assert.doesNotMatch(social.text, /Come even if|questions to think about|From Rowan:/);
+  assert.doesNotMatch(social.text, /Come even if|questions below|From Rowan:|Rate it/);
 });
 
 // The owner (Dec 20): reminders before a club meeting cover two weeks out, RSVPs, the day, time and place, and rating the
@@ -423,10 +427,11 @@ test('two weeks out, a week out, an RSVP nudge, a rating nudge, then tomorrow, n
   const two = mail.sent.find((m) => m.to[0] === 'ana@example.com' && /^In two weeks/.test(m.subject));
   assert.match(two.text, /Ana’s porch/);
   assert.match(two.text, /Sunday, March 21/);
-  assert.match(two.text, /We don’t have your answer yet\. Say if you’re coming/);
+  assert.match(two.text, /1\. Say if you’re coming\./);
+  assert.match(two.text, /Say if you’re coming:\nhttps:\/\/stoareads\.com\/clubs\/[A-Za-z0-9]+\/gatherings\/[A-Za-z0-9]+#before/);
   assert.doesNotMatch(
     mail.sent.find((m) => m.to[0] === 'rowan@example.com' && /^In two weeks/.test(m.subject)).text,
-    /We don’t have your answer/,
+    /Say if you’re coming/,
   );
   const rate = mail.sent.find((m) => /^Rate it before we meet/.test(m.subject));
   assert.equal(rate.subject, 'Rate it before we meet: Meditations');
@@ -434,8 +439,8 @@ test('two weeks out, a week out, an RSVP nudge, a rating nudge, then tomorrow, n
   assert.match(rate.text, /Ana’s porch/);
   assert.match(rate.text, /kind=ratings/);
   const tomorrow = mail.sent.find((m) => m.to[0] === 'ana@example.com' && /^Tomorrow/.test(m.subject));
-  assert.match(tomorrow.text, /You haven’t rated Meditations yet\. Rate it before we meet\./);
-  assert.match(tomorrow.text, /Rate the book: https:\/\/stoareads\.com\/clubs\/[A-Za-z0-9]+\/books\//);
+  assert.match(tomorrow.text, /\d\. Rate it before we meet\./);
+  assert.match(tomorrow.text, /https:\/\/stoareads\.com\/clubs\/[A-Za-z0-9]+\/books\/[A-Za-z0-9]+#reviews/);
 
   // Once Ana rates it, the day-before email stops asking.
   await ana('PUT', `/api/books/${book.id}/review`, { rating: 3 });
@@ -445,7 +450,8 @@ test('two weeks out, a week out, an RSVP nudge, a rating nudge, then tomorrow, n
   at(T0 + 29 * DAY + HOUR);
   await run();
   const later = mail.sent.findLast((m) => m.to[0] === 'ana@example.com' && m.subject === `Tomorrow: ${h.title}`);
-  assert.doesNotMatch(later.text, /rate/i);
+  assert.match(later.text, /You’ve rated it\./);
+  assert.doesNotMatch(later.text, /Rate it before we meet|#reviews/);
 });
 
 test('the rating nudge respects its own switch and skips who can’t come; sealed books say so', async () => {
@@ -499,4 +505,25 @@ test('the gathering page knows if you have rated its book, and if ratings are se
   got = (await org('GET', `/api/gatherings/${g.id}`)).body.gathering;
   assert.equal(got.myRated, true);
   assert.equal(got.bookSealed, true);
+});
+
+// Seph (Dec 25): a club with its own address (cltbb.com) got a reminder linking there; every link goes to stoareads.com.
+test('a club with its own address gets reminders that link only to stoareads.com, in Stoa’s look', async () => {
+  const { org, run, at, mail, club: c } = await club();
+  const book = (await org('POST', '/api/books', { title: 'Meditations' })).body.book;
+  await org('POST', '/api/gatherings', { bookId: book.id, place: 'Library', startsAt: T0 + 10 * DAY });
+  at(T0);
+  const ownEnv = { ...runEnv, CLUB_SITES: JSON.stringify({ 'books.example': { club: c.id } }) };
+  await run(ownEnv);
+  at(T0 + 9 * DAY + 2 * 60 * 60 * 1000);
+  await run(ownEnv);
+  const tomorrow = mail.sent.find((m) => /^Tomorrow/.test(m.subject));
+  assert.ok(tomorrow, 'the day-before reminder went out');
+  for (const m of mail.sent) {
+    assert.doesNotMatch(m.text + m.html, /books\.example/, m.subject);
+    assert.match(m.text, /https:\/\/stoareads\.com\/clubs\//, m.subject);
+    assert.match(m.html, /on StoaReads/, m.subject);
+    assert.match(m.headers['List-Unsubscribe'], /^<https:\/\/stoareads\.com\/api\/unsubscribe\//);
+  }
+  assert.match(tomorrow.text, /Before we meet\n\n1\. /);
 });

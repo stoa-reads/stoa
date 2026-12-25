@@ -18,7 +18,7 @@
 // email (prefs.js) get none. Every email ends with a one-tap unsubscribe link for its kind.
 // Links point at stoareads.com (SITE_URL) in the house layout (mail.js, SPEC-CLUB-EMAILS): HTML with a plain-text twin,
 // "{Club} via StoaReads" as the sender, first names, and a calendar file for a gathering. A club with its own address
-// (cltbb.com) keeps today's plain emails and its own links until the owner says yes (mail.js CLUB_SITE_EMAILS).
+// (cltbb.com) gets the same: Stoa's look and stoareads.com links (Seph, Dec 25).
 // Members who turned on phone notifications (push.js) also get each one on their devices, under the same per-kind
 // switches but not the email master switch: built from the email (pushMessage), or from an item's own push(m).
 // Members whose number replied YES (sms.js) get the same message as a text too.
@@ -31,13 +31,11 @@ import { devicesFor, pushEnabled, pushToDevices } from './push.js';
 import { numbersFor, sendSms, smsEnabled, smsText } from './sms.js';
 import { clubSiteUrl } from './club-sites.js';
 import { pendingMemberSql } from './pending.js';
-import { loadBrand, logoImagePath } from './brand.js';
 import { QUESTIONS } from './books-data.js';
 import { AUTO_PICK, AUTO_SET_LINE, DEADLINE_ON_CLUB_SITES, futureRanked, pickBy, tiedAtTop } from './poll-deadline.js';
 import {
   CLUB_SITE_EMAILS,
   clubFrom,
-  clubButton,
   clubLink,
   dayShort,
   firstWords,
@@ -110,7 +108,8 @@ const KIND_WORD = {
  * goes out in a Referer or an analytics beacon. Mail apps POST to the API address, which is never redirected.
  */
 async function lookFooter(db, env, club, m, kind) {
-  const site = (clubSiteUrl(env, club.id) || siteBase(env)).replace(/\/+$/, '');
+  // Settings and unsubscribe on stoareads.com for every club, a club with its own address too (Seph, Dec 25).
+  const site = siteBase(env).replace(/\/+$/, '');
   const token = await unsubscribeToken(db, m);
   return {
     footer: [
@@ -236,16 +235,11 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
   // A club with its own address (club-sites.js) gets links to it, and today's plain emails while they are held.
   const own = clubSiteUrl(env, club.id);
   const look = !(own && !CLUB_SITE_EMAILS) && Boolean(siteBase(env));
-  const appUrl = (own || env.APP_URL || '').replace(/\/+$/, '');
+  const appUrl = (env.APP_URL || '').replace(/\/+$/, '');
   const from = look ? fromHeader(env, clubFrom(club)) : undefined;
-  // A club's own address: its name alone as the wordmark and its accent on the button when that passes AA (Juno §4).
-  const ownBrand = look && own ? (await loadBrand(db, env, club.id)).brand : null;
-  const buttonBg = ownBrand ? clubButton(ownBrand.colors?.light?.accent) : undefined;
-  // Its uploaded logo beside the wordmark, from its own address (Juno, on the owner's 15:57 yes, Nov 14). No logo, no image.
-  const logoPath = ownBrand ? logoImagePath(ownBrand) : null;
-  const logo = logoPath ? `${own.replace(/\/+$/, '')}${logoPath}` : undefined;
-  // Once the owner says yes, a club with its own address links to it in its own paths; everyone else to stoareads.com.
-  const itemLink = (inner = '') => (own ? `${own.replace(/\/+$/, '')}${inner || '/'}` : clubLink(env, club.id, inner));
+  // A club with its own address gets Stoa's look like every club, since its emails link to stoareads.com (Seph, Dec 25).
+  // Every club's emails link to stoareads.com, a club with its own address too (Seph, Dec 25: "to stoa main").
+  const itemLink = (inner = '') => clubLink(env, club.id, inner);
   const gatheringUrl = (g, hash = '') => `${itemLink(`/gatherings/${g.id}`)}${hash}`;
   const icsFor = (g, m, method, sequence) =>
     icsAttachment(
@@ -306,7 +300,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
   }
 
   const gatherings = await db.all(
-    `SELECT g.*, b.title AS book_title, b.pick_id AS book_pick_id, b.ratings_sealed AS book_sealed, h.name AS host_name FROM gatherings g
+    `SELECT g.*, b.title AS book_title, b.pick_id AS book_pick_id, b.ratings_sealed AS book_sealed, b.authors AS book_authors, h.name AS host_name FROM gatherings g
      LEFT JOIN books b ON b.id = g.book_id LEFT JOIN members h ON h.id = g.host_member_id
      WHERE g.club_id = ? AND g.status = 'set' AND g.starts_at > ?`,
     [club.id, now],
@@ -358,39 +352,69 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
       const autoP = g.auto_set_at ? [{ p: AUTO_SET_LINE }] : [];
       const preheader = `${whenShort(g.starts_at, club.timezone)}${g.place ? ` at ${g.place}` : ''}.${going ? ` ${going} going.` : ''}`;
       const own = g.questions ? JSON.parse(g.questions) : [];
-      const count = own.length || (typeof g.book_pick_id === 'string' ? (QUESTIONS[g.book_pick_id]?.length ?? 0) : 0);
       const notes = (g.notes || '').trim();
-      const readyBlocks = [
-        ...(notes ? [{ quote: cutAtSentence(notes, NOTES_IN_EMAIL), by: `From ${g.host_name || 'the organizer'}` }] : []),
-        ...(count || g.book_title
-          ? [
-              {
-                p: [
-                  count ? `${count} ${count === 1 ? 'question' : 'questions'} to think about.` : '',
-                  g.book_title ? 'Come even if you haven’t finished.' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' '),
-              },
-            ]
-          : []),
-      ];
       const before = { label: 'Before we meet', href: gatheringUrl(g, '#before') };
       const calendarLink = { label: 'Add to calendar', href: gatheringUrl(g) };
       const rateLink = { label: 'Rate the book', href: itemLink(`/books/${g.book_id}#reviews`) };
-      // Anyone who hasn't said if they're coming is asked to, in every reminder (the gathering page's first step).
-      const askP = (m) =>
-        answeredIds.has(m.id) ? [] : [{ p: 'We don’t have your answer yet. Say if you’re coming on the gathering page.' }];
-      const rateP = (m) =>
-        toRate(m) ? [{ p: `You haven’t rated ${g.book_title} yet. Rate it before we meet.${sealedLine}` }] : [];
+      // "Before we meet" in the email itself (Seph, Dec 25: the reminder gave too little context): your steps, the
+      // organizer's notes and the questions, the same as the gathering page's steps. The button is your next step.
+      const authors = (() => {
+        try {
+          return (JSON.parse(g.book_authors || '[]') || []).filter(Boolean);
+        } catch {
+          return [];
+        }
+      })();
+      const byLine = authors.length ? ` by ${authors.length > 2 ? `${authors[0]} and others` : authors.join(' and ')}` : '';
+      const questions = own.length ? own : typeof g.book_pick_id === 'string' ? (QUESTIONS[g.book_pick_id] ?? []) : [];
+      const answerOf = new Map(answers.map((r) => [r.member_id, r.answer]));
+      const ANSWER_LINE = { going: 'You’re going.', maybe: 'You said maybe.', no: 'You said you can’t come.' };
+      const beforeBlocks = (m) => {
+        const steps = [
+          ANSWER_LINE[answerOf.get(m.id)] || 'Say if you’re coming.',
+          ...(g.book_title ? [`Read ${g.book_title}${byLine}. Come even if you haven’t finished.`] : []),
+          ...(g.book_id && coming(m) ? [ratedIds?.has(m.id) ? 'You’ve rated it.' : `Rate it before we meet.${sealedLine}`] : []),
+          ...(questions.length
+            ? [questions.length === 1 ? 'Think over the question below.' : `Think over the ${questions.length} questions below.`]
+            : []),
+        ];
+        const shown = questions.slice(0, 3);
+        return [
+          { heading: 'Before we meet' },
+          { list: steps.map((line, i) => `${i + 1}. ${line}`) },
+          ...(notes ? [{ quote: cutAtSentence(notes, NOTES_IN_EMAIL), by: `From ${g.host_name || 'the organizer'}` }] : []),
+          ...(shown.length
+            ? [
+                {
+                  list: [
+                    ...shown.map((q) => `• ${q}`),
+                    ...(questions.length > shown.length
+                      ? [`and ${questions.length - shown.length} more on the gathering page`]
+                      : []),
+                  ],
+                },
+              ]
+            : []),
+        ];
+      };
+      // The button is the next thing to do: answer, then rate, then the gathering's page.
+      const nextStep = (m) =>
+        !answerOf.has(m.id)
+          ? {
+              button: { label: 'Say if you’re coming', href: gatheringUrl(g, '#before') },
+              ...(toRate(m) ? { link: rateLink } : {}),
+            }
+          : toRate(m)
+            ? { button: rateLink, link: before }
+            : { button: before };
       const ahead = (lead) => ({
         only: coming,
         subject: subjectLine(lead, g.title),
         mail: (m) => ({
           headline: lead,
           hi: greeting(m.name),
-          blocks: [{ strong: g.title }, { details: lookDetails }, ...readyBlocks, ...askP(m), ...goingP],
-          button: before,
+          blocks: [{ strong: g.title }, { details: lookDetails }, ...goingP, ...beforeBlocks(m)],
+          ...nextStep(m),
           preheader,
         }),
       });
@@ -403,9 +427,8 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
           mail: (m) => ({
             headline: 'Tomorrow',
             hi: greeting(m.name),
-            blocks: [{ strong: g.title }, { details: lookDetails }, ...readyBlocks, ...askP(m), ...rateP(m), ...goingP],
-            button: before,
-            ...(toRate(m) ? { link: rateLink } : {}),
+            blocks: [{ strong: g.title }, { details: lookDetails }, ...goingP, ...beforeBlocks(m)],
+            ...nextStep(m),
             preheader,
           }),
         });
@@ -845,7 +868,7 @@ async function notifyClub(db, club, { env, now, fetchImpl }) {
         if (item.mail) {
           const { attachments, ...view } = item.mail(m);
           const end = await lookFooter(db, env, club, m, item.kind);
-          const { html, text } = renderEmail({ brand: club.name, onStoa: !own, buttonBg, logo, footer: end.footer, ...view });
+          const { html, text } = renderEmail({ brand: club.name, onStoa: true, footer: end.footer, ...view });
           const ok = await sendEmail(
             env,
             { to: m.email, from, subject: item.subject, text, html, headers: end.headers, attachments },
