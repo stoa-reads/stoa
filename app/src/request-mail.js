@@ -167,14 +167,19 @@ export function confirmMail(env, { to, name, token, clubId }) {
     subject: 'Confirm your email',
     headline: 'Confirm your email',
     hi: greeting(name),
-    blocks: [{ p: 'Confirm this address within a day, so club emails reach you.' }],
+    // Say what the address is for: it may be a new account's, or a change made in Settings (the audit, Dec 25).
+    blocks: [
+      {
+        p: 'You asked to use this address for your StoaReads account. Confirm it within a day, so your sign-in links and club emails reach you here.',
+      },
+    ],
     button: { label: 'Confirm', href: `${base(env, clubId)}/confirm-email#${token}` },
     footer: ['Didn’t ask for this? You can ignore this email.', 'StoaReads, stoareads.com'],
   });
 }
 
 /** To the old address, when the email changes (§6 Email changing). */
-export function emailChangingMail(env, { to, name, address, clubId }) {
+export function emailChangingMail(env, { to, name, address, clubId, inAClub = false }) {
   return lookMessage(env, {
     to,
     subject: 'Your email is changing',
@@ -182,7 +187,7 @@ export function emailChangingMail(env, { to, name, address, clubId }) {
     hi: greeting(name),
     blocks: [
       {
-        p: `Someone signed in to your account and asked to change its email to ${address}. It changes once that address is confirmed. If this wasn’t you, sign in, sign out your other devices in Settings, and tell your organizer.`,
+        p: `Someone signed in to your StoaReads account and asked to change its email to ${address}. It changes once that address is confirmed. If this wasn’t you, sign in, sign out your other devices in Settings${inAClub ? ', and tell your organizer' : ''}.`,
       },
     ],
     button: { label: 'Sign in', href: `${base(env, clubId)}/login` },
@@ -269,7 +274,7 @@ export function clubDeletedMail(env, { to, name, club, by, hosted }) {
     hi: greeting(name),
     blocks: [
       {
-        p: `${by}, an organizer, deleted ${club} on Stoa. Its books, votes, gatherings, reviews and talk are gone, and its invite link no longer works.`,
+        p: `${by}, an organizer, deleted ${club} on StoaReads. Its books, votes, gatherings, reviews and talk are gone, and its invite link no longer works.`,
       },
       { p: hosted ? 'Your StoaReads account and your own books are still here.' : 'Your sign-in for the club has ended.' },
     ],

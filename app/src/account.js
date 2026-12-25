@@ -21,6 +21,7 @@ import {
   endOtherSessions,
   endSessionById,
   listSessions,
+  NO_CLUB,
   randomId,
   sha256,
 } from './auth.js';
@@ -117,7 +118,13 @@ export async function changeEmail(db, member, value, { env, now, origin, fetchIm
       sendEmail(
         env,
         look
-          ? emailChangingMail(env, { to: member.email, name: member.name, address, clubId: member.club_id })
+          ? emailChangingMail(env, {
+              to: member.email,
+              name: member.name,
+              address,
+              clubId: member.club_id,
+              inAClub: Boolean(member.club_id) && member.club_id !== NO_CLUB,
+            })
           : {
               to: member.email,
               subject: `Your email for ${club.name} is changing`,

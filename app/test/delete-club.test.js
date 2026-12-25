@@ -129,7 +129,7 @@ test('an organizer deletes a club with members: everyone keeps their account and
 
   assert.deepEqual(sent.map((m) => m.to[0] ?? m.to).sort(), ['ben@x.org', 'cy@x.org']);
   assert.match(sent[0].subject, /Porch Readers was deleted/);
-  assert.match(sent[0].text, /Ana, an organizer, deleted Porch Readers on Stoa\./);
+  assert.match(sent[0].text, /Ana, an organizer, deleted Porch Readers on StoaReads\./);
   assert.match(sent[0].text, /account and your own books are still here/);
   assert.doesNotMatch(sent[0].text, /Reply to/, 'members’ addresses are never shared');
 });

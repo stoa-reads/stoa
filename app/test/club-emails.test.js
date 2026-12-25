@@ -14,7 +14,15 @@ import {
   renderEmail,
 } from '../src/mail.js';
 import { knownPath } from '../public/routes.js';
-import { signInMail, addedMail, invitedMail, clubDoor } from '../src/request-mail.js';
+import {
+  signInMail,
+  addedMail,
+  invitedMail,
+  clubDoor,
+  confirmMail,
+  emailChangingMail,
+  clubDeletedMail,
+} from '../src/request-mail.js';
 import { setup, newClub } from './helpers.js';
 import { clubButton } from '../src/mail.js';
 import { ONE_SITE_HEADER, isOneSite, markOneSite } from '../src/one-site.js';
@@ -338,4 +346,36 @@ test('a club with its own address gets the new look, since the owner’s yes (15
   const own = () => 'https://books.example';
   assert.equal(requestLook({ SITE_URL: 'https://stoareads.com' }, { clubId: 'c1', clubSiteUrl: own }), true);
   assert.equal(requestLook({}, { clubId: 'c1', clubSiteUrl: own }), false, 'a local run stays plain');
+});
+
+test('an invite’s club card stays readable in dark mode and gives its date like every other email (audit, Dec 25)', () => {
+  const card = {
+    name: 'Porch Readers',
+    reading: { title: 'Walden', authors: ['Henry David Thoreau'] },
+    next: { startsAt: Date.UTC(2027, 0, 15, 0, 0), timezone: 'America/New_York' },
+  };
+  const m = invitedMail(runEnv, {
+    to: 'a@example.com',
+    club: 'Porch Readers',
+    by: 'Rowan',
+    link: 'https://stoareads.com/join/x',
+    card,
+  });
+  // Text outside a <p> (the title, the date, the club name) carries em-ink, which the dark rules turn light.
+  assert.match(m.html, /\.em-card \.em-ink\{color:#EDEDEA!important\}/);
+  assert.match(m.html, /<span class="em-ink"[^>]*>Walden<\/span>/);
+  assert.match(m.html, /<td class="em-ink" valign="top"[^>]*>.*Thu, Jan 14, 7\u00a0PM/);
+  assert.doesNotMatch(m.html, /7:00 PM/);
+  assert.match(m.text, /Next gathering: Thu, Jan 14, 7\u00a0PM/);
+});
+
+test('account emails say what they are about, and only a club member is told to tell an organizer (audit, Dec 25)', () => {
+  const confirm = confirmMail(runEnv, { to: 'a@example.com', name: 'Ana', token: 't' });
+  assert.match(confirm.text, /You asked to use this address for your StoaReads account/);
+  const solo = emailChangingMail(runEnv, { to: 'a@example.com', name: 'Ana', address: 'b@example.com' });
+  assert.doesNotMatch(solo.text, /organizer/);
+  const member = emailChangingMail(runEnv, { to: 'a@example.com', name: 'Ana', address: 'b@example.com', inAClub: true });
+  assert.match(member.text, /and tell your organizer\./);
+  const gone = clubDeletedMail(runEnv, { to: 'a@example.com', name: 'Ana', club: 'Porch Readers', by: 'Rowan', hosted: true });
+  assert.match(gone.text, /deleted Porch Readers on StoaReads\./);
 });
