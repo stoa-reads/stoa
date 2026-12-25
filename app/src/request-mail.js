@@ -4,47 +4,30 @@
 // email whenever `useLook` is false: no SITE_URL, or a club with its own address before the owner says yes.
 
 import { clubSiteUrl } from './club-sites.js';
-import { loadBrand, logoImagePath } from './brand.js';
-import { clubButton, greeting, lookMessage, requestLook, siteBase } from './mail.js';
+import { greeting, lookMessage, requestLook, siteBase } from './mail.js';
 import { INVITES_EACH, inviteOnly } from './invites.js';
 
 /** Whether this email, for this club (if any), uses the new look. */
 export const useLook = (env, clubId) => requestLook(env, { clubId, clubSiteUrl });
 
-/** Where a link goes: the club's own address once the owner says yes for it, otherwise stoareads.com. */
-export const base = (env, clubId) => (clubId ? clubSiteUrl(env, clubId) : null)?.replace(/\/+$/, '') || siteBase(env);
 /**
- * A club's own door, for an email that starts there (Juno 13:13): its name alone as the wordmark, its accent on the
- * button when that passes AA, and "{club}, {host}" in the footer. Null for a club with no address of its own.
+ * Where a link goes: stoareads.com, for every club, a club with its own address too (the owner, Dec 25: Books & Bourbon's
+ * account emails link to stoareads.com in Stoa's look, like its reminders). Callers still pass the club; it no longer changes the address.
  */
-export async function clubDoor(db, env, clubId) {
-  const site = clubId ? clubSiteUrl(env, clubId) : null;
-  if (!site) return null;
-  const { brand } = await loadBrand(db, env, clubId);
-  const logoPath = logoImagePath(brand);
-  return {
-    host: new URL(site).host,
-    buttonBg: clubButton(brand.colors?.light?.accent),
-    // Its uploaded logo, from its own address, beside the wordmark (Juno, 16:00 Nov 14). None uploaded, none shown.
-    logo: logoPath ? `${site.replace(/\/+$/, '')}${logoPath}` : undefined,
-  };
-}
+export const base = (env) => siteBase(env);
 
-const loginLink = (env, token, to = '', clubId) => `${base(env, clubId)}/login${to}#${token}`;
+const loginLink = (env, token, to = '') => `${base(env)}/login${to}#${token}`;
 
 /**
  * Sign in with email: a link and, for the home-screen app, a code on its own line (§6 Sign-in link; Juno 13:10). A club
  * membership's link is a club email: "Sign in to {club}" (or "Your link to sign in" past 60 characters, never cutting
  * the name) under the "{club} on Stoa" header. A Stoa sign-in with no club keeps the StoaReads header.
  */
-export function signInMail(env, { to, name, club, token, next = '', code, clubId, door }) {
+export function signInMail(env, { to, name, club, token, next = '', code }) {
   const named = club ? `Sign in to ${club}` : '';
   return lookMessage(env, {
     to,
     club: club || undefined,
-    own: Boolean(door),
-    buttonBg: door?.buttonBg,
-    logo: door?.logo,
     subject: named && named.length <= 60 ? named : 'Your link to sign in',
     headline: 'Sign in',
     hi: greeting(name),
@@ -53,8 +36,8 @@ export function signInMail(env, { to, name, club, token, next = '', code, clubId
       { p: 'Using Stoa from your home screen? Choose “Sign in with a code” and type this code. It works for 10 minutes.' },
       { code },
     ],
-    button: { label: 'Sign in', href: loginLink(env, token, next, clubId) },
-    footer: ['Didn’t ask for this? You can ignore this email.', door ? `${club}, ${door.host}` : 'StoaReads, stoareads.com'],
+    button: { label: 'Sign in', href: loginLink(env, token, next) },
+    footer: ['Didn’t ask for this? You can ignore this email.', 'StoaReads, stoareads.com'],
     preheader: `Your code is ${code}.`,
   });
 }
@@ -227,12 +210,10 @@ export function passwordChangedMail(env, { to, name, inAClub, clubId }) {
 }
 
 /** An organizer adds a new person by email (§5 Added to a club). */
-export function addedMail(env, { to, name, club, by, token, clubId, card = null }) {
-  const site = clubId ? clubSiteUrl(env, clubId) : null;
+export function addedMail(env, { to, name, club, by, token, card = null }) {
   return lookMessage(env, {
     to,
     club,
-    own: Boolean(site),
     subject: `You’re in ${club}`,
     headline: `You’re in ${club}`,
     hi: greeting(name),
@@ -241,11 +222,8 @@ export function addedMail(env, { to, name, club, by, token, clubId, card = null 
       ...(card ? [{ card }] : []),
       { p: 'This link signs you in once, within the next week.' },
     ],
-    button: { label: 'Sign in', href: loginLink(env, token, '', clubId) },
-    footer: [
-      'Not expecting this? You can ignore this email.',
-      site ? `${club}, ${new URL(site).host}` : 'StoaReads, stoareads.com',
-    ],
+    button: { label: 'Sign in', href: loginLink(env, token, '') },
+    footer: ['Not expecting this? You can ignore this email.', 'StoaReads, stoareads.com'],
   });
 }
 
