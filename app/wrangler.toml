@@ -133,7 +133,7 @@ AI_DIAGNOSTICS = "off"
 KEY_HEALTH_EMAIL = "hello@stoareads.app"
 
 # The owner's newsletter job (src/newsletter.js, docs/NEWSLETTER.md): one GitHub workflow may ask for a daily X search and
-# Jev scores, $5 a month at most, limits in code. Off here. NEWSLETTER, NEWSLETTER_REPO_ID and
+# Jev scores, $5 a month at most, and public YouTube reads, limits in code. Off here. NEWSLETTER, NEWSLETTER_REPO_ID and
 # NEWSLETTER_WORKFLOW_REF are set where production is deployed, because they name a private repository.
 
 # For you (/for-you, src/foryou.js): Stoa's picks ordered for each reader by rules only, no model call. To switch
