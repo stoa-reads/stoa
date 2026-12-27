@@ -13,10 +13,13 @@ import {
   JWKS_URL,
   MONTHLY_USD,
   X_INSTRUCTIONS,
+  YOUTUBE_PER_DAY,
+  YOUTUBE_SEARCHES_PER_DAY,
   jevJob,
   newsletterSettings,
   reserveCall,
   xJob,
+  youtubeJob,
 } from '../src/newsletter.js';
 
 const REF = 'refs/heads/main';
@@ -28,6 +31,7 @@ const ENV = {
   GROK_MODEL: 'fixture-grok-model',
   XAI_MONTHLY_USD_CAP: '100',
   JEV_API_KEY_OPENROUTER: 'or-test-key-not-real',
+  YOUTUBE_API_KEY: 'yt-test-key-not-real',
   NEWSLETTER: 'on',
   NEWSLETTER_REPO_ID: '4242',
   NEWSLETTER_WORKFLOW_REF: FLOW,
@@ -58,10 +62,18 @@ const POST = 'https://x.com/lab/status/2127506882172731486';
 const X = { handles: ['OpenAI', 'METR_Evals'], from: '2026-12-20', to: '2026-12-23' };
 const JEV = { state: ['Title: A benchmark'], questions: { scope: { type: 'noul', instructions: 'Is it an evaluation?' } } };
 
-function start({ env = ENV, now = () => T0, xai, jev } = {}) {
+const YOUTUBE = 'https://www.googleapis.com/youtube/v3/';
+const VIDEOS = { ask: 'videos', ids: ['12oXGI1DWaE'] };
+const SEARCH = { ask: 'search', q: 'AI talk', after: '2026-12-14T00:00:00.000Z', before: '2026-12-21T00:00:00.000Z' };
+
+function start({ env = ENV, now = () => T0, xai, jev, youtube } = {}) {
   const sent = [];
   const fetchImpl = async (url, init = {}) => {
     if (url === JWKS_URL) return Response.json({ keys: [JWK] });
+    if (url.startsWith(YOUTUBE)) {
+      sent.push({ url, method: init.method ?? 'GET', key: init.headers['x-goog-api-key'] });
+      return youtube?.() ?? Response.json({ items: [] });
+    }
     sent.push({ url, auth: init.headers.authorization, body: JSON.parse(init.body) });
     if (url === 'https://api.x.ai/v1/responses')
       return (
@@ -129,6 +141,7 @@ test('anyone but the job gets 404, and no provider is called', async () => {
   for (const [why, auth] of Object.entries(bad)) {
     assert.equal((await call('x', X, auth)).status, 404, why);
     assert.equal((await call('jev', JEV, auth)).status, 404, why);
+    assert.equal((await call('youtube', VIDEOS, auth)).status, 404, why);
   }
   assert.equal((await call('x', X, token(), { method: 'GET' })).status, 404);
   assert.equal((await call('other', X)).status, 404);
@@ -263,4 +276,110 @@ test('requests it can’t use are refused before a provider or a limit is touche
 test('without its key a call answers 503', async () => {
   assert.equal((await start({ env: { ...ENV, JEV_API_KEY_OPENROUTER: '' } }).call('jev', JEV)).status, 503);
   assert.equal((await start({ env: { ...ENV, XAI_API_KEY: '' } }).call('x', X)).status, 503);
+  assert.equal((await start({ env: { ...ENV, YOUTUBE_API_KEY: '' } }).call('youtube', VIDEOS)).status, 503);
+});
+
+test('a YouTube read: a fixed address, the key in a header only, and only the named fields back', async () => {
+  const video = {
+    id: '12oXGI1DWaE',
+    etag: 'extra',
+    snippet: {
+      title: 'A talk',
+      channelTitle: 'A channel',
+      publishedAt: '2026-12-15T10:00:00Z',
+      description: '0:00 Start',
+      tags: ['x'],
+    },
+    contentDetails: { duration: 'PT1H', caption: 'true' },
+  };
+  const { call, sent, db } = start({ youtube: () => Response.json({ items: [video], nextPageToken: 'CAUQAA' }) });
+  const r = await call('youtube', { ...VIDEOS, part: 'statistics', key: 'another' });
+  assert.equal(r.status, 200);
+  assert.equal(r.cache, 'no-store');
+  assert.deepEqual(JSON.parse(r.text), {
+    items: [
+      {
+        id: '12oXGI1DWaE',
+        title: 'A talk',
+        channel: 'A channel',
+        published: '2026-12-15T10:00:00Z',
+        duration: 'PT1H',
+        description: '0:00 Start',
+      },
+    ],
+    next: 'CAUQAA',
+  });
+  assert.deepEqual(sent, [
+    {
+      url: `${YOUTUBE}videos?part=snippet%2CcontentDetails&id=12oXGI1DWaE&maxResults=50`,
+      method: 'GET',
+      key: ENV.YOUTUBE_API_KEY,
+    },
+  ]);
+  assert.ok(!r.text.includes(ENV.YOUTUBE_API_KEY));
+  assert.deepEqual(await used(db, 'newsletter', T0), { unitsToday: 1, usdThisMonth: 0 });
+  assert.equal((await used(db, 'youtube', T0)).unitsToday, 0, 'Stoa’s own YouTube budget is untouched');
+});
+
+test('only four YouTube reads can be asked for, each within its bounds', async () => {
+  const method = (body) => youtubeJob(body)?.method ?? null;
+  assert.equal(method({ ask: 'channel', handle: '@ycombinator' }), 'channels');
+  assert.equal(method({ ask: 'uploads', playlist: 'UUcefcZRL2oaA_uBNeo5UOWg' }), 'playlistItems');
+  assert.equal(method({ ask: 'uploads', playlist: 'UUcefcZRL2oaA_uBNeo5UOWg', page: 'CAUQAA' }), 'playlistItems');
+  assert.equal(method(VIDEOS), 'videos');
+  assert.equal(method(SEARCH), 'search');
+  for (const bad of [
+    null,
+    {},
+    { ask: 'captions', id: 'x' },
+    { ask: 'channel', handle: 'https://example.com' },
+    { ask: 'channel' },
+    { ask: 'uploads', playlist: '../videos' },
+    { ask: 'uploads', playlist: 'UUcefcZRL2oaA_uBNeo5UOWg', page: 'a&key=b' },
+    { ask: 'videos', ids: [] },
+    { ask: 'videos', ids: Array(51).fill('12oXGI1DWaE') },
+    { ask: 'videos', ids: ['12oXGI1DWaE,x'] },
+    { ...SEARCH, q: ' ' },
+    { ...SEARCH, q: 'x'.repeat(101) },
+    { ...SEARCH, after: '2026-12-01T00:00:00Z' },
+    { ...SEARCH, after: SEARCH.before, before: SEARCH.after },
+    { ...SEARCH, after: 'yesterday' },
+    { ...SEARCH, after: [SEARCH.after] },
+    { ask: 'channel', handle: ['@ycombinator'] },
+    { ask: 'channel', handle: { toString: 'x' } },
+    { ask: 'uploads', playlist: 12345678901 },
+    { ask: 'uploads', playlist: 'UUcefcZRL2oaA_uBNeo5UOWg', page: null },
+    { ask: 'videos', ids: [['12oXGI1DWaE']] },
+  ])
+    assert.equal(method(bad), null, JSON.stringify(bad));
+  const { call, sent, db } = start();
+  assert.equal((await call('youtube', { ask: 'captions' })).status, 400);
+  assert.equal(sent.length, 0);
+  assert.equal((await used(db, 'newsletter', T0)).unitsToday, 0);
+});
+
+test('YouTube reads and searches each stop at their daily limit, and leave the paid calls theirs', async () => {
+  const { call, sent, db } = start();
+  await db.migrate();
+  for (let i = 0; i < YOUTUBE_SEARCHES_PER_DAY; i++)
+    await reserveCall(db, 'youtube-search', { usd: 0, perDay: YOUTUBE_SEARCHES_PER_DAY }, T0);
+  assert.equal((await call('youtube', SEARCH)).status, 429);
+  const read = await call('youtube', VIDEOS);
+  assert.deepEqual([read.status, JSON.parse(read.text)], [200, { items: [], next: null }], 'reads have their own limit');
+  for (let i = 1; i < YOUTUBE_PER_DAY; i++) await reserveCall(db, 'youtube', { usd: 0, perDay: YOUTUBE_PER_DAY }, T0);
+  assert.equal((await call('youtube', VIDEOS)).status, 429);
+  assert.equal(sent.length, 1);
+  assert.equal((await call('jev', JEV)).status, 200);
+});
+
+test('a YouTube failure gives a short reason, never YouTube’s own words', async () => {
+  const refused = await start({ youtube: () => new Response('secret detail', { status: 403 }) }).call('youtube', VIDEOS);
+  assert.equal(refused.status, 502);
+  assert.deepEqual(JSON.parse(refused.text), { error: 'YouTube did not answer', reason: 'status 403' });
+  const down = start({
+    youtube: () => {
+      throw new TypeError('secret detail');
+    },
+  });
+  assert.equal(JSON.parse((await down.call('youtube', VIDEOS)).text).reason, 'call failed');
 });

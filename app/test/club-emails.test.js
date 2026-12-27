@@ -14,7 +14,16 @@ import {
   renderEmail,
 } from '../src/mail.js';
 import { knownPath } from '../public/routes.js';
-import { signInMail, addedMail, invitedMail, clubDoor } from '../src/request-mail.js';
+import {
+  signInMail,
+  addedMail,
+  invitedMail,
+  resetMail,
+  passwordChangedMail,
+  confirmMail,
+  emailChangingMail,
+  clubDeletedMail,
+} from '../src/request-mail.js';
 import { setup, newClub } from './helpers.js';
 import { clubButton } from '../src/mail.js';
 import { ONE_SITE_HEADER, isOneSite, markOneSite } from '../src/one-site.js';
@@ -245,45 +254,35 @@ test('an announcement links to the club talk; added and invited carry the StoaRe
   }
 });
 
-test('a club with its own address and an uploaded logo shows it beside the wordmark; no logo, no image', async () => {
+test('a club with its own address gets account emails that link to stoareads.com in Stoa’s look (the owner, Dec 25)', async () => {
   const { db, person } = setup({ env, now: () => T0 });
   const { club: c } = await newClub(person);
   const siteEnv = { ...runEnv, CLUB_SITES: JSON.stringify({ 'books.example': { club: c.id } }) };
-  const mail = (door) =>
-    signInMail(siteEnv, {
-      to: 'a@example.com',
-      name: 'Ana',
-      club: 'Books & Bourbon',
-      token: 't',
-      code: '123456',
-      clubId: c.id,
-      door,
-    });
-
-  // No upload: the wordmark alone, as today.
-  const plain = await clubDoor(db, siteEnv, c.id);
-  assert.equal(plain.logo, undefined);
-  assert.doesNotMatch(mail(plain).html, /<img/);
-
-  // An uploaded PNG: a hosted https image on the club's own address, 40×40, decorative (alt="").
+  // Even with a logo uploaded, these emails carry no club logo or own-address link.
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   await db.run('INSERT INTO brand_settings (club_id, overrides, updated_at) VALUES (?, ?, ?)', [
     c.id,
     JSON.stringify({ logo: { image: `data:image/png;base64,${png}` } }),
     0,
   ]);
-  const door = await clubDoor(db, siteEnv, c.id);
-  assert.match(door.logo, /^https:\/\/books\.example\/api\/brand\/logo\.png\?v=[a-z0-9]+$/);
-  const { html, text } = mail(door);
-  const img = /<img [^>]*>/.exec(html)[0];
-  assert.match(img, new RegExp(`src="${door.logo.replace(/[.?]/g, '\\$&')}"`));
-  assert.match(img, /width="40" height="40" alt=""/);
-  assert.doesNotMatch(html, /data:image/, 'never a data: URI');
-  assert.match(html, /Books &amp; Bourbon<\/p>/, 'the wordmark stays beside it');
-  assert.doesNotMatch(text, /logo/, 'the text twin is unchanged');
-
-  // A club on stoareads.com (no own address) never gets the image.
-  assert.equal(await clubDoor(db, runEnv, c.id), null);
+  const club = 'Books & Bourbon';
+  const mails = [
+    signInMail(siteEnv, { to: 'a@example.com', name: 'Ana', club, token: 't', code: '123456', clubId: c.id }),
+    addedMail(siteEnv, { to: 'a@example.com', name: 'Ana', club, by: 'Rowan', token: 't', clubId: c.id }),
+    confirmMail(siteEnv, { to: 'a@example.com', name: 'Ana', token: 't', clubId: c.id }),
+    emailChangingMail(siteEnv, { to: 'a@example.com', name: 'Ana', address: 'b@example.com', clubId: c.id }),
+    resetMail(siteEnv, { to: 'a@example.com', name: 'Ana', token: 't', clubId: c.id }),
+    passwordChangedMail(siteEnv, { to: 'a@example.com', name: 'Ana', inAClub: true, clubId: c.id }),
+  ];
+  for (const m of mails) {
+    assert.doesNotMatch(m.html + m.text, /books\.example/, m.subject);
+    assert.match(m.text, /https:\/\/stoareads\.com\//, m.subject);
+    assert.doesNotMatch(m.html, /<img/, m.subject);
+    assert.match(m.text, /StoaReads, stoareads\.com/, m.subject);
+  }
+  // The club emails say "{club} on StoaReads", like the reminders; the button is Stoa's navy.
+  assert.match(mails[0].html, /Books &amp; Bourbon <span class="em-mut"[^>]*>on StoaReads<\/span>/);
+  assert.match(mails[0].html, /bgcolor="#13234F"/);
 });
 
 test('the versioned logo address may be cached by a mail proxy; a stale or missing version stays private', async () => {
@@ -338,4 +337,36 @@ test('a club with its own address gets the new look, since the owner’s yes (15
   const own = () => 'https://books.example';
   assert.equal(requestLook({ SITE_URL: 'https://stoareads.com' }, { clubId: 'c1', clubSiteUrl: own }), true);
   assert.equal(requestLook({}, { clubId: 'c1', clubSiteUrl: own }), false, 'a local run stays plain');
+});
+
+test('an invite’s club card stays readable in dark mode and gives its date like every other email (audit, Dec 25)', () => {
+  const card = {
+    name: 'Porch Readers',
+    reading: { title: 'Walden', authors: ['Henry David Thoreau'] },
+    next: { startsAt: Date.UTC(2027, 0, 15, 0, 0), timezone: 'America/New_York' },
+  };
+  const m = invitedMail(runEnv, {
+    to: 'a@example.com',
+    club: 'Porch Readers',
+    by: 'Rowan',
+    link: 'https://stoareads.com/join/x',
+    card,
+  });
+  // Text outside a <p> (the title, the date, the club name) carries em-ink, which the dark rules turn light.
+  assert.match(m.html, /\.em-card \.em-ink\{color:#EDEDEA!important\}/);
+  assert.match(m.html, /<span class="em-ink"[^>]*>Walden<\/span>/);
+  assert.match(m.html, /<td class="em-ink" valign="top"[^>]*>.*Thu, Jan 14, 7\u00a0PM/);
+  assert.doesNotMatch(m.html, /7:00 PM/);
+  assert.match(m.text, /Next gathering: Thu, Jan 14, 7\u00a0PM/);
+});
+
+test('account emails say what they are about, and only a club member is told to tell an organizer (audit, Dec 25)', () => {
+  const confirm = confirmMail(runEnv, { to: 'a@example.com', name: 'Ana', token: 't' });
+  assert.match(confirm.text, /You asked to use this address for your StoaReads account/);
+  const solo = emailChangingMail(runEnv, { to: 'a@example.com', name: 'Ana', address: 'b@example.com' });
+  assert.doesNotMatch(solo.text, /organizer/);
+  const member = emailChangingMail(runEnv, { to: 'a@example.com', name: 'Ana', address: 'b@example.com', inAClub: true });
+  assert.match(member.text, /and tell your organizer\./);
+  const gone = clubDeletedMail(runEnv, { to: 'a@example.com', name: 'Ana', club: 'Porch Readers', by: 'Rowan', hosted: true });
+  assert.match(gone.text, /deleted Porch Readers on StoaReads\./);
 });

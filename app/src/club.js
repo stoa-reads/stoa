@@ -50,7 +50,7 @@ import {
 } from './auth.js';
 import { safePath } from '../public/safe-path.js';
 import { emailEnabled, sendEmail } from './email.js';
-import { addedMail, base as linkBase, clubDoor, clubDeletedMail, invitedMail, signInMail, useLook } from './request-mail.js';
+import { addedMail, base as linkBase, clubDeletedMail, invitedMail, signInMail, useLook } from './request-mail.js';
 import { changeEmail, pendingEmail } from './account.js';
 import { clientIp, hit, DAY, HOUR, MINUTE } from './limits.js';
 import { isHosted, siteUrl } from './signup.js';
@@ -816,7 +816,6 @@ export async function handleClub(request, db, { json, env = {}, now: clock = Dat
               next: to ? `?to=${encodeURIComponent(to)}` : '',
               code,
               clubId: me.club_id,
-              door: await clubDoor(db, env, me.club_id),
             })
           : {
               to: address,

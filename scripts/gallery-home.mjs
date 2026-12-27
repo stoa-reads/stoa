@@ -56,7 +56,9 @@ export function homeMain({ count, picks = [], subjects = [], collections = [], f
   const withCover = picks.filter((p) => p.coverSrc);
   const fan = withCover.slice(0, 3);
   const shown = subjects.filter((s) => s.n > 0);
-  const spot = withCover[spotlightIndex(day, withCover.length)];
+  // The Spotlight's why line is shown whole: one that speaks of clubs would break WS-23 (no clubs on .com's Home).
+  const spotPool = withCover.filter((p) => !/club/i.test(p.why || ''));
+  const spot = spotPool[spotlightIndex(day, spotPool.length)];
   const fresher = fresh.filter((r) => r.coverSrc).slice(0, NEW_MAX);
   return `    <main id="main" class="home">
       <section class="band"><div class="w hero">

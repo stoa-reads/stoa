@@ -10,6 +10,7 @@
 // low on credit, one email goes to KEY_HEALTH_EMAIL (a Worker var), at most once a day because the job runs daily.
 
 import { sendEmail } from './email.js';
+import { fromHeader, whenShort } from './mail.js';
 import { isHosted } from './signup.js';
 
 export const LOW_USD_DEFAULT = 10;
@@ -95,6 +96,12 @@ const MEANING = {
   unreachable: 'the provider could not be reached.',
 };
 
+/** "Tue, Dec 22, 9 PM UTC" for the alert, or the value as given when it isn't a date. */
+const readable = (iso) => {
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? `${whenShort(ms, 'UTC')} UTC` : String(iso);
+};
+
 /** The alert email's text: one line per provider that isn't fine. No key, no label. */
 export function alertText(results, checkedAt) {
   const bad = results.filter((r) => !OK_STATUSES.has(r.status));
@@ -104,7 +111,7 @@ export function alertText(results, checkedAt) {
     return `- ${LABEL[r.provider] || r.provider}: ${MEANING[r.status] || r.status}${code}${left}`;
   });
   return [
-    `Stoa's daily key check at ${checkedAt} found ${bad.length === 1 ? 'a problem' : 'problems'}:`,
+    `Stoa's daily key check on ${readable(checkedAt)} found ${bad.length === 1 ? 'a problem' : 'problems'}:`,
     '',
     ...lines,
     '',
@@ -126,7 +133,13 @@ export async function runKeyHealth(db, { env = {}, now = Date.now(), fetchImpl =
     try {
       emailed = await sendEmail(
         env,
-        { to: env.KEY_HEALTH_EMAIL, subject: 'Stoa: a model key needs attention', text: alertText(results, checkedAt) },
+        {
+          to: env.KEY_HEALTH_EMAIL,
+          // "StoaReads" as the sender like every other email; the raw EMAIL_FROM only if its address isn't ours.
+          from: fromHeader(env, 'StoaReads') || undefined,
+          subject: 'Stoa: a model key needs attention',
+          text: alertText(results, checkedAt),
+        },
         fetchImpl,
       );
     } catch {

@@ -1,8 +1,9 @@
-// Two calls for the owner's newsletter job (approved on a card, Dec 22 2026), so it can use the xAI and OpenRouter
-// keys this Worker already holds without a copy of either:
+// Three calls for the owner's newsletter job, so it can use the xAI, OpenRouter and YouTube keys this Worker already
+// holds without a copy of any:
 //
 //   POST /api/newsletter/x    { handles, from, to }    Grok's x_search over those accounts -> { status, links, costUsd }
 //   POST /api/newsletter/jev  { state, questions }     one Jev decision                    -> { model, answers, usage }
+//   POST /api/newsletter/youtube  { ask, ... }         one read of public YouTube data     -> { items, next }
 //
 // Who may call: one GitHub Actions workflow, on one branch of one repository. GitHub signs a short-lived identity token
 // for each run (OpenID Connect), so there is no shared password. The token's signature, issuer, audience, expiry,
@@ -11,7 +12,8 @@
 // Off unless NEWSLETTER is "on" and NEWSLETTER_REPO_ID and NEWSLETTER_WORKFLOW_REF name the caller (docs/NEWSLETTER.md).
 // To stop it, unset NEWSLETTER.
 //
-// Limits, in code so no setting can raise them: 1 X search and 600 Jev calls a UTC day, and $5 a month for both. Each
+// Limits, in code so no setting can raise them: 1 X search and 600 Jev calls a UTC day, and $5 a month for both.
+// YouTube is free, and gets 400 reads and 20 searches a UTC day, so Stoa's own daily YouTube job keeps its share. Each
 // call reserves its worst case first (provider_usage 'newsletter'). The X search also counts against Grok's own monthly
 // cap. Fixed addresses, a fixed Grok instruction and a fixed model. Grok's text is dropped unread: only post links go
 // back. Nothing of a request or an answer is stored or logged, and nothing about a reader is read.
@@ -27,6 +29,7 @@ import {
   grokMonthlyCap,
   postsFromCitations,
 } from './grok.js';
+import { API as YOUTUBE_URL, ytKeyPresent } from './youtube.js';
 import { decide, jevKeyPresent } from './jev.js';
 import { AiUnavailable } from './ai.js';
 import { PROVIDER as XAI } from './x-discover.js';
@@ -40,6 +43,10 @@ export const PROVIDER = 'newsletter';
 export const MONTHLY_USD = 5;
 export const X_PER_DAY = 1;
 export const JEV_PER_DAY = 600;
+// A read is 1 unit and a search at most 100, so 2,400 a UTC day. YouTube's own day starts at midnight Pacific and can
+// overlap two of ours: 4,800 at most of its 10,000 free units, which leaves Stoa's own job (youtube.js) its share.
+export const YOUTUBE_PER_DAY = 400;
+export const YOUTUBE_SEARCHES_PER_DAY = 20;
 // The model is fixed here, not in a setting, because the worst case below is worked out from its price: 12,000 bytes is
 // at most 12,000 tokens, about $0.0005 at $0.042 per million, and decide() may send it twice.
 export const JEV_MODEL = 'typesafe/jev-1.14-20261014';
@@ -51,6 +58,8 @@ const QUESTION_TYPES = new Set(['score', 'choice', 'noul']);
 const QUESTION_NAME = /^[a-z][a-z0-9_]{0,40}$/;
 const MAX_WINDOW_DAYS = 8;
 const X_TIMEOUT_MS = 60_000;
+const YOUTUBE_TIMEOUT_MS = 10_000;
+const PATHS = new Set(['x', 'jev', 'youtube'].map((p) => `/api/newsletter/${p}`));
 const SKEW_S = 60;
 const EVENTS = new Set(['schedule', 'workflow_dispatch']);
 const WORKFLOW_REF = /^[\w.-]+\/[\w.-]+\/\.github\/workflows\/[\w.-]+@(refs\/heads\/[\w./-]+)$/;
@@ -209,10 +218,96 @@ export function jevJob(body) {
   return new TextEncoder().encode(JSON.stringify(job)).length <= MAX_JEV_BYTES ? job : null;
 }
 
-/** POST /api/newsletter/x and /api/newsletter/jev. */
+// Only a string can match: test() alone would turn a list or a number into one.
+const is = (re, v) => typeof v === 'string' && re.test(v);
+const HANDLE = /^@[A-Za-z0-9._-]{3,30}$/;
+const PLAYLIST = /^[A-Za-z0-9_-]{10,64}$/;
+const VIDEO = /^[A-Za-z0-9_-]{11}$/;
+const PAGE = /^[A-Za-z0-9_-]{1,200}$/;
+const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
+
+/**
+ * The YouTube read asked for, or null: one of four, each with its own fixed parameters, so nothing else the key could do
+ * can be asked for. Returns { kind, method, params, item }, where `item` keeps the few fields that go back.
+ */
+export function youtubeJob(body) {
+  const { ask, handle, playlist, page, ids, q, after, before } = body ?? {};
+  if (ask === 'channel' && is(HANDLE, handle))
+    return {
+      kind: 'youtube',
+      method: 'channels',
+      params: { part: 'snippet,contentDetails', forHandle: handle, maxResults: '1' },
+      item: (c) => ({ id: c.id, title: c.snippet?.title, uploads: c.contentDetails?.relatedPlaylists?.uploads }),
+    };
+  if (ask === 'uploads' && is(PLAYLIST, playlist) && (page === undefined || is(PAGE, page)))
+    return {
+      kind: 'youtube',
+      method: 'playlistItems',
+      params: { part: 'contentDetails', playlistId: playlist, maxResults: '50', ...(page && { pageToken: page }) },
+      item: (i) => ({ id: i.contentDetails?.videoId, published: i.contentDetails?.videoPublishedAt }),
+    };
+  if (ask === 'videos' && Array.isArray(ids) && ids.length > 0 && ids.length <= 50 && ids.every((id) => is(VIDEO, id)))
+    return {
+      kind: 'youtube',
+      method: 'videos',
+      params: { part: 'snippet,contentDetails', id: ids.join(','), maxResults: '50' },
+      item: (v) => ({
+        id: v.id,
+        title: v.snippet?.title,
+        channel: v.snippet?.channelTitle,
+        published: v.snippet?.publishedAt,
+        duration: v.contentDetails?.duration,
+        description: v.snippet?.description,
+      }),
+    };
+  if (ask === 'search' && typeof q === 'string' && q.trim() && q.length <= 100 && is(TIME, after) && is(TIME, before)) {
+    const days = (Date.parse(before) - Date.parse(after)) / DAY;
+    if (!(days > 0 && days <= MAX_WINDOW_DAYS)) return null;
+    return {
+      kind: 'youtube-search',
+      method: 'search',
+      params: {
+        part: 'id',
+        type: 'video',
+        q,
+        order: 'relevance',
+        relevanceLanguage: 'en',
+        publishedAfter: after,
+        publishedBefore: before,
+        maxResults: '25',
+      },
+      item: (i) => ({ id: i.id?.videoId }),
+    };
+  }
+  return null;
+}
+
+/** One YouTube read. Returns { items, next }, or { failed } with a short reason, never YouTube's own text. */
+async function readYouTube(env, job, fetchImpl) {
+  try {
+    // The key goes in a header, so no address ever carries it.
+    const res = await fetchImpl(`${YOUTUBE_URL}/${job.method}?${new URLSearchParams(job.params)}`, {
+      headers: { 'x-goog-api-key': env.YOUTUBE_API_KEY, accept: 'application/json' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      console.error('Newsletter YouTube read failed', job.method, res.status);
+      return { failed: `status ${res.status}` };
+    }
+    const data = await res.json();
+    const items = Array.isArray(data?.items) ? data.items : [];
+    return { items: items.map((i) => job.item(i ?? {})), next: is(PAGE, data?.nextPageToken) ? data.nextPageToken : null };
+  } catch (e) {
+    console.error('Newsletter YouTube read failed', job.method, e?.name ?? '');
+    return { failed: 'call failed' };
+  }
+}
+
+/** POST /api/newsletter/x, /api/newsletter/jev and /api/newsletter/youtube. */
 export async function handleNewsletter(request, db, { json, env = {}, now: clock = Date.now, fetchImpl = fetch }) {
   const path = new URL(request.url).pathname.replace(/\/+$/, '');
-  if (path !== '/api/newsletter/x' && path !== '/api/newsletter/jev') return null;
+  if (!PATHS.has(path)) return null;
   const answer = (body, status = 200) => json(body, status, { 'cache-control': 'no-store' });
   const settings = newsletterSettings(env);
   const now = clock();
@@ -245,6 +340,17 @@ export async function handleNewsletter(request, db, { json, env = {}, now: clock
     await settle(db, shared, { usd: charge }, now);
     await settleCall(db, own.id, WORST_CASE_USD, charge);
     return answer(out);
+  }
+
+  if (path.endsWith('/youtube')) {
+    if (!ytKeyPresent(env)) return answer({ error: 'YouTube is off' }, 503);
+    const job = youtubeJob(body);
+    if (!job) return answer({ error: 'Bad request' }, 400);
+    const perDay = job.kind === 'youtube' ? YOUTUBE_PER_DAY : YOUTUBE_SEARCHES_PER_DAY;
+    const own = await reserveCall(db, job.kind, { usd: 0, perDay }, now);
+    if (own.refused) return full(own.refused);
+    const { failed, ...out } = await readYouTube(env, job, fetchImpl);
+    return failed ? answer({ error: 'YouTube did not answer', reason: failed }, 502) : answer(out);
   }
 
   if (!jevKeyPresent(env)) return answer({ error: 'Jev is off' }, 503);

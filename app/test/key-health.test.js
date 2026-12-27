@@ -112,6 +112,7 @@ test('runKeyHealth emails once on trouble, never the key', async () => {
   const out = await runKeyHealth(null, { env, now: Date.UTC(2026, 11, 22, 21), fetchImpl });
   assert.equal(out.status, 'trouble');
   assert.equal(out.emailed, true);
+  assert.equal(sent[0].from, '"StoaReads" <hello@stoareads.app>', 'the sender reads StoaReads, whatever EMAIL_FROM calls itself');
   assert.deepEqual(
     out.results.map((r) => [r.provider, r.status]),
     [
@@ -151,7 +152,7 @@ test('alert text names the trouble and dollars left', () => {
     ],
     '2026-12-22T21:00:00.000Z',
   );
-  assert.match(text, /found a problem/);
+  assert.match(text, /on Tue, Dec 22, 9\u00a0PM UTC found a problem/);
   assert.match(text, /close to its spending limit\. \(HTTP 200\) About \$3\.20 left\./);
   assert.ok(!text.includes('Grok'));
 });
