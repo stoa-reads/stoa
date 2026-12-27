@@ -664,6 +664,7 @@ function sourceSupports(fields = []) {
 const SOURCE_NAMES = { openlibrary: 'Open Library', 'openlibrary-dump': 'Open Library', wikidata: 'Wikidata' };
 export const HOST_NAMES = {
   'apps.npr.org': 'NPR Books We Love',
+  'marginalrevolution.com': 'Marginal Revolution',
   'nytimes.com': 'The New York Times',
   'barnesandnoble.com': 'Barnes & Noble',
   'gutenberg.org': 'Project Gutenberg',

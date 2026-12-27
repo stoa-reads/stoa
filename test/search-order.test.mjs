@@ -51,8 +51,9 @@ test('a list that matches only part of the query keeps the word search’s order
     assert.equal(order(q).partial, true);
   }
   // The Nov 23 intake added The Cult of We (WeWork), a startup history that ranks high, so the two classics
-  // are now among the first three rather than the first two.
-  for (const id of ['bitcoin-standard-ammous', 'lean-startup-ries']) assert.ok(ids('bitcoin startup').slice(0, 3).includes(id), id);
+  // are now among the first three rather than the first two. The Dec 27 classics intake (argmax #272) added
+  // The $100 Startup, so they are among the first four.
+  for (const id of ['bitcoin-standard-ammous', 'lean-startup-ries']) assert.ok(ids('bitcoin startup').slice(0, 4).includes(id), id);
 });
 
 test('a word Stoa does not have is not read as a different word (Rhea, #429)', () => {

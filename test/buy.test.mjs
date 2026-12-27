@@ -18,6 +18,45 @@ const tagged = buyConfig({ tag: 'test-20', disclosureEnabled: true });
 // Plus works where no edition title matches the work's, and recent books whose chosen edition has no title
 // in the 2026-10-31 OL editions dump yet (they link once a later dump has it).
 const KNOWN_SEARCH = [
+  // Classics the owner asked for, with The Millionaire Next Door (argmax #272, Theo, Dec 27): no OL edition title in the dump yet.
+  '100-startup-guillebeau', '4-hour-workweek-ferriss', 'blue-ocean-strategy-kim',
+  'bogleheads-guide-to-investing-larimore', 'built-to-last-collins', 'common-stocks-and-uncommon-profits-fisher',
+  'drive-pink', 'e-myth-revisited-gerber', 'essays-of-warren-buffett-buffett',
+  'four-pillars-of-investing-bernstein', 'great-by-choice-collins', 'grinding-it-out-kroc',
+  'hatching-twitter-bilton', 'house-of-morgan-chernow', 'how-the-mighty-fall-collins',
+  'i-will-teach-you-to-be-rich-sethi', 'little-book-that-beats-the-market-greenblatt', 'lords-of-easy-money-leonard',
+  'losing-my-virginity-branson', 'manager-s-path-fournier', 'margin-of-safety-klarman',
+  'millionaire-next-door-stanley', 'most-important-thing-marks', 'outliers-gladwell',
+  'personal-mba-kaufman', 'positioning-ries', 'pour-your-heart-into-it-schultz',
+  'rework-fried', 'security-analysis-graham', 'simple-path-to-wealth-collins',
+  'so-good-they-can-t-ignore-you-newport', 'speed-of-trust-covey', 'stocks-for-the-long-run-siegel',
+  'think-and-grow-rich-hill', 'total-money-makeover-ramsey', 'traction-weinberg',
+  'you-can-be-a-stock-market-genius-greenblatt', 'your-money-or-your-life-robin',
+  // Lenny's and Ravi's X picks (argmax #271, Theo, Dec 24): no OL edition title in the dump yet.
+  '7-powers-helmer', 'good-to-great-collins', 'how-to-measure-anything-hubbard',
+  'sprint-knapp', 'switch-heath', 'thinking-sideways-shahade', 'young-money-raines',
+  // 2026 year-end intake (Dec 20): no OL edition title yet; search until a later dump has one.
+  'advance-britannia-allport', 'paul-celan-arno', 'exit-stalin-smith',
+  'cherokees-narrett', 'book-of-kells-whitworth', 'laws-of-thought-griffiths',
+  'from-the-front-line-grossman', 'restoring-childhood-gray', 'steppe-and-its-empires-khodarkovsky',
+  'lost-worlds-wyman', '1942-parshall', 'death-of-an-ordinary-man-perry',
+  'q-watson', 'call-it-evil-neiman', 'depraved-dixon',
+  'age-of-alchemy-chapman', 'bad-influence-cohen', 'despite-it-all-pearce',
+  'every-last-fish-george', 'hidden-guests-barneoud', 'how-to-change-a-memory-ramirez',
+  'maria-theresa-bassett', 'crick-cobb', 'vermeer-dixon',
+  'mirror-of-great-britain-jackson', 'brothers-grimm-schmiesing', 'allies-at-war-bouverie',
+  'scandal-in-konigsberg-clark', 'boundless-deep-holmes', 'john-and-paul-leslie',
+  'lone-wolf-weymouth', 'artists-siblings-visionaries-mackrell', 'nation-of-strangers-temelkuran',
+  'stalins-apostles-senior', 'escape-from-kabul-bartlett', 'three-years-on-fire-kurkov',
+  'dad-brain-saxbe', 'like-follow-subscribe-latifi', 'how-to-rule-the-world-baker',
+  'homesick-for-a-world-unknown-horn', 'not-built-in-a-day-southon', 'telephone-gleick',
+  'american-girl-fitzsimons', 'yuppies-gottlieb', 'how-to-kill-a-language-galer',
+  'redwood-macintyre', 'in-defense-of-sunlight-jacobsen', 'big-time-vanderkam',
+  'shadow-before-the-flame-katz', 'days-of-love-and-rage-gopal', 'theater-verini',
+  'in-trees-moor', 'how-to-win-a-trade-war-keynes', 'bonfire-of-the-murdochs-sherman',
+  'stay-alive-buruma', 'savage-mind-treuer', 'black-death-asbridge',
+  'insatiable-machine-jackson', 'walk-conley', 'stolen-revolution-torbati',
+  'traumatized-liu', 'everybody-loses-funt',
   'democracy-in-america', 'decisive-wars-of-history-hart', // successor row in buy-exceptions.tsv (#309)
   // Recent-gap sweep (Theo, Nov 15): no 978- English print edition in OL yet; search until a pin is sourced.
   'book-of-lives-atwood', 'john-lewis-greenberg', 'short-nights-of-the-shadow-catcher-egan',
