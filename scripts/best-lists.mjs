@@ -190,7 +190,7 @@ export const TOPIC_LISTS = [
     slug: 'mental-models',
     label: 'Mental models',
     title: 'The best books on mental models',
-    gloss: 'Thinking tools for better decisions.',
+    gloss: 'Big ideas from many fields, used as tools.',
     lede: 'The best books on mental models and the tools of clear thinking, ranked on evidence we can cite.',
     how: 'books in Mental models and decisions; those picked on the founder and investor podcasts and reading lists we cite come first, then the rest, each in Stoa score order.',
     pick: bySub(['mental-models']),
