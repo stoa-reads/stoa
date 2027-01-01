@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { build } from '../scripts/books.mjs';
 import { curl } from '../site/typo.js';
-import { prizeWorks, recentWorks, standingLine, readRanking, HOME_SUBJECTS, HOME_SUBJECT_MIN, HOME_TRIES } from '../scripts/home.mjs';
+import { prizeWorks, prizeYear, recentWorks, standingLine, readRanking, HOME_SUBJECTS, HOME_SUBJECT_MIN, HOME_TRIES } from '../scripts/home.mjs';
 import { OLD_ONLY } from './mode.mjs';
 
 const { files } = build();
@@ -38,7 +38,9 @@ test('home: recent nonfiction is the newest six out by the as-of date, linked to
 test('home: the prize slot states a fact per book and links each line to the prize', { skip: OLD_ONLY }, () => {
   const rows = [...main.matchAll(/<li class="row">[\s\S]*?<\/li>/g)].map((m) => m[0]);
   assert.ok(rows.length >= 3 && rows.length <= 5, `${rows.length} rows`);
-  for (const r of rows) assert.match(r, /<p class="row-proof"><a href="https?:\/\/[^"]+">(Winner of|Shortlisted for|Finalist for) the 2026 /);
+  const year = main.match(/winning, a (\d{4}) nonfiction prize/)?.[1];
+  assert.ok(year, 'the note names the prize year');
+  for (const r of rows) assert.match(r, new RegExp(`<p class="row-proof"><a href="https?://[^"]+">(Winner of|Shortlisted for|Finalist for) the ${year} `));
   const w = (recognition) => ({ id: 'x', title: 'X', first: { year: 2025, month: 5 }, recognition });
   const at = '2026-11-03';
   assert.equal(prizeWorks([w([{ prize: 'P', year: 2026, status: 'longlist', url: 'u' }])], at).length, 0, 'a longlist does not count');
@@ -46,6 +48,11 @@ test('home: the prize slot states a fact per book and links each line to the pri
   assert.equal(prizeWorks([w([{ prize: 'P', year: 2026, status: 'winner' }])], at).length, 0, 'a line needs its source link');
   assert.equal(prizeWorks([w([{ prize: 'Pulitzer Prize for History', year: 2026, status: 'winner', url: 'u' }])], at).length, 0);
   assert.equal(prizeWorks([w([{ prize: 'P', year: 2026, status: 'shortlist', url: 'u' }])], at).length, 1);
+  // January to March reads last year's prizes: the new year has no shortlists yet.
+  assert.equal(prizeYear('2027-01-01'), 2026);
+  assert.equal(prizeYear('2027-03-31'), 2026);
+  assert.equal(prizeYear('2027-04-01'), 2027);
+  assert.equal(prizeWorks([w([{ prize: 'P', year: 2026, status: 'winner', url: 'u' }])], '2027-01-01').length, 1);
 });
 
 test('home: recent works never include a book still to come', () => {

@@ -162,8 +162,17 @@ export function recentWorks(works, asOf, n = 6) {
  * dated in the as-of year. Winners first, then shortlists; a longlist doesn't count. It states a fact
  * about each book and claims no ranking. No Pulitzer row until it has a primary cite (Theo §2, DR-29).
  */
-export function prizeWorks(works, asOf, n = 5) {
+/**
+ * The prize year the slot reads: the as-of year, except in January to March, when most nonfiction prizes
+ * haven't named a shortlist yet, so the slot keeps last year's (the Jan 1 run left it empty).
+ */
+export function prizeYear(asOf) {
   const year = Number(asOf.slice(0, 4));
+  return Number(asOf.slice(5, 7)) <= 3 ? year - 1 : year;
+}
+
+export function prizeWorks(works, asOf, n = 5) {
+  const year = prizeYear(asOf);
   const rank = { winner: 0, shortlist: 1, finalist: 1 };
   const best = (w) =>
     (w.recognition || []).filter((r) => r.year === year && r.status in rank && r.url && !/pulitzer/i.test(r.prize)).sort((a, b) => rank[a.status] - rank[b.status])[0];
@@ -232,7 +241,7 @@ export function homeMain(topics, { catalog = [], asOf, labelOf = (id) => id, rec
         <div class="wrap">
           <div class="block-head">
             <h2 id="prizes-title">On this year’s prize lists</h2>
-            <p class="block-note">Books shortlisted for, or winning, a ${asOf.slice(0, 4)} nonfiction prize. Each line links to the prize.</p>
+            <p class="block-note">Books shortlisted for, or winning, a ${prizeYear(asOf)} nonfiction prize. Each line links to the prize.</p>
           </div>
           <ol class="rows" role="list">
             ${prizes
