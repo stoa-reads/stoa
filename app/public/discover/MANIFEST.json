@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "0c64581e5117b884b307c334909f081aea73be4b",
+  "commit": "f214fe5e5e34d3b6a68b3324724971fd35251f70",
   "files": {
     "subjects.mjs": {
       "from": "shared/discover/subjects.mjs",
@@ -56,7 +56,7 @@
     },
     "related-topics.json": {
       "from": "site/related-topics.json",
-      "sha256": "fd21d1301fb61da21a68d355b569131aa21a09daf1f361bb8afa4a5818b8732b"
+      "sha256": "676a40a003987326d2b321e11209d407d3050ef047876d1c2378d2355eca6e66"
     },
     "clubs-menu.js": {
       "from": "shared/discover/clubs-menu.js",

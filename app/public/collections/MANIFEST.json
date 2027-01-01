@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "0c64581e5117b884b307c334909f081aea73be4b",
+  "commit": "f214fe5e5e34d3b6a68b3324724971fd35251f70",
   "files": {
     "collections.mjs": {
       "from": "shared/collections/collections.mjs",
@@ -16,7 +16,7 @@
     },
     "home-rows.json": {
       "from": "site/home-rows.json",
-      "sha256": "8ad8501e6fb3a0e960e3f14853851053e3bb3a1ff7095028482412b8dc1bec4a"
+      "sha256": "a5f6ee0b2c9e09e1a9876cb902a313c3264a3e1a89323aef5b3ba0bd3c2eb2b8"
     },
     "rows/best/1949.json": {
       "from": "site/best/1949/rows.json",
@@ -172,7 +172,7 @@
     },
     "rows/best/2003.json": {
       "from": "site/best/2003/rows.json",
-      "sha256": "7bb269cc552d85424611b9564e0049df075f8f23273beca4d4401949afca9e75"
+      "sha256": "17882dbff165391a508b4501bcfd4ab50e569a021a56b6e97dde8e8d5cb99c52"
     },
     "rows/best/2004.json": {
       "from": "site/best/2004/rows.json",
@@ -212,7 +212,7 @@
     },
     "rows/best/2013.json": {
       "from": "site/best/2013/rows.json",
-      "sha256": "c755ccdce4ffe86e9c31526230655bcd912a5bf65f11897337e57a7f153e06b5"
+      "sha256": "61add71f0e7dd07f542d66631b6c33daeb810232cf8edbb659646c3fd990b299"
     },
     "rows/best/2014.json": {
       "from": "site/best/2014/rows.json",
@@ -244,7 +244,7 @@
     },
     "rows/best/2020s.json": {
       "from": "site/best/2020s/rows.json",
-      "sha256": "3e1216c93a9b4de00b3f8c191a561359aa729fce62850be09371689e3918d3f7"
+      "sha256": "d3575187256b5da1d00fa4c1f6b0cf33767885913e0b7f52c04628df6e467f54"
     },
     "rows/best/2021.json": {
       "from": "site/best/2021/rows.json",
@@ -272,63 +272,67 @@
     },
     "rows/best/builders-recommend.json": {
       "from": "site/best/builders-recommend/rows.json",
-      "sha256": "72982bf610dd59dc3bcc5f8db78e17f4172d5881286cb85ce321067acd02beb9"
+      "sha256": "b98defe572702892872e1d937c49709d080f44d5ef486e3101c1064770668cdb"
     },
     "rows/best/building-a-company.json": {
       "from": "site/best/building-a-company/rows.json",
-      "sha256": "20a05f1b3ad97e56600b6fd7b14d64e67e5d74621b3df853c15c6cc732c1be88"
+      "sha256": "48684e3ed63a9bc8678f4ad4191d083a990ebb688d2df1758f1d8874f7e05e2c"
     },
     "rows/best/business.json": {
       "from": "site/best/business/rows.json",
-      "sha256": "afff4d9428e1040774daf609dad439ce7c6fe46ef576fed2b5c350dc009baaac"
+      "sha256": "221427cfdc0fefde48b82e521db842d4b4d48190f55cade0e097058078eec10c"
     },
     "rows/best/decisions-and-judgment.json": {
       "from": "site/best/decisions-and-judgment/rows.json",
-      "sha256": "59bcc7d7dcc5afe4d468e33155508dcc87f8ef890c0886b543c8758e4edb102c"
+      "sha256": "741112f80a0c917d1ec0b41372aee180b1302455dd3602bbe75b1bf4337d4dd9"
     },
     "rows/best/focus-and-habits.json": {
       "from": "site/best/focus-and-habits/rows.json",
-      "sha256": "4fd45d6ca9ff3f96c8da8162ce4cd17f2bd136c7a6a0560b21fd7c45bc459ac8"
+      "sha256": "ca11046cc53a98555a6680e06944633db51b9d7878d1db550e5b41718ad18471"
     },
     "rows/best/founders-recommend.json": {
       "from": "site/best/founders-recommend/rows.json",
-      "sha256": "7aedfdc0b5054686979b24689429388831ed9bcd22e9e7033f50ed7b2d5fbee9"
+      "sha256": "9e2914d2789d5059cc544692ea3480745e09e2581ffe4f79a1f1278369fc0a03"
     },
     "rows/best/investing.json": {
       "from": "site/best/investing/rows.json",
-      "sha256": "cf5f012c0c1c7feb463fe1f1942f8ca818c1d6dd90c3a14471e074191ce80fae"
+      "sha256": "a2d48f46fe33bfaa88d731cb5e08e9f4f7338f75422e7cb58e6aca67dfbe4c60"
     },
     "rows/best/investors-recommend.json": {
       "from": "site/best/investors-recommend/rows.json",
-      "sha256": "5df3d3e003b43eb1b72de7f72584454de71afe4e9574168d6f11831d4e23d24e"
+      "sha256": "46d847753eff8c44444eaa01cd86bfdabd70a3592354f849bc53974916750075"
     },
     "rows/best/leading-and-persuading.json": {
       "from": "site/best/leading-and-persuading/rows.json",
-      "sha256": "0179dde02918c447b646243ffc32b859eb45bb6eedbb5f1d4eac44750f58b397"
+      "sha256": "40e8a7087532aa0367dcdd6deee1ea90d1a9eff97f12bf10acaebbc0b91c4427"
+    },
+    "rows/best/mental-models.json": {
+      "from": "site/best/mental-models/rows.json",
+      "sha256": "7c0d5b2dd9a1c168e91ecd72e0b46c48a63e7aa3344b0a45f576187a60af3b5d"
     },
     "rows/best/most-recommended.json": {
       "from": "site/best/most-recommended/rows.json",
-      "sha256": "3be062ab84b3eb0e672d7497d1104297f186e2c83a214b34d0f8a5f95815fa8d"
+      "sha256": "41554d657c4d2d9ed00e8f7d51c3362e6f0d4ce6f6362dc723a8193f988ee86e"
     },
     "rows/best/product-and-design.json": {
       "from": "site/best/product-and-design/rows.json",
-      "sha256": "f1e7aeecd8b9132225b844c72344b62bc66fe71b9fe2edb3a8d15c7cdf556e75"
+      "sha256": "ab6f0c4d0a4d919382172c67c5542905fe29c8e43e143d005acbe726c48cbd7f"
     },
     "rows/best/short-reads.json": {
       "from": "site/best/short-reads/rows.json",
-      "sha256": "26a6ffb4c503c8c0c27ce1de23df4a90a532a580b2963564663230325d3f53c3"
+      "sha256": "d780a8def87fdf1e0d6ad133550dcfcba14a842c84ea3c51ab20f6418eac2593"
     },
     "rows/best/tech-picks.json": {
       "from": "site/best/tech-picks/rows.json",
-      "sha256": "b507431ca8b543f3760c32d089fb99412a21d9462fd4aee10b6a7fcfbd77c84d"
+      "sha256": "d859533810867139b17201c6ff204b52b368784548e8cb61f2aff81bf84ed7ff"
     },
     "rows/best/technology.json": {
       "from": "site/best/technology/rows.json",
-      "sha256": "ed3f6cbf9e17809bb2a99ea28e006ac2a789828251143c3337830b74b72720c5"
+      "sha256": "0d99282e8bfa7faf950e41b23139a217b629107bd4e8942b1ccd91735926d457"
     },
     "rows/best/top.json": {
       "from": "site/best/top/rows.json",
-      "sha256": "d4c31e9237bffc3a8128cf142e78b2a1ceb87ee74e030c65aad964c65936dd49"
+      "sha256": "a955843cdbe446445fbfa246ce8f1ce1993fb4a053cbc4ddc97cc294feee6498"
     },
     "rows/collection/modern-stoic-path.json": {
       "from": "site/collection/modern-stoic-path/rows.json",
