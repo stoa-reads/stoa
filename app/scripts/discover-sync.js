@@ -98,11 +98,15 @@ const GROUPS = [
   { dir: outTaste, files: TASTE_FILES },
 ];
 
-/** Best of the year for Ways in (§2.1), from the app's copy of the index, as stoareads.com's build sets it. */
-export async function bestNow(now = new Date()) {
+/**
+ * Best of the year for Ways in (§2.1), from the app's copy of the index, as stoareads.com's build sets it: the year of
+ * the ranking's as_of (books.mjs bestNow), not the clock, so on Jan 1 the finished year's list stays until a re-rank.
+ */
+export async function bestNow(now = null) {
   const { booksFrom } = await import('../public/search/search-core.js');
   const { bestFromIndex } = await import('../public/discover-shell.js');
   const { core, chunks } = JSON.parse(readFileSync(new URL('../public/search/books.json', import.meta.url), 'utf8'));
+  now ??= core.ranked?.as_of ? new Date(`${core.ranked.as_of}T00:00:00Z`) : new Date();
   return bestFromIndex(
     core,
     chunks.flatMap((rows, c) => booksFrom(core, rows, c * core.chunk)),
