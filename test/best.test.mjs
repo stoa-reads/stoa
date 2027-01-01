@@ -6,6 +6,7 @@ import { bestTitle, withMore, longDate } from '../scripts/gallery-best.mjs';
 import { bestMain } from '../shared/collections/collections.mjs';
 import { COM_PARTS } from '../scripts/collection-rows.mjs';
 import { bestGloss } from '../scripts/reading-room.mjs';
+import { bestGloss as waysInGloss } from '../shared/discover/discover-parts.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -57,7 +58,9 @@ test('the built 2026 page lists only ranked 2026 books with a proof, and the Dis
   if (ids.length >= 5 && home.includes('class="hd-dm"')) {
     // While data/home-feature.json features the year, Best of 2026 leads Ways in; otherwise it
     // follows Best of the 2020s. Label and gloss like its siblings (SPEC-DISCOVER-SYSTEM §2.1).
-    const item = '<li><a href="\\/best\\/2026"><span class="wi-l">Best of 2026<\\/span><span class="wi-d">The year’s best, so far\\.<\\/span><\\/a><\\/li>';
+    // The gloss follows the clock ("so far" only while the year runs), so read it from the same helper.
+    const gloss = waysInGloss({ year: 2026 }).replace(/[.]/g, '\\.');
+    const item = `<li><a href="\\/best\\/2026"><span class="wi-l">Best of 2026<\\/span><span class="wi-d">${gloss}<\\/span><\\/a><\\/li>`;
     assert.match(
       home,
       home.includes('dh-feat')

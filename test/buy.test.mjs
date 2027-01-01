@@ -18,6 +18,11 @@ const tagged = buyConfig({ tag: 'test-20', disclosureEnabled: true });
 // Plus works where no edition title matches the work's, and recent books whose chosen edition has no title
 // in the 2026-10-31 OL editions dump yet (they link once a later dump has it).
 const KNOWN_SEARCH = [
+  // Mental models sweep (argmax #277, Jan 1 2027): no OL edition title in the dump yet; search until a later dump has one.
+  '5-elements-of-effective-thinking-burger', 'calling-bullshit-bergstrom', 'charlie-munger-griffin', 'decisive-heath',
+  'great-mental-models-street', 'great-mental-models-volume-3-beaubien', 'great-mental-models-volume-4-parrish',
+  'how-to-decide-duke', 'mental-models-heal', 'model-thinker-page', 'risk-savvy-how-to-make-good-decisions-gigerenzer',
+  'seeking-wisdom-bevelin', 'sources-of-power-klein', 'super-thinking-weinberg', 'thinking-101-ahn',
   // Classics the owner asked for, with The Millionaire Next Door (argmax #272, Theo, Dec 27): no OL edition title in the dump yet.
   '100-startup-guillebeau', '4-hour-workweek-ferriss', 'blue-ocean-strategy-kim',
   'bogleheads-guide-to-investing-larimore', 'built-to-last-collins', 'common-stocks-and-uncommon-profits-fisher',
