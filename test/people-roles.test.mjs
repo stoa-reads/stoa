@@ -9,7 +9,7 @@ const GROUPS = new Set(['founder', 'operator', 'engineer', 'product', 'investor'
 test('a role or group always carries its source (a Wikidata item, a podcast episode or the person’s own page), the fetch time and the basis', () => {
   for (const p of rows.filter((r) => r.role || r.group)) {
     assert.match(p.role_source || '', /^https:\/\/(www\.wikidata\.org\/wiki\/Q\d+$|\S+$)/, p.slug);
-    if (!p.role_source.includes('wikidata.org')) assert.match(p.role_basis, /^(podcast feed guest line|own about page)/, p.slug);
+    if (!p.role_source.includes('wikidata.org')) assert.match(p.role_basis, /^(podcast feed guest line|podcast episode description|own about page)/, p.slug);
     assert.ok(!Number.isNaN(Date.parse(p.role_fetched_at)), p.slug);
     assert.ok(p.role_basis, p.slug);
   }
