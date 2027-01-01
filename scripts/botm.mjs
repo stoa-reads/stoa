@@ -4,6 +4,8 @@
 // test/botm.test.mjs fails if a ranking module names it.
 // Rollover: the page shows the entry for the build's New York month, and an inline check hides a stale one, so a new
 // month's pick appears only after a build on or after the 1st (00:00 America/New_York). Plan a merge then (Dec 1 2026).
+// Since the data cutover, site/ pages are build outputs and are not committed: any merge to main on or after the 1st
+// redeploys and rolls the month, so no page files go in the PR (Jan 1 2027).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
