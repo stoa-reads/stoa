@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "f214fe5e5e34d3b6a68b3324724971fd35251f70",
+  "commit": "f5ab433671d91386dfc8fda3491e995bccb48a80",
   "files": {
     "taste.js": {
       "from": "shared/taste/taste.js",
