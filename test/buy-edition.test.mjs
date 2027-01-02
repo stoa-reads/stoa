@@ -221,6 +221,8 @@ const KNOWN_SEARCH = {
   'likes-of-us-collins': 'no-english-print-isbn',
   'marcel-proust-tadie': 'no-english-print-isbn',
   'revolusi-reybrouck': 'no-english-print-isbn',
+  // 2020s push (argmax #279, Jan 2 2027): no 978- English print edition in OL yet; search until a pin is sourced.
+  'revolutionists-burke': 'no-english-print-isbn',
   'stuart-masters': 'no-english-print-isbn',
   'they-called-it-peace-benton': 'no-english-print-isbn',
   'tribal-morris': 'no-english-print-isbn',

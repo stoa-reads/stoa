@@ -235,6 +235,11 @@ export function fitted(book, d) {
     const l = letter(book, max, d.H, size.sans, false);
     if (l) out = { ...size, w: max, hh: d.H, bd: Math.round(d.H * 0.66), ...l };
   }
+  if (!out && size.sans) {
+    // Still too long in the bold sans: the narrower serif, the widest spine, as tall as the tallest, before any cut.
+    const l = letter(book, max, d.H, false, false);
+    if (l) out = { ...size, w: max, hh: d.H, bd: Math.round(d.H * 0.66), sans: false, ...l };
+  }
   if (!out) {
     // Nothing held the whole title: the widest spine, 10 px, no surname, as many whole words as fit.
     const table = size.sans ? SANS_BOLD : SERIF;

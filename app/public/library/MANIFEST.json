@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "f214fe5e5e34d3b6a68b3324724971fd35251f70",
+  "commit": "c9e725644f7408f029682b66bf8f41605dd274fb",
   "files": {
     "library.js": {
       "from": "shared/library/library.js",
@@ -36,7 +36,7 @@
     },
     "shelf3/layout.js": {
       "from": "shared/library/shelf3/layout.js",
-      "sha256": "30cbb9922fd494b9da75fbda931663d7310bbf74cddfaf82ff8fe677299505fc"
+      "sha256": "e136c5b34ed476538333826a006b23d0ffd6335ccf1585aed7ac3762f9e30efc"
     },
     "shelf3/widths.js": {
       "from": "shared/library/shelf3/widths.js",

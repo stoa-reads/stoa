@@ -1,6 +1,6 @@
 {
   "source": "stoa-reads/stoa",
-  "commit": "f214fe5e5e34d3b6a68b3324724971fd35251f70",
+  "commit": "c9e725644f7408f029682b66bf8f41605dd274fb",
   "files": {
     "onboarding.js": {
       "from": "shared/onboarding/onboarding.js",
@@ -20,7 +20,7 @@
     },
     "rate-books.json": {
       "from": "site/onboarding/rate-books.json",
-      "sha256": "a64db38f74cd50f772265b5ebebbabd4a498a4aea054b62968ba874865f3a169"
+      "sha256": "ae7a31b5467b786f0fcc9042da0089d4b49b7b951e37c569f161ecc91ebc15a4"
     }
   }
 }

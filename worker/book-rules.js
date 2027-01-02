@@ -168,6 +168,7 @@ export default {
   "/book/spare-harry": ["/subject/biography-and-memoir", 301],
   "/book/starting-over-jackson": ["/subject/biography-and-memoir", 301],
   "/book/stori-telling-spelling": ["/subject/biography-and-memoir", 301],
+  "/book/storming-caesar-s-palace-orleck": ["/book/storming-caesars-palace-revised-and-updated-orleck", 301],
   "/book/super-crunchers-ayres": ["/subject/economics", 301],
   "/book/take-back-your-government-heinlein": ["/subject/politics", 301],
   "/book/tao-of-wu-rza": ["/subject/biography-and-memoir", 301],
