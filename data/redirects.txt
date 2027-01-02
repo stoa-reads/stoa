@@ -52,6 +52,7 @@
 /author/h-w-brands /author/henry-william-brands 301
 /author/michael-sandel /author/michael-j-sandel 301
 /author/serhii-plokhy-ol1437985a /author/serhii-plokhy 301
+/author/serhii-plokhy-ol6464882a /author/serhii-plokhy 301
 # Wide net W2 (Theo, Nov 21): the same, as W2's bylines (Barry W. Cunliffe, Carl L. Hart, Edmund Sears Morgan) and
 # Open Library author records change which page holds the plain name.
 /author/barry-cunliffe /author/barry-w-cunliffe 301
